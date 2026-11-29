@@ -166,6 +166,8 @@ object HotspotRootMonitor {
                 }
             }
             runInterruptible { proc.waitFor() }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Shell command failed: $cmd", e)
         } finally {
@@ -300,6 +302,8 @@ object HotspotRootMonitor {
                 updateNotificationListenerState(true)
             }
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Error syncing clients from sources", e)
             false

@@ -54,7 +54,11 @@ class StandbyClockView @JvmOverloads constructor(
     private var lastSize = 0f
     private var singleDigitWidthHhMm = 0f
     private var singleDigitWidthSs = 0f
-    private val memoryInfo = android.app.ActivityManager.MemoryInfo()
+    private var cachedFm: Paint.FontMetrics? = null
+    private var cachedSsFm: Paint.FontMetrics? = null
+    private var cachedLabelFm: Paint.FontMetrics? = null
+    private var colonMeasuredWidth = 0f
+    private var colonSlotWidth = 0f
     private var viewScope: CoroutineScope? = null
 
     // Paints
@@ -79,7 +83,7 @@ class StandbyClockView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeWidth = 6f * density
         strokeCap = Paint.Cap.ROUND
-        color = Color.argb(128, 128, 128, 128)
+        color = COLOR_INNER_TRACK
     }
 
     private val innerArcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -167,25 +171,31 @@ class StandbyClockView @JvmOverloads constructor(
 
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
             if (am != null) {
-                viewScope?.launch {
-                    try {
-                        withContext(Dispatchers.IO) {
-                            am.getMemoryInfo(memoryInfo)
-                        }
-                        val total = memoryInfo.totalMem
-                        val avail = memoryInfo.availMem
-                        val used = total - avail
-                        val newRamPct = if (total > 0) {
-                            ((used.toDouble() / total.toDouble()) * 100).toInt().coerceIn(0, 100)
-                        } else ramPct
+                val currentScope = viewScope
+                if (currentScope != null && currentScope.coroutineContext[kotlinx.coroutines.Job]?.isActive == true) {
+                    currentScope.launch {
+                        try {
+                            var total = 0L
+                            var avail = 0L
+                            withContext(Dispatchers.IO) {
+                                val localMemoryInfo = android.app.ActivityManager.MemoryInfo()
+                                am.getMemoryInfo(localMemoryInfo)
+                                total = localMemoryInfo.totalMem
+                                avail = localMemoryInfo.availMem
+                            }
+                            val used = total - avail
+                            val newRamPct = if (total > 0) {
+                                ((used.toDouble() / total.toDouble()) * 100).toInt().coerceIn(0, 100)
+                            } else ramPct
 
-                        if (newBatteryPct != batteryPct || newTempC != batteryTempC || newRamPct != ramPct) {
-                            batteryPct = newBatteryPct
-                            batteryTempC = newTempC
-                            ramPct = newRamPct
-                            invalidate()
-                        }
-                    } catch (_: Exception) {}
+                            if (newBatteryPct != batteryPct || newTempC != batteryTempC || newRamPct != ramPct) {
+                                batteryPct = newBatteryPct
+                                batteryTempC = newTempC
+                                ramPct = newRamPct
+                                invalidate()
+                            }
+                        } catch (_: Exception) {}
+                    }
                 }
             } else {
                 if (newBatteryPct != batteryPct || newTempC != batteryTempC) {
@@ -276,6 +286,35 @@ class StandbyClockView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
 
         val size = minOf(w, h)
+        
+        if (size != lastSize) {
+            lastSize = size
+            textHhMmPaint.textSize = size * 0.26f
+            textColonPaint.textSize = size * 0.26f
+            textSsPaint.textSize = size * 0.14f
+
+            var maxHhMm = 0f
+            var maxSs = 0f
+            for (i in 0..9) {
+                val str = digitCache[i].substring(1) // Single digit
+                maxHhMm = maxOf(maxHhMm, textHhMmPaint.measureText(str))
+                maxSs = maxOf(maxSs, textSsPaint.measureText(str))
+            }
+            singleDigitWidthHhMm = maxHhMm
+            singleDigitWidthSs = maxSs
+            
+            val colonWidth = textColonPaint.measureText(":")
+            colonMeasuredWidth = colonWidth
+            colonSlotWidth = maxOf(colonWidth, size * 0.08f)
+            
+            cachedFm = textHhMmPaint.fontMetrics
+            
+            cachedSsFm = textSsPaint.fontMetrics
+            
+            labelPaint.textSize = size * 0.04f
+            cachedLabelFm = labelPaint.fontMetrics
+        }
+        
         val cx = w / 2f
         val cy = h / 2f
 
@@ -292,11 +331,7 @@ class StandbyClockView @JvmOverloads constructor(
         // 1. Outer 60-Second Progress Ring
         // ----------------------------------------------------
         val isTier0 = batteryTier == 0
-        outerTrackPaint.color = if (isTier0) {
-            Color.argb(76, 255, 214, 10)
-        } else {
-            Color.argb(76, 128, 128, 128)
-        }
+        outerTrackPaint.color = if (isTier0) COLOR_TRACK_TIER_0 else COLOR_TRACK_NORMAL
         canvas.drawCircle(cx, cy, outerRadius, outerTrackPaint)
 
         outerArcRect.set(cx - outerRadius, cy - outerRadius, cx + outerRadius, cy + outerRadius)
@@ -340,7 +375,7 @@ class StandbyClockView @JvmOverloads constructor(
         innerArcPaint.color = COLOR_BLUE
         canvas.drawArc(innerArcRect, 240f, activeRamSweep, false, innerArcPaint)
 
-        drawArcLabel(canvas, "$ramPct%", 300f, cx, cy, innerRadius, size)
+        drawArcLabel(canvas, "$ramPct%", 300f, cx, cy, innerRadius)
 
         // Animated angles for green & orange arcs based on animProgress
         val startGreenArc = 120f + 10f * animProgress
@@ -360,7 +395,7 @@ class StandbyClockView @JvmOverloads constructor(
         innerArcPaint.color = batteryColor
         canvas.drawArc(innerArcRect, startGreenArc, activeGreenSweep, false, innerArcPaint)
 
-        drawArcLabel(canvas, "$batteryPct%", arcGreenTxt, cx, cy, innerRadius, size)
+        drawArcLabel(canvas, "$batteryPct%", arcGreenTxt, cx, cy, innerRadius)
 
         // 3C. Bottom-Right Orange Arc (Battery Temperature)
         val orangeSpan = endOrangeArc - startOrangeArc
@@ -373,31 +408,11 @@ class StandbyClockView @JvmOverloads constructor(
         canvas.drawArc(innerArcRect, startOrangeArc, activeOrangeSweep, false, innerArcPaint)
 
         val tempStr = if (batteryTempC > 0f) "${batteryTempC.toInt()}°C" else "--°C"
-        drawArcLabel(canvas, tempStr, arcOrangeTxt, cx, cy, innerRadius, size)
+        drawArcLabel(canvas, tempStr, arcOrangeTxt, cx, cy, innerRadius)
 
         // ----------------------------------------------------
         // 4. Center Digital Clock
         // ----------------------------------------------------
-        val hhMmTextSize = size * 0.26f
-        val ssTextSize = size * 0.14f
-
-        if (size != lastSize) {
-            lastSize = size
-            textHhMmPaint.textSize = hhMmTextSize
-            textColonPaint.textSize = hhMmTextSize
-            textSsPaint.textSize = ssTextSize
-
-            var maxHhMm = 0f
-            var maxSs = 0f
-            for (i in 0..9) {
-                val str = digitCache[i].substring(1) // Single digit
-                maxHhMm = maxOf(maxHhMm, textHhMmPaint.measureText(str))
-                maxSs = maxOf(maxSs, textSsPaint.measureText(str))
-            }
-            singleDigitWidthHhMm = maxHhMm
-            singleDigitWidthSs = maxSs
-        }
-
         val hhStr = digitCache[hour]
         val mmStr = digitCache[minute]
         val ssStr = digitCache[second]
@@ -410,14 +425,12 @@ class StandbyClockView @JvmOverloads constructor(
         val baseSsY = cy + (size * 0.18f)
 
         // Center HH:mm horizontally with monospace digit slots
-        val colonMeasuredWidth = textColonPaint.measureText(":")
-        val colonSlotWidth = maxOf(colonMeasuredWidth, size * 0.08f)
         val colonPadding = (colonSlotWidth - colonMeasuredWidth) / 2f
 
         val totalHhMmWidth = (singleDigitWidthHhMm * 4f) + colonSlotWidth
         val startX = cx - (totalHhMmWidth / 2f)
 
-        val fontMetricsHh = textHhMmPaint.fontMetrics
+        val fontMetricsHh = cachedFm ?: textHhMmPaint.fontMetrics
         val hhMmBaselineY = baseHhMmY - (fontMetricsHh.descent + fontMetricsHh.ascent) / 2f
 
         textHhMmPaint.textAlign = Paint.Align.LEFT
@@ -448,7 +461,7 @@ class StandbyClockView @JvmOverloads constructor(
         // Draw SS if visible or animating with monospace digit slots
         if (animProgress > 0f) {
             textSsPaint.alpha = (animProgress * 255).toInt().coerceIn(0, 255)
-            val fontMetricsSs = textSsPaint.fontMetrics
+            val fontMetricsSs = cachedSsFm ?: textSsPaint.fontMetrics
             val ssBaselineY = baseSsY - (fontMetricsSs.descent + fontMetricsSs.ascent) / 2f
 
             val totalSsWidth = singleDigitWidthSs * 2f
@@ -464,14 +477,13 @@ class StandbyClockView @JvmOverloads constructor(
         }
     }
 
-    private fun drawArcLabel(canvas: Canvas, text: String, angleDeg: Float, cx: Float, cy: Float, innerRadius: Float, size: Float) {
-        labelPaint.textSize = size * 0.04f
+    private fun drawArcLabel(canvas: Canvas, text: String, angleDeg: Float, cx: Float, cy: Float, innerRadius: Float) {
         val rad = Math.toRadians(angleDeg.toDouble())
         val labelRadius = innerRadius - (14f * density)
         val lx = cx + (cos(rad) * labelRadius).toFloat()
         val ly = cy + (sin(rad) * labelRadius).toFloat()
 
-        val fm = labelPaint.fontMetrics
+        val fm = cachedLabelFm ?: labelPaint.fontMetrics
         val baselineY = ly - (fm.descent + fm.ascent) / 2f
         canvas.drawText(text, lx, baselineY, labelPaint)
     }
@@ -483,5 +495,8 @@ class StandbyClockView @JvmOverloads constructor(
         private val COLOR_YELLOW = Color.parseColor("#FFD60A")
         private val COLOR_ORANGE = Color.parseColor("#FF9F0A")
         private val COLOR_RED = Color.parseColor("#FF3B30")
+        private val COLOR_TRACK_TIER_0 = Color.argb(76, 255, 214, 10)
+        private val COLOR_TRACK_NORMAL = Color.argb(76, 128, 128, 128)
+        private val COLOR_INNER_TRACK = Color.argb(128, 128, 128, 128)
     }
 }

@@ -61,10 +61,11 @@ class ConnectivityMonitorSource {
                     onWifiChanged(false)
                 }
             }
-            networkCallback = callback
             cm.registerNetworkCallback(request, callback)
+            networkCallback = callback
         } catch (e: Exception) {
             Log.w(TAG, "Failed to register Wi-Fi callback", e)
+            networkCallback = null
             onWifiChanged(false)
         }
     }
@@ -118,6 +119,7 @@ class ConnectivityMonitorSource {
                     onSimStateChanged()
                 }
             }
+            // Need a valid Executor, use context.mainExecutor if available, or fallback
             tm.registerTelephonyCallback(context.mainExecutor, callback)
             telephonyCallback = callback
         } catch (e: Exception) {
