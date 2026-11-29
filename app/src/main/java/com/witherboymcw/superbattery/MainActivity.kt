@@ -113,12 +113,19 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         }
 
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setOnExitAnimationListener { splashScreenView ->
+                splashScreenView.remove()
+            }
+        }
         systemMonitorManager = SystemMonitorManager(this)
-        try {
-            startService(Intent(this, BatteryMonitorService::class.java))
-        } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to start battery monitor service", e)
-            // Guard against background service execution limits on Android 8.0+
+        window.decorView.post {
+            try {
+                startService(Intent(this, BatteryMonitorService::class.java))
+            } catch (e: Exception) {
+                android.util.Log.w(TAG, "Failed to start battery monitor service", e)
+                // Guard against background service execution limits on Android 8.0+
+            }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -277,18 +284,25 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         }
     }
 
+    private fun areSystemBarsVisible(insets: WindowInsetsCompat?): Boolean {
+        return insets != null && (
+            insets.isVisible(WindowInsetsCompat.Type.statusBars()) ||
+            insets.isVisible(WindowInsetsCompat.Type.navigationBars())
+        )
+    }
+
     private fun bindLayout() {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
-            val isMiniSquare = FoldableAwareness.isMiniSquareMode(this)
-            if (isMiniSquare) {
-                view.setPadding(0, 0, 0, 0)
-            } else {
-                val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-                view.setPadding(navBars.left, 0, navBars.right, navBars.bottom)
-            }
+            view.setPadding(0, 0, 0, 0)
             applyThickChinPadding()
+            (findViewById<View>(R.id.dashboard) as? com.witherboymcw.superbattery.screens.dashboard.DashboardLayout)?.updateSystemGestureInsets(insets)
             CornerAwareness.applyAsymmetricCorners(this, insets)
             NotchAwareness.updateAllHeaders(this)
+
+            if (areSystemBarsVisible(insets)) {
+                scheduleHideSystemBars(300L)
+            }
+
             insets
         }
 
@@ -315,6 +329,31 @@ class MainActivity : AppCompatActivity(), SettingsHost {
                 this, dashboard, settingsViewController, hotspotViewController, standbyViewController
             )
         }
+    }
+
+    private val rehideHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var rehideRetryCount = 0
+
+    private val rehideRunnable = object : Runnable {
+        override fun run() {
+            if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+            hideSystemBars()
+            val rootInsets = ViewCompat.getRootWindowInsets(window.decorView)
+            if (areSystemBarsVisible(rootInsets)) {
+                if (rehideRetryCount < 20) {
+                    rehideRetryCount++
+                    rehideHandler.postDelayed(this, 300L)
+                }
+            } else {
+                rehideRetryCount = 0
+            }
+        }
+    }
+
+    internal fun scheduleHideSystemBars(delayMs: Long = 300L) {
+        rehideRetryCount = 0
+        rehideHandler.removeCallbacks(rehideRunnable)
+        rehideHandler.postDelayed(rehideRunnable, delayMs)
     }
 
     internal fun hideSystemBars() {
@@ -352,16 +391,6 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         currentLayoutResId = targetLayout
         dashboardViews.refresh()
 
-        if (isSettingsOpen) {
-            findViewById<View>(R.id.settings_container)?.visibility = View.VISIBLE
-        }
-        if (isHotspotOpen) {
-            findViewById<View>(R.id.hotspot_container)?.visibility = View.VISIBLE
-        }
-        if (isStandbyOpen) {
-            findViewById<View>(R.id.standby_container)?.visibility = View.VISIBLE
-        }
-
         initDashboardViews()
         applyThickChinPadding()
         applyGraphBackgrounds(OledThemeAllInOne.getEffectiveThemeForGraph(this))
@@ -369,21 +398,89 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         hideSystemBars()
         loadRefreshInterval()
         initializeMetricCards()
-        setupSettingsScreen(savedInstanceState)
-        setupHotspotScreen(savedInstanceState)
-        setupStandbyScreen(savedInstanceState)
         bindLayout()
 
+        val rootContainer = findViewById<ViewGroup>(R.id.main)
+
         if (isSettingsOpen) {
+            val layoutRes = if (isMiniSquare) R.layout.layout_settings_single_column else R.layout.layout_settings
+            val view = LayoutInflater.from(this).inflate(layoutRes, rootContainer, false)
+            rootContainer.addView(view)
+            view.visibility = View.VISIBLE
+            OledThemeAllInOne.applyThemeToAllCards(view, this)
+            OledThemeAllInOne.applySolidCardTheme(findViewById(R.id.card_settings_back), this)
+            applyThickChinPadding()
+            NotchAwareness.updateAllHeaders(this)
+            setupSettingsScreen(savedInstanceState)
             settingsViewController.restoreOpenState(this)
+        } else {
+            window.decorView.post {
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED) && currentLayoutResId == targetLayout) {
+                    val layoutRes = if (isMiniSquare) R.layout.layout_settings_single_column else R.layout.layout_settings
+                    androidx.asynclayoutinflater.view.AsyncLayoutInflater(this@MainActivity).inflate(layoutRes, rootContainer) { view, _, _ ->
+                        if (lifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED) && currentLayoutResId == targetLayout) {
+                            rootContainer.addView(view)
+                            OledThemeAllInOne.applyThemeToAllCards(view, this@MainActivity)
+                            OledThemeAllInOne.applySolidCardTheme(findViewById(R.id.card_settings_back), this@MainActivity)
+                            applyThickChinPadding()
+                            NotchAwareness.updateAllHeaders(this@MainActivity)
+                            setupSettingsScreen(savedInstanceState)
+                        }
+                    }
+                }
+            }
         }
 
         if (isHotspotOpen) {
+            val layoutRes = if (isMiniSquare) R.layout.layout_hotspot_single_column else R.layout.layout_hotspot
+            val view = LayoutInflater.from(this).inflate(layoutRes, rootContainer, false)
+            rootContainer.addView(view)
+            view.visibility = View.VISIBLE
+            OledThemeAllInOne.applyThemeToAllCards(view, this)
+            OledThemeAllInOne.applySolidCardTheme(findViewById(R.id.card_hotspot_back), this)
+            applyThickChinPadding()
+            NotchAwareness.updateAllHeaders(this)
+            setupHotspotScreen(savedInstanceState)
             hotspotViewController.restoreOpenState(this)
+        } else {
+            window.decorView.post {
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED) && currentLayoutResId == targetLayout) {
+                    val layoutRes = if (isMiniSquare) R.layout.layout_hotspot_single_column else R.layout.layout_hotspot
+                    androidx.asynclayoutinflater.view.AsyncLayoutInflater(this@MainActivity).inflate(layoutRes, rootContainer) { view, _, _ ->
+                        if (lifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED) && currentLayoutResId == targetLayout) {
+                            rootContainer.addView(view)
+                            OledThemeAllInOne.applyThemeToAllCards(view, this@MainActivity)
+                            OledThemeAllInOne.applySolidCardTheme(findViewById(R.id.card_hotspot_back), this@MainActivity)
+                            applyThickChinPadding()
+                            NotchAwareness.updateAllHeaders(this@MainActivity)
+                            setupHotspotScreen(savedInstanceState)
+                        }
+                    }
+                }
+            }
         }
 
         if (isStandbyOpen) {
+            val view = LayoutInflater.from(this).inflate(R.layout.layout_standby, rootContainer, false)
+            rootContainer.addView(view)
+            view.visibility = View.VISIBLE
+            OledThemeAllInOne.applyThemeToAllCards(view, this)
+            ViewCompat.requestApplyInsets(view)
+            setupStandbyScreen(savedInstanceState)
             standbyViewController.restoreOpenState(this)
+        } else {
+            window.decorView.post {
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED) && currentLayoutResId == targetLayout) {
+                    androidx.asynclayoutinflater.view.AsyncLayoutInflater(this@MainActivity).inflate(R.layout.layout_standby, rootContainer) { view, _, _ ->
+                        if (lifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED) && currentLayoutResId == targetLayout) {
+                            rootContainer.addView(view)
+                            OledThemeAllInOne.applyThemeToAllCards(view, this@MainActivity)
+                            ViewCompat.requestApplyInsets(view)
+                            setupStandbyScreen(savedInstanceState)
+                        }
+                    }
+                }
+            }
         }
 
         updateDashboard()
@@ -420,6 +517,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         settingsViewController.flushThickChinCommit()
         systemMonitorManager.stopMonitoring()
         standbyViewController.onPause()
+        rehideHandler.removeCallbacks(rehideRunnable)
         super.onPause()
     }
 
@@ -430,6 +528,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         (findViewById<android.view.View>(R.id.settings_container) as? SwipeBackFrameLayout)?.swipeListener = null
         (findViewById<android.view.View>(R.id.hotspot_container) as? SwipeBackFrameLayout)?.swipeListener = null
         (findViewById<android.view.View>(R.id.standby_container) as? SwipeBackFrameLayout)?.swipeListener = null
+        rehideHandler.removeCallbacks(rehideRunnable)
         com.witherboymcw.superbattery.awareness.NotchAwareness.dismissNotchPositionOverlay()
         super.onDestroy()
     }

@@ -310,7 +310,4 @@
         </com.google.android.material.card.MaterialCardView>
     </com.witherboymcw.superbattery.screens.dashboard.DashboardLayout>
 
-    <include layout="@layout/layout_settings" />
-    <include layout="@layout/layout_hotspot" />
-    <include layout="@layout/layout_standby" />
 </FrameLayout>

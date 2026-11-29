@@ -20,9 +20,6 @@ internal object DrawerNavigationHelper {
         hotspotViewController: HotspotViewController,
         standbyViewController: StandbyViewController
     ) {
-        val containerSettings = activity.findViewById<View>(R.id.settings_container)
-        val containerHotspot = activity.findViewById<View>(R.id.hotspot_container)
-        val containerStandby = activity.findViewById<View>(R.id.standby_container)
         val dashboard = dashboardView as? DashboardLayout ?: return
 
         dashboard.swipeSensitivity = 1f
@@ -34,13 +31,16 @@ internal object DrawerNavigationHelper {
                 val screenWidth = dashboard.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                 val screenHeight = dashboard.height.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                 if (direction == DashboardLayout.SwipeDirection.LEFT_TO_SETTINGS) {
+                    val containerSettings = activity.findViewById<View>(R.id.settings_container)
                     containerSettings?.visibility = View.VISIBLE
                     containerSettings?.translationX = screenWidth
                     activity.dashboardViews.btnSettings?.rotation = 0f
                 } else if (direction == DashboardLayout.SwipeDirection.RIGHT_TO_HOTSPOT) {
+                    val containerHotspot = activity.findViewById<View>(R.id.hotspot_container)
                     containerHotspot?.visibility = View.VISIBLE
                     containerHotspot?.translationX = -screenWidth
                 } else if (direction == DashboardLayout.SwipeDirection.TOP_TO_STANDBY) {
+                    val containerStandby = activity.findViewById<View>(R.id.standby_container)
                     standbyViewController.prepareForSwipe(activity)
                     containerStandby?.visibility = View.VISIBLE
                     containerStandby?.translationY = -screenHeight
@@ -50,14 +50,17 @@ internal object DrawerNavigationHelper {
             override fun onSwipeProgress(direction: DashboardLayout.SwipeDirection, delta: Float, targetVal: Float) {
                 val screenWidth = dashboard.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                 if (direction == DashboardLayout.SwipeDirection.LEFT_TO_SETTINGS) {
+                    val containerSettings = activity.findViewById<View>(R.id.settings_container)
                     containerSettings?.visibility = View.VISIBLE
                     containerSettings?.translationX = targetVal
                     val progress = (1f - (targetVal / screenWidth)).coerceIn(0f, 1f)
                     activity.dashboardViews.btnSettings?.rotation = progress * 90f
                 } else if (direction == DashboardLayout.SwipeDirection.RIGHT_TO_HOTSPOT) {
+                    val containerHotspot = activity.findViewById<View>(R.id.hotspot_container)
                     containerHotspot?.visibility = View.VISIBLE
                     containerHotspot?.translationX = targetVal
                 } else if (direction == DashboardLayout.SwipeDirection.TOP_TO_STANDBY) {
+                    val containerStandby = activity.findViewById<View>(R.id.standby_container)
                     standbyViewController.prepareForSwipe(activity)
                     containerStandby?.visibility = View.VISIBLE
                     containerStandby?.translationY = targetVal
@@ -71,6 +74,7 @@ internal object DrawerNavigationHelper {
                     if (shouldOpen) {
                         settingsViewController.openScreen(activity, fromCurrent = true)
                     } else {
+                        val containerSettings = activity.findViewById<View>(R.id.settings_container)
                         settingsViewController.isOpen = false
                         containerSettings?.animate()?.cancel()
                         val remainingDistance = Math.abs(screenWidth - (containerSettings?.translationX ?: screenWidth))
@@ -95,6 +99,7 @@ internal object DrawerNavigationHelper {
                     if (shouldOpen) {
                         hotspotViewController.openScreen(activity, fromCurrent = true)
                     } else {
+                        val containerHotspot = activity.findViewById<View>(R.id.hotspot_container)
                         hotspotViewController.isOpen = false
                         containerHotspot?.animate()?.cancel()
                         val remainingDistance = Math.abs(-screenWidth - (containerHotspot?.translationX ?: -screenWidth))
@@ -112,6 +117,7 @@ internal object DrawerNavigationHelper {
                     if (shouldOpen) {
                         standbyViewController.openScreen(activity, fromCurrent = true)
                     } else {
+                        val containerStandby = activity.findViewById<View>(R.id.standby_container)
                         standbyViewController.isOpen = false
                         containerStandby?.animate()?.cancel()
                         val remainingDistance = Math.abs(-screenHeight - (containerStandby?.translationY ?: -screenHeight))

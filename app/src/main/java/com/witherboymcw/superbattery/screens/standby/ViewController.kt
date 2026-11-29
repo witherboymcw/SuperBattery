@@ -135,20 +135,13 @@ internal class StandbyViewController : DrawerScreen(
         val constraintLayout = standbyClockView?.parent as? View
         if (constraintLayout != null) {
             ViewCompat.setOnApplyWindowInsetsListener(constraintLayout) { v, insets ->
-                val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                val statusBars = insets.getInsets(WindowInsetsCompat.Type.statusBars())
                 val cutout = insets.displayCutout
 
-                var safeLeft = sysBars.left
-                var safeTop = sysBars.top
-                var safeRight = sysBars.right
-                var safeBottom = sysBars.bottom
-
-                if (cutout != null) {
-                    safeLeft = maxOf(safeLeft, cutout.safeInsetLeft)
-                    safeTop = maxOf(safeTop, cutout.safeInsetTop)
-                    safeRight = maxOf(safeRight, cutout.safeInsetRight)
-                    safeBottom = maxOf(safeBottom, cutout.safeInsetBottom)
-                }
+                val safeLeft = cutout?.safeInsetLeft ?: 0
+                val safeTop = maxOf(statusBars.top, cutout?.safeInsetTop ?: 0)
+                val safeRight = cutout?.safeInsetRight ?: 0
+                val safeBottom = cutout?.safeInsetBottom ?: 0
 
                 val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
 

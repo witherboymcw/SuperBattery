@@ -47,6 +47,24 @@ class DashboardLayout @JvmOverloads constructor(
     private var currentDirection = SwipeDirection.NONE
     private val gestureHelper = DrawerGestureHelper(context)
 
+    private var isEdgeTouch = false
+    private var systemGestureInsetLeft = 0
+    private var systemGestureInsetRight = 0
+
+    fun updateSystemGestureInsets(insets: androidx.core.view.WindowInsetsCompat) {
+        val gestureInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemGestures())
+        systemGestureInsetLeft = gestureInsets.left
+        systemGestureInsetRight = gestureInsets.right
+    }
+
+    private fun isNearEdge(x: Float): Boolean {
+        val defaultMargin = 28f * resources.displayMetrics.density
+        val leftMargin = if (systemGestureInsetLeft > 0) systemGestureInsetLeft.toFloat() else defaultMargin
+        val rightMargin = if (systemGestureInsetRight > 0) systemGestureInsetRight.toFloat() else defaultMargin
+        val screenW = width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
+        return x < leftMargin || x > (screenW - rightMargin)
+    }
+
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         if (canSwipe?.invoke() == false) {
             return super.onInterceptTouchEvent(ev)
@@ -63,6 +81,7 @@ class DashboardLayout @JvmOverloads constructor(
                 dragStartX = ev.rawX
                 dragStartY = ev.rawY
                 currentDirection = SwipeDirection.NONE
+                isEdgeTouch = isNearEdge(ev.rawX)
             }
             MotionEvent.ACTION_MOVE -> {
                 val dx = ev.rawX - startX
@@ -72,7 +91,7 @@ class DashboardLayout @JvmOverloads constructor(
 
                 if (currentDirection == SwipeDirection.NONE) {
                     if (!gestureHelper.isTouchInInteractiveChild(this, ev.rawX, ev.rawY)) {
-                        if (gestureHelper.isHorizontalSwipe(dx, dy, swipeSensitivity)) {
+                        if (!isEdgeTouch && gestureHelper.isHorizontalSwipe(dx, dy, swipeSensitivity)) {
                             if (effectiveDx < 0) {
                                 currentDirection = SwipeDirection.LEFT_TO_SETTINGS
                             } else {
@@ -124,6 +143,7 @@ class DashboardLayout @JvmOverloads constructor(
                 dragStartX = ev.rawX
                 dragStartY = ev.rawY
                 currentDirection = SwipeDirection.NONE
+                isEdgeTouch = isNearEdge(ev.rawX)
                 handled = true
             }
             MotionEvent.ACTION_MOVE -> {
@@ -134,7 +154,7 @@ class DashboardLayout @JvmOverloads constructor(
 
                 if (currentDirection == SwipeDirection.NONE) {
                     if (!gestureHelper.isTouchInInteractiveChild(this, ev.rawX, ev.rawY)) {
-                        if (gestureHelper.isHorizontalSwipe(dx, dy, swipeSensitivity)) {
+                        if (!isEdgeTouch && gestureHelper.isHorizontalSwipe(dx, dy, swipeSensitivity)) {
                             if (effectiveDx < 0) {
                                 currentDirection = SwipeDirection.LEFT_TO_SETTINGS
                             } else {
@@ -225,5 +245,6 @@ class DashboardLayout @JvmOverloads constructor(
 
     fun applyAsymmetricCorners(insets: androidx.core.view.WindowInsetsCompat) {
         CornerAwareness.applyAsymmetricCorners(this, insets)
+        updateSystemGestureInsets(insets)
     }
 }
