@@ -21,7 +21,6 @@ import com.witherboymcw.superbattery.monitors.BatteryMonitorSource
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import java.util.Calendar
 import java.util.Locale
-import java.util.concurrent.Executors
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -45,7 +44,11 @@ class StandbyClockView @JvmOverloads constructor(
 
     private val calendar = Calendar.getInstance()
     private val digitCache = Array(60) { String.format(Locale.ROOT, "%02d", it) }
-    private val bgExecutor = Executors.newSingleThreadExecutor()
+    
+    private var lastSize = 0f
+    private var singleDigitWidthHhMm = 0f
+    private var singleDigitWidthSs = 0f
+    private val memoryInfo = android.app.ActivityManager.MemoryInfo()
 
     // Paints
     private val outerTrackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -155,30 +158,24 @@ class StandbyClockView @JvmOverloads constructor(
             val newBatteryPct = pct.coerceIn(0, 100)
             val newTempC = info.temperatureC
 
-            val appContext = context.applicationContext
-            val am = appContext.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
             if (am != null) {
-                bgExecutor.execute {
-                    try {
-                        val mi = android.app.ActivityManager.MemoryInfo()
-                        am.getMemoryInfo(mi)
-                        val total = mi.totalMem
-                        val avail = mi.availMem
-                        val used = total - avail
-                        val newRamPct = if (total > 0) {
-                            ((used.toDouble() / total.toDouble()) * 100).toInt().coerceIn(0, 100)
-                        } else ramPct
+                try {
+                    am.getMemoryInfo(memoryInfo)
+                    val total = memoryInfo.totalMem
+                    val avail = memoryInfo.availMem
+                    val used = total - avail
+                    val newRamPct = if (total > 0) {
+                        ((used.toDouble() / total.toDouble()) * 100).toInt().coerceIn(0, 100)
+                    } else ramPct
 
-                        if (newBatteryPct != batteryPct || newTempC != batteryTempC || newRamPct != ramPct) {
-                            post {
-                                batteryPct = newBatteryPct
-                                batteryTempC = newTempC
-                                ramPct = newRamPct
-                                invalidate()
-                            }
-                        }
-                    } catch (_: Exception) {}
-                }
+                    if (newBatteryPct != batteryPct || newTempC != batteryTempC || newRamPct != ramPct) {
+                        batteryPct = newBatteryPct
+                        batteryTempC = newTempC
+                        ramPct = newRamPct
+                        invalidate()
+                    }
+                } catch (_: Exception) {}
             } else {
                 if (newBatteryPct != batteryPct || newTempC != batteryTempC) {
                     batteryPct = newBatteryPct
@@ -370,9 +367,22 @@ class StandbyClockView @JvmOverloads constructor(
         val hhMmTextSize = size * 0.26f
         val ssTextSize = size * 0.14f
 
-        textHhMmPaint.textSize = hhMmTextSize
-        textColonPaint.textSize = hhMmTextSize
-        textSsPaint.textSize = ssTextSize
+        if (size != lastSize) {
+            lastSize = size
+            textHhMmPaint.textSize = hhMmTextSize
+            textColonPaint.textSize = hhMmTextSize
+            textSsPaint.textSize = ssTextSize
+
+            var maxHhMm = 0f
+            var maxSs = 0f
+            for (i in 0..9) {
+                val str = digitCache[i].substring(1) // Single digit
+                maxHhMm = maxOf(maxHhMm, textHhMmPaint.measureText(str))
+                maxSs = maxOf(maxSs, textSsPaint.measureText(str))
+            }
+            singleDigitWidthHhMm = maxHhMm
+            singleDigitWidthSs = maxSs
+        }
 
         val hhStr = digitCache[hour]
         val mmStr = digitCache[minute]
@@ -386,7 +396,6 @@ class StandbyClockView @JvmOverloads constructor(
         val baseSsY = cy + (size * 0.18f)
 
         // Center HH:mm horizontally with monospace digit slots
-        val singleDigitWidthHhMm = (0..9).maxOf { textHhMmPaint.measureText(it.toString()) }
         val colonMeasuredWidth = textColonPaint.measureText(":")
         val colonSlotWidth = maxOf(colonMeasuredWidth, size * 0.08f)
         val colonPadding = (colonSlotWidth - colonMeasuredWidth) / 2f
@@ -428,7 +437,6 @@ class StandbyClockView @JvmOverloads constructor(
             val fontMetricsSs = textSsPaint.fontMetrics
             val ssBaselineY = baseSsY - (fontMetricsSs.descent + fontMetricsSs.ascent) / 2f
 
-            val singleDigitWidthSs = (0..9).maxOf { textSsPaint.measureText(it.toString()) }
             val totalSsWidth = singleDigitWidthSs * 2f
             val ssStartX = cx - (totalSsWidth / 2f)
 

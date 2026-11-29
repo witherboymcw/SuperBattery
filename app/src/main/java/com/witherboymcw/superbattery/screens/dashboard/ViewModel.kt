@@ -44,8 +44,20 @@ class DashboardViewModel(
     }
 
     fun updateVoltageShiftState() {
-        val hasPointAbove4250 = voltageHistory.any { it.value > 4250f }
-        val hasPointAbove4000 = voltageHistory.any { it.value > 4000f }
+        var hasPointAbove4250 = false
+        var hasPointAbove4000 = false
+        
+        val size = voltageHistory.size
+        for (i in 0 until size) {
+            val v = voltageHistory[i].value
+            if (v > 4250f) {
+                hasPointAbove4250 = true
+                hasPointAbove4000 = true
+                break // Since if it's > 4250, it's also > 4000
+            } else if (v > 4000f) {
+                hasPointAbove4000 = true
+            }
+        }
 
         if (!isVoltageShiftedHigh && hasPointAbove4250) {
             isVoltageShiftedHigh = true

@@ -71,7 +71,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity(), SettingsHost {
@@ -160,7 +159,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
                 }
                 launch {
                     while (true) {
-                        val now = Date()
+                        val now = System.currentTimeMillis()
                         dashboardViews.tvHeaderClock?.text = clockFormat.format(now)
                         dashboardViews.tvHeaderSeconds?.text = secondsFormat.format(now)
                         delay(1_000L)
