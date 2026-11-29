@@ -29,6 +29,7 @@ internal class HotspotViewController : DrawerScreen(
 ) {
     private var selectedDeviceMac: String? = null
     private var activeDetailTextWatcher: TextWatcher? = null
+    private var boundDetailMac: String? = null
     private var clientsJob: kotlinx.coroutines.Job? = null
 
     override fun onPostOpen(activity: ComponentActivity) {
@@ -207,6 +208,11 @@ internal class HotspotViewController : DrawerScreen(
         }
 
         // Remove previous TextWatcher before attaching a new one
+        if (detailEtAlias?.hasFocus() == true && boundDetailMac == client.mac) {
+            return
+        }
+        boundDetailMac = client.mac
+
         activeDetailTextWatcher?.let { detailEtAlias?.removeTextChangedListener(it) }
 
         if (detailEtAlias != null && detailBtnRemoveAlias != null) {
@@ -223,6 +229,21 @@ internal class HotspotViewController : DrawerScreen(
     override fun unbind() {
         clientsJob?.cancel()
         clientsJob = null
+        
+        activityRef?.let { activity ->
+            val swipeContainer = activity.findViewById<View>(R.id.hotspot_container) as? SwipeBackFrameLayout
+            swipeContainer?.swipeListener = null
+            
+            val recyclerView = activity.findViewById<RecyclerView>(R.id.hotspot_recycler_view)
+            recyclerView?.clearOnScrollListeners()
+            recyclerView?.adapter = null
+            
+            val detailEtAlias = activity.findViewById<EditText>(R.id.hotspot_detail_et_alias)
+            activeDetailTextWatcher?.let { detailEtAlias?.removeTextChangedListener(it) }
+        }
+        activeDetailTextWatcher = null
+        boundDetailMac = null
+        
         super.unbind()
     }
 

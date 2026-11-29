@@ -215,22 +215,6 @@ class HotspotNotificationListener : NotificationListenerService() {
             }
         }
 
-        listOf(
-            Notification.EXTRA_TITLE,
-            Notification.EXTRA_TITLE_BIG,
-            Notification.EXTRA_TEXT,
-            Notification.EXTRA_BIG_TEXT,
-            Notification.EXTRA_SUMMARY_TEXT,
-            Notification.EXTRA_SUB_TEXT,
-            Notification.EXTRA_INFO_TEXT
-        ).forEach { extraKey ->
-            try {
-                appendText(extras.getCharSequence(extraKey))
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed to read notification extra $extraKey", e)
-            }
-        }
-
         try {
             appendText(notif.tickerText)
         } catch (e: Exception) {
@@ -266,47 +250,55 @@ class HotspotNotificationListener : NotificationListenerService() {
     private fun registerStateChangeReceiver() {
         if (stateReceiverRegistered) return
 
-        val filter = IntentFilter().apply {
-            addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
-            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
-            addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
-            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
-            addAction(NotificationManager.ACTION_NOTIFICATION_POLICY_CHANGED)
-            addAction(Intent.ACTION_CONFIGURATION_CHANGED)
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_USER_PRESENT)
-            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
-            addAction(Intent.ACTION_BATTERY_LOW)
-            addAction(Intent.ACTION_BATTERY_OKAY)
-            addAction(Intent.ACTION_LOCALE_CHANGED)
-            addAction(Intent.ACTION_DATE_CHANGED)
-            addAction("android.intent.action.TIME_SET")
-            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        try {
+            val filter = IntentFilter().apply {
+                addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
+                addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+                addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
+                addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
+                addAction(NotificationManager.ACTION_NOTIFICATION_POLICY_CHANGED)
+                addAction(Intent.ACTION_CONFIGURATION_CHANGED)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_USER_PRESENT)
+                addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+                addAction(Intent.ACTION_BATTERY_LOW)
+                addAction(Intent.ACTION_BATTERY_OKAY)
+                addAction(Intent.ACTION_LOCALE_CHANGED)
+                addAction(Intent.ACTION_DATE_CHANGED)
+                addAction("android.intent.action.TIME_SET")
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            }
+    
+            ContextCompat.registerReceiver(
+                this,
+                stateChangeReceiver,
+                filter,
+                ContextCompat.RECEIVER_EXPORTED
+            )
+            stateReceiverRegistered = true
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to register state change receiver", e)
         }
-
-        ContextCompat.registerReceiver(
-            this,
-            stateChangeReceiver,
-            filter,
-            ContextCompat.RECEIVER_EXPORTED
-        )
-        stateReceiverRegistered = true
     }
 
     private fun registerDateFormatObserver() {
         if (dateFormatObserverRegistered) return
-        contentResolver.registerContentObserver(
-            Settings.System.getUriFor(Settings.System.TIME_12_24),
-            false,
-            dateFormatObserver
-        )
-        contentResolver.registerContentObserver(
-            Settings.System.getUriFor("date_format"),
-            false,
-            dateFormatObserver
-        )
-        dateFormatObserverRegistered = true
+        try {
+            contentResolver.registerContentObserver(
+                Settings.System.getUriFor(Settings.System.TIME_12_24),
+                false,
+                dateFormatObserver
+            )
+            contentResolver.registerContentObserver(
+                Settings.System.getUriFor("date_format"),
+                false,
+                dateFormatObserver
+            )
+            dateFormatObserverRegistered = true
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to register date format observer", e)
+        }
     }
 
     private fun refreshWidgets() {

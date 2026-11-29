@@ -78,6 +78,15 @@ class HotspotClientAdapter(
         var textWatcher: TextWatcher? = null
     }
 
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        super.onViewRecycled(holder)
+        if (holder is ClientViewHolder) {
+            holder.textWatcher?.let { holder.etAlias.removeTextChangedListener(it) }
+            holder.textWatcher = null
+            holder.ivArrow.animate().cancel()
+        }
+    }
+
     override fun getItemViewType(position: Int): Int {
         return if (hasHeader && position == 0) VIEW_TYPE_HEADER else VIEW_TYPE_CLIENT
     }

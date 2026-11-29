@@ -123,7 +123,7 @@ object HotspotManager {
             if (success) {
                 synchronized(this@HotspotManager) {
                     val key = mac.lowercase()
-                    clientMap[key] = client.copy(isDenied = isDenied)
+                    clientMap[key] = (clientMap[key] ?: client).copy(isDenied = isDenied)
                     savePersistedClients(appContext)
                 }
             } else {
@@ -134,7 +134,10 @@ object HotspotManager {
                         appContext.getString(R.string.hotspot_root_required),
                         Toast.LENGTH_SHORT
                     ).show()
-                    _clientsState.value = synchronized(this@HotspotManager) { clientMap.values.toList() }
+                    _clientsState.value = synchronized(this@HotspotManager) {
+                        val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(appContext)
+                        getActiveClientsList(isRootEnabled)
+                    }
                 }
             }
         }
@@ -220,7 +223,7 @@ object HotspotManager {
         val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(appContext)
         _clientsState.value = if (isRootEnabled) currentClients else if (currentClients.isNotEmpty()) currentClients else getInitialDemoClients()
 
-        scope.launch(Dispatchers.IO) {
+        scope.launch {
             val array = JSONArray()
             currentClients.forEach { client ->
                 array.put(client.toJson())
