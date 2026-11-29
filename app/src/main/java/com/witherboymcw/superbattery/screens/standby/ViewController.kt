@@ -18,9 +18,7 @@ import android.os.SystemClock
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
-import android.view.GestureDetector
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewPropertyAnimator
 import android.view.animation.AccelerateInterpolator
@@ -50,7 +48,6 @@ internal class StandbyViewController : DrawerScreen(
     slideDirection = SlideDirection.FROM_TOP,
 ) {
     private var virtualBox: View? = null
-    private var hintView: StandbyMiniSquareHintView? = null
     private var standbyClockView: StandbyClockView? = null
     private var tvWeekday: TextView? = null
     private var tvSolarDate: TextView? = null
@@ -97,7 +94,6 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     private var skipWarning: Boolean = false
-    private var isMiniSquareForceFullScreen: Boolean = false
 
     private var lastUpdatedDayOfYear: Int = -1
     private val dateCheckHandler = Handler(Looper.getMainLooper())
@@ -155,9 +151,8 @@ internal class StandbyViewController : DrawerScreen(
                 }
 
                 val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
-                val isStateB = (isMiniSquare && !activity.isInMultiWindowMode) || (isMiniSquare && isMiniSquareForceFullScreen)
 
-                if (isStateB) {
+                if (isMiniSquare) {
                     v.setPadding(safeLeft, safeTop, safeRight, safeBottom)
                 } else {
                     v.setPadding(
@@ -199,7 +194,6 @@ internal class StandbyViewController : DrawerScreen(
         stopDateCheck()
         unregisterSensors()
         cancelIndicatorAnimations()
-        isMiniSquareForceFullScreen = false
         updateUiStateForMode(activity, isOpening = false)
         (activity as? MainActivity)?.hideSystemBars()
     }
@@ -211,8 +205,6 @@ internal class StandbyViewController : DrawerScreen(
         val standbyContainer = activity.findViewById<View>(R.id.standby_container) ?: return
         standbyContainer.isClickable = true
         standbyContainer.isFocusable = true
-
-        hintView = activity.findViewById(R.id.standby_mini_square_hint)
 
         setupContentViews(activity)
 
@@ -245,24 +237,6 @@ internal class StandbyViewController : DrawerScreen(
             }
         }
 
-        val doubleTapDetector = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
-                if (isMiniSquare && activity.isInMultiWindowMode) {
-                    isMiniSquareForceFullScreen = true
-                    (activity as? MainActivity)?.hideSystemBars()
-                    updateUiStateForMode(activity, isOpening = true)
-                    return true
-                }
-                return super.onDoubleTap(e)
-            }
-        })
-
-        standbyContainer.setOnTouchListener { v, event ->
-            doubleTapDetector.onTouchEvent(event)
-            v.onTouchEvent(event)
-        }
-
         if (isOpen) {
             updateUiStateForMode(activity, isOpening = true)
             startDateCheck()
@@ -270,15 +244,11 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     private fun updateUiStateForMode(activity: ComponentActivity, isOpening: Boolean) {
-
-        val hv = hintView ?: activity.findViewById<StandbyMiniSquareHintView>(R.id.standby_mini_square_hint)
         val vb = virtualBox ?: activity.findViewById<View>(R.id.standby_virtual_box)
         val dateContainer = activity.findViewById<LinearLayout>(R.id.standby_date_container)
         val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
 
         if (!isOpening) {
-            hv?.stopHintAnimation()
-            hv?.visibility = View.GONE
             vb?.visibility = View.GONE
             return
         }
@@ -286,20 +256,15 @@ internal class StandbyViewController : DrawerScreen(
         val swipeContainer = activity.findViewById<View>(R.id.standby_container) as? SwipeBackFrameLayout
         swipeContainer?.swipeDirection = SwipeBackFrameLayout.SWIPE_DIRECTION_UP
 
-        val isStateB = (isMiniSquare && !activity.isInMultiWindowMode) || (isMiniSquare && isMiniSquareForceFullScreen)
-        val isStateA = isMiniSquare && activity.isInMultiWindowMode && !isMiniSquareForceFullScreen
+        if (isMiniSquare) {
+            // Mini Square Standby: Only the clock shows, calendar & bounce bar never show
+            unregisterSensors()
+            cancelIndicatorAnimations()
 
-        if (isStateA) {
-            // State A: Mini Square Multi-Window Hint
-            hv?.visibility = View.VISIBLE
-            hv?.startHintAnimation()
-            vb?.visibility = View.GONE
-        } else if (isStateB) {
-            // State B: Mini Square Full Screen Clock
-            hv?.stopHintAnimation()
-            hv?.visibility = View.GONE
             vb?.visibility = View.VISIBLE
             dateContainer?.visibility = View.GONE
+            homeIndicatorView?.visibility = View.GONE
+            homeIndicatorView?.alpha = 0f
 
             val clockView = standbyClockView
             val parentLayout = clockView?.parent as? ConstraintLayout
@@ -315,9 +280,7 @@ internal class StandbyViewController : DrawerScreen(
                 set.applyTo(parentLayout)
             }
         } else {
-            // State C: Normal Full Screen (Portrait or Landscape)
-            hv?.stopHintAnimation()
-            hv?.visibility = View.GONE
+            // Normal Standby (Portrait or Landscape)
             vb?.visibility = View.VISIBLE
             dateContainer?.visibility = View.VISIBLE
 
@@ -539,12 +502,10 @@ internal class StandbyViewController : DrawerScreen(
         stopDateCheck()
         unregisterSensors()
         cancelIndicatorAnimations()
-        isMiniSquareForceFullScreen = false
         activityRef?.let {
             updateUiStateForMode(it, isOpening = false)
         }
         virtualBox = null
-        hintView = null
         standbyClockView = null
         tvWeekday = null
         tvSolarDate = null
@@ -567,6 +528,11 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     private fun registerSensors(activity: ComponentActivity) {
+        if (FoldableAwareness.isMiniSquareMode(activity)) {
+            unregisterSensors()
+            cancelIndicatorAnimations()
+            return
+        }
         if (isSensorRegistered) return
         if (sensorManager == null) {
             sensorManager = activity.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
@@ -716,6 +682,12 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     private fun fadeInIndicator() {
+        val act = activityRef ?: return
+        if (FoldableAwareness.isMiniSquareMode(act)) {
+            homeIndicatorView?.visibility = View.GONE
+            homeIndicatorView?.alpha = 0f
+            return
+        }
         if (SystemClock.elapsedRealtime() < fadeOutCooldownUntil) return
         val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator) ?: return
         fadeAnimator?.cancel()
@@ -760,6 +732,10 @@ internal class StandbyViewController : DrawerScreen(
 
     private fun startBounceLoopIfNeeded() {
         bounceHandler.removeCallbacks(bounceRunnable)
+        val act = activityRef
+        if (act != null && FoldableAwareness.isMiniSquareMode(act)) {
+            return
+        }
         val shouldRun = isCombinedTriggerActive || remainingExtraBounces > 0
         if (!isBouncing && shouldRun && isOpen) {
             triggerBounceAnimation()
@@ -769,6 +745,11 @@ internal class StandbyViewController : DrawerScreen(
     private fun triggerBounceAnimation() {
         val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator) ?: return
         val act = activityRef ?: return
+        if (FoldableAwareness.isMiniSquareMode(act)) {
+            homeIndicatorView?.visibility = View.GONE
+            homeIndicatorView?.alpha = 0f
+            return
+        }
 
         val active = isCombinedTriggerActive
         if (!isOpen || (!active && remainingExtraBounces <= 0) || isBouncing) {

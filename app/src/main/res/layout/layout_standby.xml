@@ -8,15 +8,6 @@
     android:focusable="true"
     android:visibility="gone">
 
-    <com.witherboymcw.superbattery.screens.standby.StandbyMiniSquareHintView
-        android:id="@+id/standby_mini_square_hint"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:layout_gravity="center"
-        android:clickable="false"
-        android:focusable="false"
-        android:visibility="gone" />
-
     <FrameLayout
         android:id="@+id/standby_content_holder"
         android:layout_width="match_parent"
