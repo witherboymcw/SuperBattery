@@ -118,6 +118,7 @@ class SystemMonitorManager(context: Context) {
         } catch (e: Exception) {
             android.util.Log.w(TAG, "Failed to register system monitor receiver", e)
             isMonitoring = false
+            return
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

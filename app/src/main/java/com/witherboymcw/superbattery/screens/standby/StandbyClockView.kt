@@ -19,6 +19,12 @@ import com.witherboymcw.superbattery.awareness.BatteryMath
 import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.monitors.BatteryMonitorSource
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.cos
@@ -49,6 +55,7 @@ class StandbyClockView @JvmOverloads constructor(
     private var singleDigitWidthHhMm = 0f
     private var singleDigitWidthSs = 0f
     private val memoryInfo = android.app.ActivityManager.MemoryInfo()
+    private var viewScope: CoroutineScope? = null
 
     // Paints
     private val outerTrackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -83,7 +90,7 @@ class StandbyClockView @JvmOverloads constructor(
 
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#8E8E93")
+        color = COLOR_GRAY
         textAlign = Paint.Align.CENTER
         typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             Typeface.create(Typeface.DEFAULT, 600, false)
@@ -109,7 +116,7 @@ class StandbyClockView @JvmOverloads constructor(
 
     private val textSsPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#8E8E93")
+        color = COLOR_GRAY
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         fontFeatureSettings = "tnum"
@@ -160,22 +167,26 @@ class StandbyClockView @JvmOverloads constructor(
 
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
             if (am != null) {
-                try {
-                    am.getMemoryInfo(memoryInfo)
-                    val total = memoryInfo.totalMem
-                    val avail = memoryInfo.availMem
-                    val used = total - avail
-                    val newRamPct = if (total > 0) {
-                        ((used.toDouble() / total.toDouble()) * 100).toInt().coerceIn(0, 100)
-                    } else ramPct
+                viewScope?.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            am.getMemoryInfo(memoryInfo)
+                        }
+                        val total = memoryInfo.totalMem
+                        val avail = memoryInfo.availMem
+                        val used = total - avail
+                        val newRamPct = if (total > 0) {
+                            ((used.toDouble() / total.toDouble()) * 100).toInt().coerceIn(0, 100)
+                        } else ramPct
 
-                    if (newBatteryPct != batteryPct || newTempC != batteryTempC || newRamPct != ramPct) {
-                        batteryPct = newBatteryPct
-                        batteryTempC = newTempC
-                        ramPct = newRamPct
-                        invalidate()
-                    }
-                } catch (_: Exception) {}
+                        if (newBatteryPct != batteryPct || newTempC != batteryTempC || newRamPct != ramPct) {
+                            batteryPct = newBatteryPct
+                            batteryTempC = newTempC
+                            ramPct = newRamPct
+                            invalidate()
+                        }
+                    } catch (_: Exception) {}
+                }
             } else {
                 if (newBatteryPct != batteryPct || newTempC != batteryTempC) {
                     batteryPct = newBatteryPct
@@ -222,6 +233,7 @@ class StandbyClockView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        viewScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         updateBatteryInfo()
         removeCallbacks(tickRunnable)
         post(tickRunnable)
@@ -230,6 +242,8 @@ class StandbyClockView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         removeCallbacks(tickRunnable)
         secondsAnimator?.cancel()
+        viewScope?.cancel()
+        viewScope = null
         super.onDetachedFromWindow()
     }
 
@@ -247,10 +261,10 @@ class StandbyClockView @JvmOverloads constructor(
     private val batteryColor: Int
         get() {
             return when (batteryTier) {
-                4, 3 -> Color.parseColor("#34C759")
-                2 -> Color.parseColor("#FFD60A")
-                1 -> Color.parseColor("#FF9F0A")
-                else -> Color.parseColor("#FF3B30")
+                4, 3 -> COLOR_GREEN
+                2 -> COLOR_YELLOW
+                1 -> COLOR_ORANGE
+                else -> COLOR_RED
             }
         }
 
@@ -295,7 +309,7 @@ class StandbyClockView @JvmOverloads constructor(
         } else {
             1.0f
         }
-        outerArcPaint.color = if (isTier0) MetricColors.COLOR_RED else Color.parseColor("#34C759")
+        outerArcPaint.color = if (isTier0) MetricColors.COLOR_RED else COLOR_GREEN
         outerArcPaint.alpha = (activeAlpha * 255).toInt().coerceIn(0, 255)
         canvas.drawArc(outerArcRect, -90f, sweepSecond, false, outerArcPaint)
 
@@ -323,7 +337,7 @@ class StandbyClockView @JvmOverloads constructor(
         canvas.drawArc(innerArcRect, 240f, 50f, false, innerTrackPaint)
         val activeRamRatio = (ramPct / 100f).coerceIn(0f, 1f)
         val activeRamSweep = 50f * activeRamRatio
-        innerArcPaint.color = Color.parseColor("#007AFF")
+        innerArcPaint.color = COLOR_BLUE
         canvas.drawArc(innerArcRect, 240f, activeRamSweep, false, innerArcPaint)
 
         drawArcLabel(canvas, "$ramPct%", 300f, cx, cy, innerRadius, size)
@@ -354,7 +368,7 @@ class StandbyClockView @JvmOverloads constructor(
 
         val activeTempRatio = (batteryTempC / 50f).coerceIn(0f, 1f)
         val activeOrangeSweep = orangeSpan * activeTempRatio
-        val tempColor = if (batteryTempC >= 40f) Color.parseColor("#FF3B30") else Color.parseColor("#FF9F0A")
+        val tempColor = if (batteryTempC >= 40f) COLOR_RED else COLOR_ORANGE
         innerArcPaint.color = tempColor
         canvas.drawArc(innerArcRect, startOrangeArc, activeOrangeSweep, false, innerArcPaint)
 
@@ -460,5 +474,14 @@ class StandbyClockView @JvmOverloads constructor(
         val fm = labelPaint.fontMetrics
         val baselineY = ly - (fm.descent + fm.ascent) / 2f
         canvas.drawText(text, lx, baselineY, labelPaint)
+    }
+
+    companion object {
+        private val COLOR_GRAY = Color.parseColor("#8E8E93")
+        private val COLOR_BLUE = Color.parseColor("#007AFF")
+        private val COLOR_GREEN = Color.parseColor("#34C759")
+        private val COLOR_YELLOW = Color.parseColor("#FFD60A")
+        private val COLOR_ORANGE = Color.parseColor("#FF9F0A")
+        private val COLOR_RED = Color.parseColor("#FF3B30")
     }
 }

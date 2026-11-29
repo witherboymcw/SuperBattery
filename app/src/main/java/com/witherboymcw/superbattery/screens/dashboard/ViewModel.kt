@@ -67,7 +67,6 @@ class DashboardViewModel(
     }
 
     fun getVoltageBoundsMv(): Pair<Float, Float> {
-        updateVoltageShiftState()
         return if (isVoltageShiftedHigh) {
             Pair(3550f, 4550f)
         } else {

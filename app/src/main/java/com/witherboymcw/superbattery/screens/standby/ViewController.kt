@@ -343,7 +343,7 @@ internal class StandbyViewController : DrawerScreen(
         tvWeekday?.text = weekdayStr
 
         // 2. Solar Date
-        val yellowColor = Color.parseColor("#FFD60A")
+        val yellowColor = COLOR_YELLOW
         val dayStr = dayOfMonth.toString()
         val monthStr = month.toString()
         val yearStr = year.toString()
@@ -480,7 +480,7 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     private fun updateLunarTextColor() {
-        val textColor = if (skipWarning) Color.parseColor("#34C759") else Color.parseColor("#FFD60A")
+        val textColor = if (skipWarning) COLOR_GREEN else COLOR_YELLOW
         tvLunarDate?.setTextColor(textColor)
         standbyClockView?.setSkipWarning(skipWarning)
     }
@@ -841,5 +841,10 @@ internal class StandbyViewController : DrawerScreen(
         isCombinedTriggerActive = false
         lastAccelMagnitude = -1f
         luxHistory.clear()
+    }
+
+    companion object {
+        private val COLOR_GREEN = Color.parseColor("#34C759")
+        private val COLOR_YELLOW = Color.parseColor("#FFD60A")
     }
 }
