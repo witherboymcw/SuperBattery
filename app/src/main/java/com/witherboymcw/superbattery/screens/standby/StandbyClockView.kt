@@ -16,6 +16,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import com.witherboymcw.superbattery.awareness.BatteryMath
+import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.monitors.BatteryMonitorSource
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import java.util.Calendar
@@ -297,7 +298,7 @@ class StandbyClockView @JvmOverloads constructor(
         } else {
             1.0f
         }
-        outerArcPaint.color = Color.parseColor("#34C759")
+        outerArcPaint.color = if (isTier0) MetricColors.COLOR_RED else Color.parseColor("#34C759")
         outerArcPaint.alpha = (activeAlpha * 255).toInt().coerceIn(0, 255)
         canvas.drawArc(outerArcRect, -90f, sweepSecond, false, outerArcPaint)
 
