@@ -28,8 +28,7 @@ internal object LowVoltageNotification {
         
         preferences.edit().putBoolean(PREF_ALERT_ACTIVE, true).apply()
 
-        val message = context.getString(R.string.low_voltage_message, voltageMv)
-        com.witherboymcw.superbattery.utils.DiscordWebhookHelper.sendLowBatteryAlert(context, message)
+        com.witherboymcw.superbattery.utils.DiscordWebhookHelper.sendLowBatteryAlert(context, voltageMv)
 
         if (!Permissions.isPostNotificationsEnabled(context)) return
 
@@ -44,7 +43,7 @@ internal object LowVoltageNotification {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
             .setContentTitle(context.getString(R.string.low_voltage_title))
-            .setContentText(message)
+            .setContentText(context.getString(R.string.low_voltage_message, voltageMv))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(openAppIntent)
