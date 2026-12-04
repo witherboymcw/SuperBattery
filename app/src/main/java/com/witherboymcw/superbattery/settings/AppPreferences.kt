@@ -296,7 +296,7 @@ object AppPreferences {
     }
 
     fun isDiscordNotifyLowBatteryEnabled(context: Context): Boolean {
-        return getPreferences(context).getBoolean(KEY_DISCORD_NOTIFY_LOW_BATTERY, true)
+        return getPreferences(context).getBoolean(KEY_DISCORD_NOTIFY_LOW_BATTERY, false)
     }
 
     fun setDiscordNotifyLowBatteryEnabled(context: Context, enabled: Boolean) {
