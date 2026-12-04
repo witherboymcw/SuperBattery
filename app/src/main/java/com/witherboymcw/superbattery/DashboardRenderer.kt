@@ -1,14 +1,11 @@
 package com.witherboymcw.superbattery
 
 import android.app.Activity
-import android.content.res.Configuration
 import android.media.AudioManager
 import com.witherboymcw.superbattery.awareness.BatteryMath
-import com.witherboymcw.superbattery.awareness.FoldableAwareness
 import com.witherboymcw.superbattery.screens.dashboard.DashboardUiState
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.core.MetricColors
-import com.witherboymcw.superbattery.core.SupportedLanguage
 import com.witherboymcw.superbattery.ui.MetricGraphBinder
 import com.witherboymcw.superbattery.utils.Formatters
 
@@ -21,19 +18,8 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
     }
 
     fun updateBatteryRingGeometry() {
-        val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
-        val isLandscape = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val useLandscapeRing = isLandscape || isMiniSquare
-        val locale = SettingsHelper.getAppLocale(activity)
-        val supportedLang = SupportedLanguage.fromLanguageCode(locale.language)
-
-        if (useLandscapeRing) {
-            views.batteryRing?.startAngle = 270f
-            views.batteryRing?.maxSweep = supportedLang.batteryRingMaxSweep
-        } else {
-            views.batteryRing?.startAngle = 210f
-            views.batteryRing?.maxSweep = -240f
-        }
+        views.batteryRing?.startAngle = 210f
+        views.batteryRing?.maxSweep = -240f
     }
 
     fun updateWifiStatus(isConnected: Boolean) {
