@@ -61,6 +61,10 @@
     <string name="ram_unit_gb">GB (吉字节)</string>
     <string name="temp_unit_header">🌡️ 温度单位</string>
     <string name="temp_unit_subtitle">选择摄氏度、华氏度或开尔文</string>
+    <string name="discord_warnings_header">🎮 Discord 警告通知</string>
+    <string name="discord_webhook_hint">Webhook 链接</string>
+    <string name="discord_user_id_hint">用户 ID (可选)</string>
+    <string name="status_not_set">未设置</string>
     <string name="language">🌐 语言</string>
     <string name="at_system">跟随系统</string>
     <string name="language_english_us">英文（美国 - US）</string>

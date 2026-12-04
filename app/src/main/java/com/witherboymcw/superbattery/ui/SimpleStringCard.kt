@@ -52,7 +52,7 @@ class SimpleStringCard {
                 subtitleView?.text = if (values.isNotEmpty()) {
                     values.joinToString(", ")
                 } else {
-                    "-"
+                    context.getString(R.string.status_not_set)
                 }
             }
 

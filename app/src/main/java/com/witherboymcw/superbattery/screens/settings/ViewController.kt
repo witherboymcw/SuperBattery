@@ -156,12 +156,12 @@ internal class SettingsViewController : DrawerScreen(
                 com.witherboymcw.superbattery.ui.StringField(
                     id = 1,
                     hint = activity.getString(R.string.discord_webhook_hint),
-                    initialValue = ""
+                    initialValue = com.witherboymcw.superbattery.settings.AppPreferences.getDiscordWebhookUrl(activity)
                 ),
                 com.witherboymcw.superbattery.ui.StringField(
                     id = 2,
                     hint = activity.getString(R.string.discord_user_id_hint),
-                    initialValue = ""
+                    initialValue = com.witherboymcw.superbattery.settings.AppPreferences.getDiscordUserId(activity)
                 )
             )
 
@@ -175,8 +175,9 @@ internal class SettingsViewController : DrawerScreen(
                 savedInstanceState = savedInstanceState,
                 fields = discordFields,
                 onHeaderClick = if (isLandscapeTwoColumn) { {} } else null,
-                onValuesChanged = { _ ->
-                    // Do not hook anything yet
+                onValuesChanged = { values ->
+                    values[1]?.let { com.witherboymcw.superbattery.settings.AppPreferences.setDiscordWebhookUrl(activity, it) }
+                    values[2]?.let { com.witherboymcw.superbattery.settings.AppPreferences.setDiscordUserId(activity, it) }
                 }
             )
         }

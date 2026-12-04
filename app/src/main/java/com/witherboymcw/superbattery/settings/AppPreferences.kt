@@ -43,6 +43,9 @@ object AppPreferences {
     const val KEY_ENABLE_PHONE_STATE = "enable_phone_state"
     const val KEY_ENABLE_OVERLAY = "enable_overlay"
 
+    const val KEY_DISCORD_WEBHOOK_URL = "discord_webhook_url"
+    const val KEY_DISCORD_USER_ID = "discord_user_id"
+
     // Default Values
     const val DEFAULT_LANGUAGE = "system"
     const val DEFAULT_THEME = "system"
@@ -270,5 +273,22 @@ object AppPreferences {
 
     fun setOverlayEnabled(context: Context, enabled: Boolean) {
         getPreferences(context).edit().putBoolean(KEY_ENABLE_OVERLAY, enabled).apply()
+    }
+
+    // --- Discord Warnings ---
+    fun getDiscordWebhookUrl(context: Context): String {
+        return getPreferences(context).getString(KEY_DISCORD_WEBHOOK_URL, "") ?: ""
+    }
+
+    fun setDiscordWebhookUrl(context: Context, url: String) {
+        getPreferences(context).edit().putString(KEY_DISCORD_WEBHOOK_URL, url).apply()
+    }
+
+    fun getDiscordUserId(context: Context): String {
+        return getPreferences(context).getString(KEY_DISCORD_USER_ID, "") ?: ""
+    }
+
+    fun setDiscordUserId(context: Context, userId: String) {
+        getPreferences(context).edit().putString(KEY_DISCORD_USER_ID, userId).apply()
     }
 }
