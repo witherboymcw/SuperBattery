@@ -71,7 +71,10 @@
     <string name="ram_unit_gb">GB (Gigabyte)</string>
     <string name="temp_unit_header">🌡️ Đơn vị nhiệt độ</string>
     <string name="temp_unit_subtitle">Theo độ C, độ F hoặc Kelvin</string>
+    <string name="discord_ping_info_header">💬 Thông tin Discord</string>
     <string name="discord_warnings_header">🎮 Cảnh báo Discord</string>
+    <string name="discord_notify_low_battery">Pin yếu</string>
+    <string name="discord_option_2_title">Tùy chọn 2</string>
     <string name="discord_webhook_hint">URL Webhook</string>
     <string name="discord_user_id_hint">User ID (Không bắt buộc)</string>
     <string name="status_not_set">Chưa thiết lập</string>

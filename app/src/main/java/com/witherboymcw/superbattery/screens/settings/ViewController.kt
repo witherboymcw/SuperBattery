@@ -143,14 +143,14 @@ internal class SettingsViewController : DrawerScreen(
             bindOptionCard(activity, savedInstanceState, spec)
         }
         
-        // Setup Discord Warnings String Card
+        // Setup Discord Ping Info String Card
         val isLandscapeTwoColumn = activity.findViewById<TextView>(R.id.settings_detail_title) != null
-        val headerDiscord = activity.findViewById<View>(R.id.header_discord_warnings)
-        if (headerDiscord != null) {
-            val dropdownDiscord = activity.findViewById<View>(R.id.dropdown_discord_warnings)
-            val arrowDiscord = activity.findViewById<ImageView>(R.id.arrow_discord_warnings)
-            val subtitleDiscord = activity.findViewById<TextView>(R.id.selected_discord_warnings_text)
-            val inputsDiscord = activity.findViewById<android.widget.LinearLayout>(R.id.discord_warnings_inputs_container)
+        val headerDiscordPingInfo = activity.findViewById<View>(R.id.header_discord_ping_info)
+        if (headerDiscordPingInfo != null) {
+            val dropdownDiscordPingInfo = activity.findViewById<View>(R.id.dropdown_discord_ping_info)
+            val arrowDiscordPingInfo = activity.findViewById<ImageView>(R.id.arrow_discord_ping_info)
+            val subtitleDiscordPingInfo = activity.findViewById<TextView>(R.id.selected_discord_ping_info_text)
+            val inputsDiscordPingInfo = activity.findViewById<android.widget.LinearLayout>(R.id.discord_ping_info_inputs_container)
 
             val discordFields = listOf(
                 com.witherboymcw.superbattery.ui.StringField(
@@ -166,12 +166,12 @@ internal class SettingsViewController : DrawerScreen(
             )
 
             com.witherboymcw.superbattery.ui.SimpleStringCard.bind(
-                headerView = headerDiscord,
-                dropdownView = dropdownDiscord,
-                arrowView = arrowDiscord,
-                subtitleView = subtitleDiscord,
-                inputsContainer = inputsDiscord,
-                savedInstanceStateKey = "discord_warnings_dropdown_open",
+                headerView = headerDiscordPingInfo,
+                dropdownView = dropdownDiscordPingInfo,
+                arrowView = arrowDiscordPingInfo,
+                subtitleView = subtitleDiscordPingInfo,
+                inputsContainer = inputsDiscordPingInfo,
+                savedInstanceStateKey = "discord_ping_info_dropdown_open",
                 savedInstanceState = savedInstanceState,
                 fields = discordFields,
                 onHeaderClick = if (isLandscapeTwoColumn) { {} } else null,
@@ -179,6 +179,48 @@ internal class SettingsViewController : DrawerScreen(
                     values[1]?.let { com.witherboymcw.superbattery.settings.AppPreferences.setDiscordWebhookUrl(activity, it) }
                     values[2]?.let { com.witherboymcw.superbattery.settings.AppPreferences.setDiscordUserId(activity, it) }
                 }
+            )
+        }
+
+        // Setup Discord Warnings Checkbox Card
+        val headerDiscordWarnings = activity.findViewById<View>(R.id.header_discord_warnings)
+        if (headerDiscordWarnings != null) {
+            val dropdownDiscordWarnings = activity.findViewById<View>(R.id.dropdown_discord_warnings)
+            val arrowDiscordWarnings = activity.findViewById<ImageView>(R.id.arrow_discord_warnings)
+            val subtitleDiscordWarnings = activity.findViewById<TextView>(R.id.selected_discord_warnings_text)
+
+            val cbLowBattery = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_notify_low_battery)
+            val cbOption2 = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_option_2)
+
+            val isLowBatt = com.witherboymcw.superbattery.settings.AppPreferences.isDiscordNotifyLowBatteryEnabled(activity)
+            val isOpt2 = com.witherboymcw.superbattery.settings.AppPreferences.isDiscordOption2Enabled(activity)
+
+            val discordCheckboxItems = listOf(
+                com.witherboymcw.superbattery.ui.CheckboxItemSpec(
+                    checkBox = cbLowBattery,
+                    initialChecked = isLowBatt,
+                    onCheckedChange = { isChecked ->
+                        com.witherboymcw.superbattery.settings.AppPreferences.setDiscordNotifyLowBatteryEnabled(activity, isChecked)
+                    }
+                ),
+                com.witherboymcw.superbattery.ui.CheckboxItemSpec(
+                    checkBox = cbOption2,
+                    initialChecked = isOpt2,
+                    onCheckedChange = { isChecked ->
+                        com.witherboymcw.superbattery.settings.AppPreferences.setDiscordOption2Enabled(activity, isChecked)
+                    }
+                )
+            )
+
+            com.witherboymcw.superbattery.ui.SimpleCheckboxCard.bind(
+                headerView = headerDiscordWarnings,
+                dropdownView = dropdownDiscordWarnings,
+                arrowView = arrowDiscordWarnings,
+                summaryTextView = subtitleDiscordWarnings,
+                savedInstanceStateKey = "discord_warnings_dropdown_open",
+                savedInstanceState = savedInstanceState,
+                items = discordCheckboxItems,
+                onHeaderClick = if (isLandscapeTwoColumn) { {} } else null
             )
         }
 

@@ -74,7 +74,10 @@
     <string name="ram_unit_gb">GB (GigaChad tier)</string>
     <string name="temp_unit_header">🌡️ Cookedness</string>
     <string name="temp_unit_subtitle">Celsius, Fahrenheit, or Kelvin</string>
+    <string name="discord_ping_info_header">💬 Discord dox info</string>
     <string name="discord_warnings_header">🎮 Discord ping spam</string>
+    <string name="discord_notify_low_battery">Low aura</string>
+    <string name="discord_option_2_title">Option 2 (Sigma)</string>
     <string name="discord_webhook_hint">Webhook leak link</string>
     <string name="discord_user_id_hint">User ID (to ping your ass)</string>
     <string name="status_not_set">Empty aura</string>

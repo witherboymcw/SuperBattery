@@ -45,6 +45,8 @@ object AppPreferences {
 
     const val KEY_DISCORD_WEBHOOK_URL = "discord_webhook_url"
     const val KEY_DISCORD_USER_ID = "discord_user_id"
+    const val KEY_DISCORD_NOTIFY_LOW_BATTERY = "discord_notify_low_battery"
+    const val KEY_DISCORD_OPTION_2 = "discord_option_2"
 
     // Default Values
     const val DEFAULT_LANGUAGE = "system"
@@ -290,5 +292,21 @@ object AppPreferences {
 
     fun setDiscordUserId(context: Context, userId: String) {
         getPreferences(context).edit().putString(KEY_DISCORD_USER_ID, userId).apply()
+    }
+
+    fun isDiscordNotifyLowBatteryEnabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_DISCORD_NOTIFY_LOW_BATTERY, true)
+    }
+
+    fun setDiscordNotifyLowBatteryEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_DISCORD_NOTIFY_LOW_BATTERY, enabled).apply()
+    }
+
+    fun isDiscordOption2Enabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_DISCORD_OPTION_2, false)
+    }
+
+    fun setDiscordOption2Enabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_DISCORD_OPTION_2, enabled).apply()
     }
 }
