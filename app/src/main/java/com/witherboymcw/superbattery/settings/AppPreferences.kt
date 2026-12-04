@@ -47,6 +47,7 @@ object AppPreferences {
     const val KEY_DISCORD_USER_ID = "discord_user_id"
     const val KEY_DISCORD_NOTIFY_LOW_BATTERY = "discord_notify_low_battery"
     const val KEY_DISCORD_OPTION_2 = "discord_option_2"
+    const val KEY_LAST_DISCORD_PING_TIMESTAMP = "last_discord_ping_timestamp"
 
     // Default Values
     const val DEFAULT_LANGUAGE = "system"
@@ -308,5 +309,13 @@ object AppPreferences {
 
     fun setDiscordOption2Enabled(context: Context, enabled: Boolean) {
         getPreferences(context).edit().putBoolean(KEY_DISCORD_OPTION_2, enabled).apply()
+    }
+
+    fun getLastDiscordPingTimestamp(context: Context): Long {
+        return getPreferences(context).getLong(KEY_LAST_DISCORD_PING_TIMESTAMP, 0L)
+    }
+
+    fun setLastDiscordPingTimestamp(context: Context, timestamp: Long) {
+        getPreferences(context).edit().putLong(KEY_LAST_DISCORD_PING_TIMESTAMP, timestamp).apply()
     }
 }

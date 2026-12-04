@@ -25,6 +25,12 @@ internal object LowVoltageNotification {
     fun send(context: Context, voltageMv: Int) {
         val preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (preferences.getBoolean(PREF_ALERT_ACTIVE, false)) return
+        
+        preferences.edit().putBoolean(PREF_ALERT_ACTIVE, true).apply()
+
+        val message = context.getString(R.string.low_voltage_message, voltageMv)
+        com.witherboymcw.superbattery.utils.DiscordWebhookHelper.sendLowBatteryAlert(context, message)
+
         if (!Permissions.isPostNotificationsEnabled(context)) return
 
         val manager = NotificationManagerCompat.from(context)
@@ -38,7 +44,7 @@ internal object LowVoltageNotification {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
             .setContentTitle(context.getString(R.string.low_voltage_title))
-            .setContentText(context.getString(R.string.low_voltage_message, voltageMv))
+            .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(openAppIntent)
@@ -48,7 +54,6 @@ internal object LowVoltageNotification {
 
         try {
             manager.notify(NOTIFICATION_ID, notification)
-            preferences.edit().putBoolean(PREF_ALERT_ACTIVE, true).apply()
         } catch (_: SecurityException) {
             // Notification permission can be revoked while the app is running.
         }
