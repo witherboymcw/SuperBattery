@@ -71,6 +71,9 @@
     <string name="ram_unit_mb">MB (Megabytes)</string>
     <string name="ram_unit_gb">GB (Gigabytes)</string>
     <string name="temp_unit_header">🌡️ Temperature unit</string>
+    <string name="discord_warnings_header">🎮 Discord warnings</string>
+    <string name="discord_webhook_hint">Webhook URL</string>
+    <string name="discord_user_id_hint">User ID (Optional)</string>
     <string name="temp_unit_subtitle">Celsius, Fahrenheit, or Kelvin</string>
     <string name="temp_unit_celsius" translatable="false">ºC (Celsius)</string>
     <string name="temp_unit_fahrenheit" translatable="false">ºF (Fahrenheit)</string>

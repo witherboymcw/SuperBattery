@@ -142,6 +142,44 @@ internal class SettingsViewController : DrawerScreen(
         com.witherboymcw.superbattery.settings.optionCards.forEach { spec ->
             bindOptionCard(activity, savedInstanceState, spec)
         }
+        
+        // Setup Discord Warnings String Card
+        val isLandscapeTwoColumn = activity.findViewById<TextView>(R.id.settings_detail_title) != null
+        val headerDiscord = activity.findViewById<View>(R.id.header_discord_warnings)
+        if (headerDiscord != null) {
+            val dropdownDiscord = activity.findViewById<View>(R.id.dropdown_discord_warnings)
+            val arrowDiscord = activity.findViewById<ImageView>(R.id.arrow_discord_warnings)
+            val subtitleDiscord = activity.findViewById<TextView>(R.id.selected_discord_warnings_text)
+            val inputsDiscord = activity.findViewById<android.widget.LinearLayout>(R.id.discord_warnings_inputs_container)
+
+            val discordFields = listOf(
+                com.witherboymcw.superbattery.ui.StringField(
+                    id = 1,
+                    hint = activity.getString(R.string.discord_webhook_hint),
+                    initialValue = ""
+                ),
+                com.witherboymcw.superbattery.ui.StringField(
+                    id = 2,
+                    hint = activity.getString(R.string.discord_user_id_hint),
+                    initialValue = ""
+                )
+            )
+
+            com.witherboymcw.superbattery.ui.SimpleStringCard.bind(
+                headerView = headerDiscord,
+                dropdownView = dropdownDiscord,
+                arrowView = arrowDiscord,
+                subtitleView = subtitleDiscord,
+                inputsContainer = inputsDiscord,
+                savedInstanceStateKey = "discord_warnings_dropdown_open",
+                savedInstanceState = savedInstanceState,
+                fields = discordFields,
+                onHeaderClick = if (isLandscapeTwoColumn) { {} } else null,
+                onValuesChanged = { _ ->
+                    // Do not hook anything yet
+                }
+            )
+        }
 
         // Setup scroll flush for ThickChin
         val settingsScrollView = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_view)

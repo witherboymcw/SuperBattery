@@ -20,6 +20,7 @@ enum class SettingsSection(
     VOLTAGE_UNIT(R.id.header_voltage_unit, R.id.dropdown_voltage_unit, R.id.arrow_voltage_unit, R.string.voltage_unit_header, "voltage_unit_dropdown_open"),
     RAM_UNIT(R.id.header_ram_unit, R.id.dropdown_ram_unit, R.id.arrow_ram_unit, R.string.ram_unit_header, "ram_unit_dropdown_open"),
     TEMP_UNIT(R.id.header_temp_unit, R.id.dropdown_temp_unit, R.id.arrow_temp_unit, R.string.temp_unit_header, "temp_unit_dropdown_open"),
+    DISCORD_WARNINGS(R.id.header_discord_warnings, R.id.dropdown_discord_warnings, R.id.arrow_discord_warnings, R.string.discord_warnings_header, "discord_warnings_dropdown_open"),
     THICK_CHIN(R.id.header_thick_chin, R.id.dropdown_thick_chin, R.id.arrow_thick_chin, R.string.thick_chin_header, "key_thick_chin_dropdown_open"),
     NOTCH(R.id.header_notch, R.id.dropdown_notch, R.id.arrow_notch, R.string.notch_header, "key_notch_dropdown_open"),
     ASSUME_OLED(R.id.header_assume_oled, R.id.dropdown_assume_oled, R.id.arrow_assume_oled, R.string.assume_oled_header, "key_assume_oled_dropdown_open")
