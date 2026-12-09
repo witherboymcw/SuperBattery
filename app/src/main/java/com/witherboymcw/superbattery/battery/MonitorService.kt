@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.IBinder
 import com.witherboymcw.superbattery.SystemMonitorManager
 import com.witherboymcw.superbattery.monitors.HotspotRootMonitor
+import com.witherboymcw.superbattery.monitors.PersistentRootShell
 import com.witherboymcw.superbattery.widgets.BatteryWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,7 @@ class BatteryMonitorService : Service() {
     override fun onDestroy() {
         HotspotRootMonitor.stopMonitoring()
         systemMonitorManager.stopMonitoring()
+        PersistentRootShell.close()
         serviceScope.cancel()
         super.onDestroy()
     }

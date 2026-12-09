@@ -10,7 +10,6 @@ import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.RamUnit
 import com.witherboymcw.superbattery.TempUnit
 import com.witherboymcw.superbattery.VoltageUnit
-import com.witherboymcw.superbattery.awareness.BatteryMath
 import com.witherboymcw.superbattery.awareness.BatteryPowerInfo
 import com.witherboymcw.superbattery.core.MetricColors
 
@@ -89,9 +88,8 @@ class DashboardViewModel(
         val voltageMv = batteryInfo.voltageMv
         val temperatureC = batteryInfo.temperatureC
 
-        val smoothedVoltageMv = BatteryMath.getSmoothedVoltage(voltageMv, sampleTime)
         val batteryPercent = if (voltageMv > 0 || !isUseSuperBattery) {
-            BatteryMath.getBatteryPercentage(isUseSuperBattery, batteryInfo.level, batteryInfo.scale, smoothedVoltageMv)
+            batteryInfo.level
         } else null
 
         val hasPowerInfo = powerInfo != null

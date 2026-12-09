@@ -61,6 +61,7 @@
     <string name="hardware_preferences">⚙️ Cấu hình sâu</string>
     <string name="hardware_preferences_subtitle">Chỉ thay đổi nếu bạn hiểu về thiết bị của mình</string>
     <string name="dual_serial_cell_battery">Pin nối tiếp 2 cell (Dual cell)</string>
+    <string name="root_override_system_battery">(Root) Ghi đè phần trăm pin hệ thống</string>
     <string name="voltage_unit_header">⚡ Đơn vị điện áp</string>
     <string name="voltage_unit_subtitle">Theo Millivolt hoặc Volt</string>
 

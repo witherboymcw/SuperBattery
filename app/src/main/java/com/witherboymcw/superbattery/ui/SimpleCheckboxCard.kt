@@ -3,8 +3,10 @@ package com.witherboymcw.superbattery.ui
 import android.os.Bundle
 import android.view.View
 import android.widget.CheckBox
+import android.widget.CompoundButton
 import android.widget.ImageView
 import android.widget.TextView
+import com.witherboymcw.superbattery.R
 
 data class CheckboxItemSpec(
     val checkBox: CheckBox?,
@@ -48,13 +50,25 @@ class SimpleCheckboxCard {
                 cb.setOnCheckedChangeListener(null)
                 cb.isChecked = itemSpec.initialChecked
 
-                cb.setOnCheckedChangeListener { _, isChecked ->
+                val listener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
                     itemSpec.onCheckedChange(isChecked)
                     updateSummary()
                 }
+                cb.setTag(R.id.tag_checkbox_listener, listener)
+                cb.setOnCheckedChangeListener(listener)
             }
 
             updateSummary()
+        }
+
+        fun setCheckedWithoutListener(checkBox: CheckBox?, checked: Boolean) {
+            if (checkBox == null) return
+            val listener = checkBox.getTag(R.id.tag_checkbox_listener) as? CompoundButton.OnCheckedChangeListener
+            checkBox.setOnCheckedChangeListener(null)
+            checkBox.isChecked = checked
+            if (listener != null) {
+                checkBox.setOnCheckedChangeListener(listener)
+            }
         }
 
         fun updateSummary(

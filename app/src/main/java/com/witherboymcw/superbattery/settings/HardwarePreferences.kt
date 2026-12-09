@@ -5,10 +5,15 @@ import android.view.View
 import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
+import com.witherboymcw.superbattery.awareness.BatteryMath
+import com.witherboymcw.superbattery.monitors.BatteryMonitorSource
+import com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager
 import com.witherboymcw.superbattery.ui.CheckboxItemSpec
 import com.witherboymcw.superbattery.ui.SimpleCheckboxCard
+import kotlinx.coroutines.launch
 
 class HardwarePreferences(private val activity: MainActivity) {
 
@@ -35,6 +40,8 @@ class HardwarePreferences(private val activity: MainActivity) {
         if (isRootOverrideSystemBattery) {
             cbUseSuperBatt?.isChecked = true
             cbUseSuperBatt?.isEnabled = false
+        } else {
+            cbUseSuperBatt?.isEnabled = true
         }
 
         val items = listOf(
@@ -67,18 +74,46 @@ class HardwarePreferences(private val activity: MainActivity) {
                 checkBox = cbRootOverrideSystemBattery,
                 initialChecked = isRootOverrideSystemBattery,
                 onCheckedChange = { isChecked ->
-                    if (isChecked) {
-                        cbUseSuperBatt?.isChecked = true
-                        cbUseSuperBatt?.isEnabled = false
-                        AppPreferences.setUseSuperBatteryCounter(activity, true)
-                    } else {
-                        cbUseSuperBatt?.isEnabled = true
+                    cbRootOverrideSystemBattery?.isEnabled = false
+                    activity.lifecycleScope.launch {
+                        val success = if (isChecked) {
+                            val source = BatteryMonitorSource()
+                            val rawInfo = source.refreshBatteryInfo(activity, bypassThrottle = true)
+                            val superPercent = BatteryMath.getBatteryPercentage(
+                                isUseSuperBattery = true,
+                                level = rawInfo.level,
+                                scale = rawInfo.scale,
+                                voltageMv = rawInfo.voltageMv
+                            )
+                            if (superPercent in 1..100) {
+                                RootBatteryOverrideManager.updateSystemBattery(activity, superPercent, forceEnable = true)
+                            } else false
+                        } else {
+                            RootBatteryOverrideManager.resetSystemBattery(activity)
+                        }
+
+                        if (activity.isDestroyed || activity.isFinishing) return@launch
+
+                        cbRootOverrideSystemBattery?.isEnabled = true
+
+                        if (success) {
+                            if (isChecked) {
+                                SimpleCheckboxCard.setCheckedWithoutListener(cbUseSuperBatt, true)
+                                cbUseSuperBatt?.isEnabled = false
+                                AppPreferences.setUseSuperBatteryCounter(activity, true)
+                            } else {
+                                cbUseSuperBatt?.isEnabled = true
+                            }
+                            AppPreferences.setRootOverrideSystemBatteryEnabled(activity, isChecked)
+                            onHardwarePrefChanged()
+                        } else {
+                            SimpleCheckboxCard.setCheckedWithoutListener(cbRootOverrideSystemBattery, !isChecked)
+                        }
+                        SimpleCheckboxCard.updateSummary(
+                            summaryText,
+                            listOf(cbUseSuperBatt, cbDualCell, cbRootHotspot, cbRootOverrideSystemBattery)
+                        )
                     }
-                    AppPreferences.setRootOverrideSystemBatteryEnabled(activity, isChecked)
-                    if (!isChecked) {
-                        com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager.resetSystemBattery(activity)
-                    }
-                    onHardwarePrefChanged()
                 }
             )
         )

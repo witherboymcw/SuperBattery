@@ -64,6 +64,7 @@
     <string name="hardware_preferences">⚙️ Skibidi tweak</string>
     <string name="hardware_preferences_subtitle">Only touch if you\'re a real sigma Chad</string>
     <string name="dual_serial_cell_battery">Dual cell mega juice pack</string>
+    <string name="root_override_system_battery">(Root) Force system battery juice</string>
     <string name="voltage_unit_header">⚡ Voltage drip</string>
     <string name="voltage_unit_subtitle">In raw mV or standard V</string>
     <string name="voltage_unit_mv">mV (Micro flexing)</string>

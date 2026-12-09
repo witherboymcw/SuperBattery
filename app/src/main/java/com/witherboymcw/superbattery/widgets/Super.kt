@@ -6,12 +6,11 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
-import android.os.BatteryManager
 import android.widget.RemoteViews
 import com.witherboymcw.superbattery.DeviceConnectionCounter
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.BatteryMath
+import com.witherboymcw.superbattery.monitors.BatteryInfo
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 
 class SuperWidgetProvider : AppWidgetProvider() {
@@ -20,53 +19,51 @@ class SuperWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        appWidgetIds.forEach { updateAppWidget(context, appWidgetManager, it) }
+        val pending = goAsync()
+        BatteryWidget.updateAllWidgetsAsync(context, appWidgetManager) { pending.finish() }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == BatteryWidget.ACTION_MANUAL_REFRESH) {
             BatteryWidget.handleWidgetTap(context)
-            BatteryWidget.updateAllWidgets(context, AppWidgetManager.getInstance(context))
+            val pending = goAsync()
+            BatteryWidget.updateAllWidgetsAsync(context, AppWidgetManager.getInstance(context)) { pending.finish() }
         }
         when (intent.action) {
             Intent.ACTION_DATE_CHANGED,
             "android.intent.action.TIME_SET",
             Intent.ACTION_TIMEZONE_CHANGED,
-            Intent.ACTION_LOCALE_CHANGED -> BatteryWidget.updateAllWidgets(
-                context,
-                AppWidgetManager.getInstance(context)
-            )
+            Intent.ACTION_LOCALE_CHANGED -> {
+                val pending = goAsync()
+                BatteryWidget.updateAllWidgetsAsync(context, AppWidgetManager.getInstance(context)) { pending.finish() }
+            }
         }
     }
 
     companion object {
-        internal fun updateAllWidgets(context: Context, manager: AppWidgetManager) {
+        internal fun updateAllWidgetsWithInfo(context: Context, manager: AppWidgetManager, batteryInfo: BatteryInfo) {
             val ids = manager.getAppWidgetIds(ComponentName(context, SuperWidgetProvider::class.java))
             if (ids.isEmpty()) return
-            ids.forEach { updateAppWidget(context, manager, it) }
+            ids.forEach { updateAppWidgetWithInfo(context, manager, it, batteryInfo) }
         }
 
-        private fun updateAppWidget(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
-            val batteryStatus = context.registerReceiver(
-                null,
-                IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-            )
-            val rawVoltage = batteryStatus?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-            val voltage = if (rawVoltage > 0) BatteryMath.getSmoothedVoltage(rawVoltage) else 0
-            val temperatureC =
-                (batteryStatus?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10f
-            val percent = BatteryMath.getBatteryPercentage(context, batteryStatus, voltage)
+        internal fun updateAppWidgetWithInfo(context: Context, manager: AppWidgetManager, appWidgetId: Int, batteryInfo: BatteryInfo) {
+            val voltage = batteryInfo.voltageMv
+            val temperatureC = batteryInfo.temperatureC
+            val percent = batteryInfo.level
 
             val localizedContext = SettingsHelper.getLocalizedContext(context)
             val formattedTemp = SettingsHelper.formatWidgetTemperature(context, temperatureC)
-            BatteryWidget.updateCriticalEvent(
-                context,
-                "temperature",
-                temperatureC >= 45f,
-                localizedContext.getString(R.string.critical_temperature_title),
-                localizedContext.getString(R.string.critical_temperature_message, formattedTemp)
-            )
+            if (temperatureC > 0f) {
+                BatteryWidget.updateCriticalEvent(
+                    context,
+                    "temperature",
+                    temperatureC >= 45f,
+                    localizedContext.getString(R.string.critical_temperature_title),
+                    localizedContext.getString(R.string.critical_temperature_message, formattedTemp)
+                )
+            }
 
             val views = RemoteViews(context.packageName, R.layout.widget_super_5x1).apply {
                 setTextViewText(R.id.super_temperature, formattedTemp)

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
 import android.os.Build
+import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import com.witherboymcw.superbattery.monitors.AudioRingerSource
 import com.witherboymcw.superbattery.monitors.BatteryInfo
@@ -14,9 +15,17 @@ import com.witherboymcw.superbattery.monitors.BatteryMonitorSource
 import com.witherboymcw.superbattery.monitors.ConnectivityMonitorSource
 import com.witherboymcw.superbattery.monitors.NetworkSpeed
 import com.witherboymcw.superbattery.monitors.NetworkTrafficSource
+import com.witherboymcw.superbattery.settings.AppPreferences
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /**
  * SystemMonitorManager is an independent coordinator responsible for orchestrating dedicated
@@ -33,6 +42,8 @@ class SystemMonitorManager(context: Context) {
     private val ringerSource = AudioRingerSource()
 
     private var isMonitoring = false
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private var rootPollingJob: Job? = null
 
     private val _bluetoothState = MutableStateFlow(isBluetoothEnabled())
     val bluetoothState: StateFlow<Boolean> = _bluetoothState.asStateFlow()
@@ -77,7 +88,7 @@ class SystemMonitorManager(context: Context) {
                 Intent.ACTION_BATTERY_CHANGED,
                 Intent.ACTION_POWER_CONNECTED,
                 Intent.ACTION_POWER_DISCONNECTED -> {
-                    val newInfo = getBatteryInfo()
+                    val newInfo = batterySource.getBatteryInfo(appContext, intent)
                     if (_batteryInfoState.value != newInfo) {
                         _batteryInfoState.value = newInfo
                     }
@@ -137,10 +148,29 @@ class SystemMonitorManager(context: Context) {
         }
 
         updateNetworkSpeed()
+
+        rootPollingJob?.cancel()
+        rootPollingJob = scope.launch {
+            val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            while (isActive && isMonitoring) {
+                val interval = AppPreferences.getRefreshIntervalMs(appContext)
+                val isScreenInteractive = powerManager?.isInteractive ?: true
+                if (isScreenInteractive && AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)) {
+                    val newInfo = batterySource.refreshBatteryInfo(appContext)
+                    if (_batteryInfoState.value != newInfo) {
+                        _batteryInfoState.value = newInfo
+                    }
+                }
+                delay(interval)
+            }
+        }
     }
 
     fun stopMonitoring() {
         if (!isMonitoring) return
+        rootPollingJob?.cancel()
+        rootPollingJob = null
+
         try {
             appContext.unregisterReceiver(receiver)
         } catch (e: Exception) {

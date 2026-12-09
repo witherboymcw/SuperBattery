@@ -700,7 +700,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         )
 
         uiState.batteryPercent?.let { percent ->
-            com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager.updateSystemBattery(this, percent)
+            com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager.updateSystemBatteryAsync(this, percent)
         }
 
         dashboardRenderer.renderDashboardUiState(uiState)

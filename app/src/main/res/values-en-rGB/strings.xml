@@ -52,6 +52,7 @@
     <string name="hardware_preferences">⚙️ Deep preferences</string>
     <string name="hardware_preferences_subtitle">Only touch if you know what you\'re doing</string>
     <string name="dual_serial_cell_battery">Dual serial cell battery</string>
+    <string name="root_override_system_battery">(Root) Override system battery</string>
     <string name="voltage_unit_header">⚡ Voltage unit</string>
     <string name="voltage_unit_subtitle">Millivolts or Volts</string>
     <string name="voltage_unit_mv">mV (Millivolts)</string>
