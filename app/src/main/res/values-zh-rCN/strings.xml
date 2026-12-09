@@ -51,6 +51,7 @@
     <string name="use_super_battery_counter_subtitle">使用原始电压计算百分比而非系统报告</string>
     <string name="hardware_preferences">⚙️ 高级偏好设置</string>
     <string name="hardware_preferences_subtitle">仅在明确了解操作后果时修改</string>
+    <string name="update_dashboard_faster">更频繁地更新仪表盘（消耗更多电量）</string>
     <string name="dual_serial_cell_battery">串联双电池 (Dual cell)</string>
     <string name="root_override_system_battery">(Root) 覆盖系统电量</string>
     <string name="voltage_unit_header">⚡ 电压单位</string>

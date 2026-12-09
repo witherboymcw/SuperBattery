@@ -28,11 +28,13 @@ class HardwarePreferences(private val activity: MainActivity) {
         val summaryText = activity.findViewById<TextView>(R.id.selected_hardware_preferences_text)
 
         val cbUseSuperBatt = activity.findViewById<CheckBox>(R.id.cb_use_super_battery)
+        val cbUpdateDashboardFaster = activity.findViewById<CheckBox>(R.id.cb_update_dashboard_faster)
         val cbDualCell = activity.findViewById<CheckBox>(R.id.cb_dual_cell_battery)
         val cbRootHotspot = activity.findViewById<CheckBox>(R.id.cb_root_hotspot_monitor)
         val cbRootOverrideSystemBattery = activity.findViewById<CheckBox>(R.id.cb_root_override_system_battery)
 
         val isUseSuperBatt = AppPreferences.isUseSuperBatteryCounter(activity)
+        val isUpdateDashboardFaster = AppPreferences.isUpdateDashboardFasterEnabled(activity)
         val isDualCell = AppPreferences.isDualCellBattery(activity)
         val isRootHotspot = AppPreferences.isRootHotspotMonitorEnabled(activity)
         val isRootOverrideSystemBattery = AppPreferences.isRootOverrideSystemBatteryEnabled(activity)
@@ -50,23 +52,6 @@ class HardwarePreferences(private val activity: MainActivity) {
                 initialChecked = isRootOverrideSystemBattery || isUseSuperBatt,
                 onCheckedChange = { isChecked ->
                     AppPreferences.setUseSuperBatteryCounter(activity, isChecked)
-                    onHardwarePrefChanged()
-                }
-            ),
-            CheckboxItemSpec(
-                checkBox = cbDualCell,
-                initialChecked = isDualCell,
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setDualCellBattery(activity, isChecked)
-                    onHardwarePrefChanged()
-                }
-            ),
-            CheckboxItemSpec(
-                checkBox = cbRootHotspot,
-                initialChecked = isRootHotspot,
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setRootHotspotMonitorEnabled(activity, isChecked)
-                    com.witherboymcw.superbattery.monitors.HotspotRootMonitor.evaluateSettings()
                     onHardwarePrefChanged()
                 }
             ),
@@ -111,9 +96,34 @@ class HardwarePreferences(private val activity: MainActivity) {
                         }
                         SimpleCheckboxCard.updateSummary(
                             summaryText,
-                            listOf(cbUseSuperBatt, cbDualCell, cbRootHotspot, cbRootOverrideSystemBattery)
+                            listOf(cbUseSuperBatt, cbRootOverrideSystemBattery, cbUpdateDashboardFaster, cbDualCell, cbRootHotspot)
                         )
                     }
+                }
+            ),
+            CheckboxItemSpec(
+                checkBox = cbUpdateDashboardFaster,
+                initialChecked = isUpdateDashboardFaster,
+                onCheckedChange = { isChecked ->
+                    AppPreferences.setUpdateDashboardFasterEnabled(activity, isChecked)
+                    onHardwarePrefChanged()
+                }
+            ),
+            CheckboxItemSpec(
+                checkBox = cbDualCell,
+                initialChecked = isDualCell,
+                onCheckedChange = { isChecked ->
+                    AppPreferences.setDualCellBattery(activity, isChecked)
+                    onHardwarePrefChanged()
+                }
+            ),
+            CheckboxItemSpec(
+                checkBox = cbRootHotspot,
+                initialChecked = isRootHotspot,
+                onCheckedChange = { isChecked ->
+                    AppPreferences.setRootHotspotMonitorEnabled(activity, isChecked)
+                    com.witherboymcw.superbattery.monitors.HotspotRootMonitor.evaluateSettings()
+                    onHardwarePrefChanged()
                 }
             )
         )

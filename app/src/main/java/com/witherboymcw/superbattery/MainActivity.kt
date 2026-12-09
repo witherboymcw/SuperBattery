@@ -176,7 +176,13 @@ class MainActivity : AppCompatActivity(), SettingsHost {
                 launch { systemMonitorManager.bluetoothState.collect(dashboardRenderer::updateBluetoothStatus) }
                 launch { systemMonitorManager.ringerModeState.collect(dashboardRenderer::updateRingerModeIcon) }
                 launch { systemMonitorManager.simState.collect(dashboardRenderer::updateSimSignalStatus) }
-                launch { systemMonitorManager.batteryInfoState.collect { updateDashboard() } }
+                launch {
+                    systemMonitorManager.batteryInfoState.collect {
+                        if (com.witherboymcw.superbattery.settings.AppPreferences.isUpdateDashboardFasterEnabled(this@MainActivity)) {
+                            updateDashboard()
+                        }
+                    }
+                }
                 launch { systemMonitorManager.wifiState.collect(dashboardRenderer::updateWifiStatus) }
             }
         }

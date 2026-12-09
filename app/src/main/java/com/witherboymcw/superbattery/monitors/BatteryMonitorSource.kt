@@ -59,13 +59,13 @@ class BatteryMonitorSource {
         if (isRootOverride) {
             val sysfs = PersistentRootShell.readSysfsBattery()
             if (sysfs != null) {
-                val smoothedMv = BatteryMath.getSmoothedVoltage(sysfs.voltageMv)
+                val rawMv = sysfs.voltageMv
                 val systemLevel = if (sysfs.capacityInt in 0..100) sysfs.capacityInt else (batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1)
                 val isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(context)
-                val finalLevel = BatteryMath.getBatteryPercentage(isUseSuperBattery, systemLevel, 100, smoothedMv)
+                val finalLevel = BatteryMath.getBatteryPercentage(isUseSuperBattery, systemLevel, 100, rawMv)
 
                 val info = BatteryInfo(
-                    voltageMv = smoothedMv,
+                    voltageMv = rawMv,
                     temperatureC = sysfs.tempC,
                     level = finalLevel,
                     scale = 100,
@@ -80,7 +80,6 @@ class BatteryMonitorSource {
 
         // Fallback or Standard Intent parsing
         val rawVoltageMv = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-        val smoothedMv = BatteryMath.getSmoothedVoltage(rawVoltageMv)
         val tempRaw = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
         val temperatureC = tempRaw / 10f
         val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -90,10 +89,10 @@ class BatteryMonitorSource {
                 status == BatteryManager.BATTERY_STATUS_FULL
 
         val isUseSuper = SettingsHelper.isUseSuperBatteryCounter(context)
-        val finalLevel = BatteryMath.getBatteryPercentage(isUseSuper, level, scale, smoothedMv)
+        val finalLevel = BatteryMath.getBatteryPercentage(isUseSuper, level, scale, rawVoltageMv)
 
         val info = BatteryInfo(
-            voltageMv = smoothedMv,
+            voltageMv = rawVoltageMv,
             temperatureC = temperatureC,
             level = finalLevel,
             scale = 100,
@@ -113,7 +112,6 @@ class BatteryMonitorSource {
             // Uninitialized cache fallback on Main thread: parse sticky intent synchronously to avoid returning -1 / 0
             val batteryIntent = intent ?: getBatteryIntent(context)
             val rawVoltageMv = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-            val smoothedMv = BatteryMath.getSmoothedVoltage(rawVoltageMv)
             val tempRaw = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
             val temperatureC = tempRaw / 10f
             val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -123,10 +121,10 @@ class BatteryMonitorSource {
                     status == BatteryManager.BATTERY_STATUS_FULL
 
             val isUseSuper = SettingsHelper.isUseSuperBatteryCounter(context)
-            val finalLevel = BatteryMath.getBatteryPercentage(isUseSuper, level, scale, smoothedMv)
+            val finalLevel = BatteryMath.getBatteryPercentage(isUseSuper, level, scale, rawVoltageMv)
 
             val fallbackInfo = BatteryInfo(
-                voltageMv = smoothedMv,
+                voltageMv = rawVoltageMv,
                 temperatureC = temperatureC,
                 level = finalLevel,
                 scale = 100,
@@ -144,7 +142,6 @@ class BatteryMonitorSource {
 
         val batteryIntent = intent ?: getBatteryIntent(context)
         val rawVoltageMv = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-        val smoothedMv = BatteryMath.getSmoothedVoltage(rawVoltageMv)
         val tempRaw = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
         val temperatureC = tempRaw / 10f
         val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -154,10 +151,10 @@ class BatteryMonitorSource {
                 status == BatteryManager.BATTERY_STATUS_FULL
 
         val isUseSuper = SettingsHelper.isUseSuperBatteryCounter(context)
-        val finalLevel = BatteryMath.getBatteryPercentage(isUseSuper, level, scale, smoothedMv)
+        val finalLevel = BatteryMath.getBatteryPercentage(isUseSuper, level, scale, rawVoltageMv)
 
         val info = BatteryInfo(
-            voltageMv = smoothedMv,
+            voltageMv = rawVoltageMv,
             temperatureC = temperatureC,
             level = finalLevel,
             scale = 100,

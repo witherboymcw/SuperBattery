@@ -26,6 +26,7 @@ object AppPreferences {
     const val KEY_RAM_UNIT = "ram_unit"
 
     const val KEY_USE_SUPER_BATTERY_COUNTER = "use_super_battery_counter"
+    const val KEY_UPDATE_DASHBOARD_FASTER = "update_dashboard_faster"
     const val KEY_IS_DUAL_CELL_BATTERY = "is_dual_cell_battery"
     const val KEY_ROOT_HOTSPOT_MONITOR = "root_hotspot_monitor"
     const val KEY_ROOT_OVERRIDE_SYSTEM_BATTERY = "root_override_system_battery"
@@ -170,6 +171,14 @@ object AppPreferences {
 
     fun setUseSuperBatteryCounter(context: Context, useSuper: Boolean) {
         getPreferences(context).edit().putBoolean(KEY_USE_SUPER_BATTERY_COUNTER, useSuper).apply()
+    }
+
+    fun isUpdateDashboardFasterEnabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_UPDATE_DASHBOARD_FASTER, false)
+    }
+
+    fun setUpdateDashboardFasterEnabled(context: Context, isEnabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_UPDATE_DASHBOARD_FASTER, isEnabled).apply()
     }
 
     fun isDualCellBattery(context: Context): Boolean {

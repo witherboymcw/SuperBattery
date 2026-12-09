@@ -52,6 +52,7 @@
     <string name="temp_status_critical">Fried</string>
 
     <string name="waiting_for_samples">Let me cook… (gathering stats)</string>
+    <string name="update_dashboard_faster">Spam update dashboard (drains juicer)</string>
     <string name="settings">Tweaks</string>
     <string name="language_subtitle">Pick yo mama tongue</string>
     <string name="update_frequency">⏱️ Ping speed</string>

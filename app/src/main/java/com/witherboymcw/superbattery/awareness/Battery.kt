@@ -108,14 +108,9 @@ object BatteryMath {
         3550
     )
 
-    private const val VOLTAGE_SAMPLE_LIMIT = 15
-    private const val VOLTAGE_SAMPLE_INTERVAL_MS = 500L
-    private const val VOLTAGE_SAMPLE_RESET_GAP_MS = 60_000L
-    private val voltageBuffer = IntArray(VOLTAGE_SAMPLE_LIMIT)
-    private var voltageSampleCount = 0
-    private var voltageSampleHead = 0
-    private var voltageRunningSum = 0L
-    private var lastVoltageSampleTimeMs = Long.MIN_VALUE
+    private const val WINDOW_60S_MS = 60_000L
+    private data class VoltageSample(val voltageMv: Int, val timestampMs: Long)
+    private val voltageHistoryBuffer = java.util.ArrayDeque<VoltageSample>()
 
     fun getBatteryPowerInfo(
         context: Context,
@@ -142,7 +137,10 @@ object BatteryMath {
 
     fun getBatteryPercentage(isUseSuperBattery: Boolean, batteryIntent: android.content.Intent?, voltageMv: Int): Int {
         return if (isUseSuperBattery) {
-            if (voltageMv > 0) calculatePercentage(voltageMv) else 0
+            if (voltageMv > 0) {
+                val lowestVoltage = getLowestVoltageIn60sWindow(voltageMv)
+                calculatePercentage(lowestVoltage)
+            } else 0
         } else {
             getSystemBatteryPercentage(batteryIntent)
         }
@@ -154,47 +152,38 @@ object BatteryMath {
 
     fun getBatteryPercentage(isUseSuperBattery: Boolean, level: Int, scale: Int, voltageMv: Int): Int {
         return if (isUseSuperBattery) {
-            if (voltageMv > 0) calculatePercentage(voltageMv) else 0
+            if (voltageMv > 0) {
+                val lowestVoltage = getLowestVoltageIn60sWindow(voltageMv)
+                calculatePercentage(lowestVoltage)
+            } else 0
         } else {
             getSystemBatteryPercentage(level, scale)
         }
     }
 
     @Synchronized
-    fun getSmoothedVoltage(rawMv: Int, sampleTimeMs: Long = SystemClock.elapsedRealtime()): Int {
+    fun getLowestVoltageIn60sWindow(rawMv: Int, sampleTimeMs: Long = SystemClock.elapsedRealtime()): Int {
         if (rawMv <= 0) return rawMv
-        if (lastVoltageSampleTimeMs != Long.MIN_VALUE &&
-            sampleTimeMs - lastVoltageSampleTimeMs >= VOLTAGE_SAMPLE_RESET_GAP_MS
-        ) {
-            voltageSampleCount = 0
-            voltageSampleHead = 0
-            voltageRunningSum = 0L
-            lastVoltageSampleTimeMs = Long.MIN_VALUE
+        val cutoffTime = sampleTimeMs - WINDOW_60S_MS
+        while (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.first().timestampMs < cutoffTime) {
+            voltageHistoryBuffer.removeFirst()
         }
-        val shouldAddSample = lastVoltageSampleTimeMs == Long.MIN_VALUE ||
-            sampleTimeMs - lastVoltageSampleTimeMs >= VOLTAGE_SAMPLE_INTERVAL_MS
-        if (shouldAddSample) {
-            if (voltageSampleCount < VOLTAGE_SAMPLE_LIMIT) {
-                voltageBuffer[voltageSampleHead] = rawMv
-                voltageRunningSum += rawMv
-                voltageSampleCount++
-            } else {
-                voltageRunningSum -= voltageBuffer[voltageSampleHead]
-                voltageBuffer[voltageSampleHead] = rawMv
-                voltageRunningSum += rawMv
+        if (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.last().timestampMs > sampleTimeMs) {
+            voltageHistoryBuffer.clear()
+        }
+        voltageHistoryBuffer.addLast(VoltageSample(rawMv, sampleTimeMs))
+        var minVoltage = rawMv
+        for (sample in voltageHistoryBuffer) {
+            if (sample.voltageMv in 1..<minVoltage) {
+                minVoltage = sample.voltageMv
             }
-            voltageSampleHead = (voltageSampleHead + 1) % VOLTAGE_SAMPLE_LIMIT
-            lastVoltageSampleTimeMs = sampleTimeMs
         }
-        return if (voltageSampleCount == 0) rawMv else (voltageRunningSum / voltageSampleCount).toInt()
+        return minVoltage
     }
 
     @Synchronized
     fun resetForTesting() {
-        voltageSampleCount = 0
-        voltageSampleHead = 0
-        voltageRunningSum = 0L
-        lastVoltageSampleTimeMs = Long.MIN_VALUE
+        voltageHistoryBuffer.clear()
     }
 
     fun calculatePercentage(voltageMv: Int): Int {

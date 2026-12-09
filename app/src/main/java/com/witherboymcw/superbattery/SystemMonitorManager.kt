@@ -97,7 +97,7 @@ class SystemMonitorManager(context: Context) {
         }
     }
 
-    fun startMonitoring() {
+    fun startMonitoring(enableContinuousPolling: Boolean = true) {
         if (isMonitoring) return
         isMonitoring = true
 
@@ -150,18 +150,20 @@ class SystemMonitorManager(context: Context) {
         updateNetworkSpeed()
 
         rootPollingJob?.cancel()
-        rootPollingJob = scope.launch {
-            val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
-            while (isActive && isMonitoring) {
-                val interval = AppPreferences.getRefreshIntervalMs(appContext)
-                val isScreenInteractive = powerManager?.isInteractive ?: true
-                if (isScreenInteractive && AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)) {
-                    val newInfo = batterySource.refreshBatteryInfo(appContext)
-                    if (_batteryInfoState.value != newInfo) {
-                        _batteryInfoState.value = newInfo
+        if (enableContinuousPolling) {
+            rootPollingJob = scope.launch {
+                val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                while (isActive && isMonitoring) {
+                    val interval = AppPreferences.getRefreshIntervalMs(appContext)
+                    val isScreenInteractive = powerManager?.isInteractive ?: true
+                    if (isScreenInteractive && AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)) {
+                        val newInfo = batterySource.refreshBatteryInfo(appContext)
+                        if (_batteryInfoState.value != newInfo) {
+                            _batteryInfoState.value = newInfo
+                        }
                     }
+                    delay(interval)
                 }
-                delay(interval)
             }
         }
     }

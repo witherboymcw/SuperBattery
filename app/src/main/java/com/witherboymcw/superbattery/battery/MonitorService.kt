@@ -21,7 +21,7 @@ class BatteryMonitorService : Service() {
     override fun onCreate() {
         super.onCreate()
         systemMonitorManager = SystemMonitorManager(this)
-        systemMonitorManager.startMonitoring()
+        systemMonitorManager.startMonitoring(enableContinuousPolling = false)
         HotspotRootMonitor.startMonitoring(this)
         serviceScope.launch {
             systemMonitorManager.batteryInfoState.collect { info ->

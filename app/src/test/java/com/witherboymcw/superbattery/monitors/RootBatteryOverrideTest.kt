@@ -46,13 +46,19 @@ class RootBatteryOverrideTest {
     }
 
     @Test
-    fun testVoltageBufferSmoothingSafety() {
+    fun test60SecondLowestVoltageWindow() {
         BatteryMath.resetForTesting()
-        val s1 = BatteryMath.getSmoothedVoltage(3800, 1000L)
-        val s2 = BatteryMath.getSmoothedVoltage(3900, 1600L)
+        val v1 = BatteryMath.getLowestVoltageIn60sWindow(3900, 1000L)
+        assertEquals(3900, v1)
 
-        assertTrue(s1 in 3800..3900)
-        assertTrue(s2 in 3800..3900)
+        val v2 = BatteryMath.getLowestVoltageIn60sWindow(3800, 2000L)
+        assertEquals(3800, v2)
+
+        val v3 = BatteryMath.getLowestVoltageIn60sWindow(3950, 10000L)
+        assertEquals(3800, v3)
+
+        val v4 = BatteryMath.getLowestVoltageIn60sWindow(3950, 70000L)
+        assertEquals(3950, v4)
     }
 
     @Test
