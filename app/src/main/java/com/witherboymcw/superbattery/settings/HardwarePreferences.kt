@@ -32,6 +32,8 @@ class HardwarePreferences(private val activity: MainActivity) {
         val isRootHotspot = AppPreferences.isRootHotspotMonitorEnabled(activity)
         val isRootOverrideSystemBattery = AppPreferences.isRootOverrideSystemBatteryEnabled(activity)
 
+        cbUseSysBatt?.isEnabled = !isRootOverrideSystemBattery
+
         val items = listOf(
             CheckboxItemSpec(
                 checkBox = cbUseSysBatt,
@@ -62,6 +64,12 @@ class HardwarePreferences(private val activity: MainActivity) {
                 checkBox = cbRootOverrideSystemBattery,
                 initialChecked = isRootOverrideSystemBattery,
                 onCheckedChange = { isChecked ->
+                    if (isChecked) {
+                        cbUseSysBatt?.isChecked = false
+                        cbUseSysBatt?.isEnabled = false
+                    } else {
+                        cbUseSysBatt?.isEnabled = true
+                    }
                     AppPreferences.setRootOverrideSystemBatteryEnabled(activity, isChecked)
                     if (!isChecked) {
                         com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager.resetSystemBattery(activity)
