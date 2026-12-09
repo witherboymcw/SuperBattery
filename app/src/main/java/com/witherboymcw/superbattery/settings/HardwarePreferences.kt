@@ -22,24 +22,27 @@ class HardwarePreferences(private val activity: MainActivity) {
         val arrow = activity.findViewById<ImageView>(R.id.arrow_hardware_preferences)
         val summaryText = activity.findViewById<TextView>(R.id.selected_hardware_preferences_text)
 
-        val cbUseSysBatt = activity.findViewById<CheckBox>(R.id.cb_use_system_battery)
+        val cbUseSuperBatt = activity.findViewById<CheckBox>(R.id.cb_use_super_battery)
         val cbDualCell = activity.findViewById<CheckBox>(R.id.cb_dual_cell_battery)
         val cbRootHotspot = activity.findViewById<CheckBox>(R.id.cb_root_hotspot_monitor)
         val cbRootOverrideSystemBattery = activity.findViewById<CheckBox>(R.id.cb_root_override_system_battery)
 
-        val isUseSysBatt = AppPreferences.isUseSystemBatteryCounter(activity)
+        val isUseSuperBatt = AppPreferences.isUseSuperBatteryCounter(activity)
         val isDualCell = AppPreferences.isDualCellBattery(activity)
         val isRootHotspot = AppPreferences.isRootHotspotMonitorEnabled(activity)
         val isRootOverrideSystemBattery = AppPreferences.isRootOverrideSystemBatteryEnabled(activity)
 
-        cbUseSysBatt?.isEnabled = !isRootOverrideSystemBattery
+        if (isRootOverrideSystemBattery) {
+            cbUseSuperBatt?.isChecked = true
+            cbUseSuperBatt?.isEnabled = false
+        }
 
         val items = listOf(
             CheckboxItemSpec(
-                checkBox = cbUseSysBatt,
-                initialChecked = isUseSysBatt,
+                checkBox = cbUseSuperBatt,
+                initialChecked = isRootOverrideSystemBattery || isUseSuperBatt,
                 onCheckedChange = { isChecked ->
-                    AppPreferences.setUseSystemBatteryCounter(activity, isChecked)
+                    AppPreferences.setUseSuperBatteryCounter(activity, isChecked)
                     onHardwarePrefChanged()
                 }
             ),
@@ -65,10 +68,11 @@ class HardwarePreferences(private val activity: MainActivity) {
                 initialChecked = isRootOverrideSystemBattery,
                 onCheckedChange = { isChecked ->
                     if (isChecked) {
-                        cbUseSysBatt?.isChecked = false
-                        cbUseSysBatt?.isEnabled = false
+                        cbUseSuperBatt?.isChecked = true
+                        cbUseSuperBatt?.isEnabled = false
+                        AppPreferences.setUseSuperBatteryCounter(activity, true)
                     } else {
-                        cbUseSysBatt?.isEnabled = true
+                        cbUseSuperBatt?.isEnabled = true
                     }
                     AppPreferences.setRootOverrideSystemBatteryEnabled(activity, isChecked)
                     if (!isChecked) {

@@ -56,8 +56,8 @@
     <string name="update_every_half_second">Every 0.5 seconds</string>
     <string name="update_every_second">Every 1 second</string>
     <string name="update_every_two_seconds">Every 2 seconds</string>
-    <string name="use_system_battery_counter">Use system battery counter</string>
-    <string name="use_system_battery_counter_subtitle">Use OS reported percentage instead of raw voltage calculation</string>
+    <string name="use_super_battery_counter">Use Super Battery counter</string>
+    <string name="use_super_battery_counter_subtitle">Display battery percentage calculated by raw voltage instead of OS report</string>
     <string name="hardware_preferences">⚙️ Deep preferences</string>
     <string name="hardware_preferences_subtitle">Only touch if you know what you\'re doing</string>
     <string name="dual_serial_cell_battery">Dual serial cell battery</string>

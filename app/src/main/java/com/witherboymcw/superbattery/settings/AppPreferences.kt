@@ -25,7 +25,7 @@ object AppPreferences {
     const val KEY_VOLTAGE_UNIT = "voltage_unit"
     const val KEY_RAM_UNIT = "ram_unit"
 
-    const val KEY_USE_SYSTEM_BATTERY_COUNTER = "use_system_battery_counter"
+    const val KEY_USE_SUPER_BATTERY_COUNTER = "use_super_battery_counter"
     const val KEY_IS_DUAL_CELL_BATTERY = "is_dual_cell_battery"
     const val KEY_ROOT_HOTSPOT_MONITOR = "root_hotspot_monitor"
     const val KEY_ROOT_OVERRIDE_SYSTEM_BATTERY = "root_override_system_battery"
@@ -164,12 +164,12 @@ object AppPreferences {
     }
 
     // --- Hardware Preferences ---
-    fun isUseSystemBatteryCounter(context: Context): Boolean {
-        return getPreferences(context).getBoolean(KEY_USE_SYSTEM_BATTERY_COUNTER, true)
+    fun isUseSuperBatteryCounter(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_USE_SUPER_BATTERY_COUNTER, false)
     }
 
-    fun setUseSystemBatteryCounter(context: Context, useSystem: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_USE_SYSTEM_BATTERY_COUNTER, useSystem).apply()
+    fun setUseSuperBatteryCounter(context: Context, useSuper: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_USE_SUPER_BATTERY_COUNTER, useSuper).apply()
     }
 
     fun isDualCellBattery(context: Context): Boolean {

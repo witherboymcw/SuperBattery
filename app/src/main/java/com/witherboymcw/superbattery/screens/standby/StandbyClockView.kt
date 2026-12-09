@@ -159,9 +159,9 @@ class StandbyClockView @JvmOverloads constructor(
     fun updateMetrics() {
         try {
             val info = batteryMonitorSource.getBatteryInfo(context)
-            val isSystem = SettingsHelper.isUseSystemBatteryCounter(context)
+            val isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(context)
             val pct = BatteryMath.getBatteryPercentage(
-                isSystem,
+                isUseSuperBattery,
                 info.level,
                 info.scale,
                 info.voltageMv

@@ -24,7 +24,7 @@ data class DashboardUiState(
     val minVoltageMv: Float = 0f,
     val maxVoltageMv: Float = 0f,
     val voltageUnit: VoltageUnit = VoltageUnit.MV,
-    val isUseSystemBattery: Boolean = false,
+    val isUseSuperBattery: Boolean = false,
 
     // RAM
     val usedRamMb: Long = 0L,

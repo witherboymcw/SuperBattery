@@ -82,7 +82,7 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
             valueTransform = { rawMv -> SettingsHelper.convertVoltage(rawMv, state.voltageUnit) },
             valueColor = { voltage ->
                 val rawMv = SettingsHelper.convertToVoltageMv(voltage, state.voltageUnit).toInt()
-                val percent = BatteryMath.getBatteryPercentage(state.isUseSystemBattery, state.batteryLevel, state.batteryScale, rawMv)
+                val percent = BatteryMath.getBatteryPercentage(state.isUseSuperBattery, state.batteryLevel, state.batteryScale, rawMv)
                 MetricColors.getBatteryColor(percent)
             }
         )

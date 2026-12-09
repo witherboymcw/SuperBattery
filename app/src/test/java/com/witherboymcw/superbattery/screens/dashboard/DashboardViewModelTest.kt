@@ -44,7 +44,7 @@ class DashboardViewModelTest {
             voltageUnit = VoltageUnit.MV,
             ramUnit = RamUnit.GB,
             tempUnit = TempUnit.CELSIUS,
-            isUseSystemBattery = true,
+            isUseSuperBattery = false,
             sampleTime = 1000L
         )
 
@@ -75,7 +75,7 @@ class DashboardViewModelTest {
             voltageUnit = VoltageUnit.V,
             ramUnit = RamUnit.MB,
             tempUnit = TempUnit.CELSIUS,
-            isUseSystemBattery = false,
+            isUseSuperBattery = true,
             sampleTime = 1000L
         )
 

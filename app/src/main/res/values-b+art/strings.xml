@@ -59,8 +59,8 @@
     <string name="update_every_half_second">Sweaty mode (0.5s)</string>
     <string name="update_every_second">Locked in (1s)</string>
     <string name="update_every_two_seconds">Chilling in Ohio (2s)</string>
-    <string name="use_system_battery_counter">Trust OEM scam counter</string>
-    <string name="use_system_battery_counter_subtitle">Trust phone NPC math over raw juice</string>
+    <string name="use_super_battery_counter">Use Super Battery raw juice</string>
+    <string name="use_super_battery_counter_subtitle">Trust raw juice voltage over phone NPC math</string>
     <string name="hardware_preferences">⚙️ Skibidi tweak</string>
     <string name="hardware_preferences_subtitle">Only touch if you\'re a real sigma Chad</string>
     <string name="dual_serial_cell_battery">Dual cell mega juice pack</string>

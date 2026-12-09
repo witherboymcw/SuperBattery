@@ -159,26 +159,26 @@ object BatteryMath {
     }
 
     fun getBatteryPercentage(context: Context, batteryIntent: Intent?, voltageMv: Int): Int {
-        return getBatteryPercentage(SettingsHelper.isUseSystemBatteryCounter(context), batteryIntent, voltageMv)
+        return getBatteryPercentage(SettingsHelper.isUseSuperBatteryCounter(context), batteryIntent, voltageMv)
     }
 
-    fun getBatteryPercentage(isSystemBattery: Boolean, batteryIntent: Intent?, voltageMv: Int): Int {
-        return if (isSystemBattery) {
-            getSystemBatteryPercentage(batteryIntent)
-        } else {
+    fun getBatteryPercentage(isUseSuperBattery: Boolean, batteryIntent: Intent?, voltageMv: Int): Int {
+        return if (isUseSuperBattery) {
             if (voltageMv > 0) calculatePercentage(voltageMv) else 0
+        } else {
+            getSystemBatteryPercentage(batteryIntent)
         }
     }
 
     fun getBatteryPercentage(context: Context, batteryInfo: com.witherboymcw.superbattery.monitors.BatteryInfo, voltageMv: Int): Int {
-        return getBatteryPercentage(SettingsHelper.isUseSystemBatteryCounter(context), batteryInfo.level, batteryInfo.scale, voltageMv)
+        return getBatteryPercentage(SettingsHelper.isUseSuperBatteryCounter(context), batteryInfo.level, batteryInfo.scale, voltageMv)
     }
 
-    fun getBatteryPercentage(isSystemBattery: Boolean, level: Int, scale: Int, voltageMv: Int): Int {
-        return if (isSystemBattery) {
-            getSystemBatteryPercentage(level, scale)
-        } else {
+    fun getBatteryPercentage(isUseSuperBattery: Boolean, level: Int, scale: Int, voltageMv: Int): Int {
+        return if (isUseSuperBattery) {
             if (voltageMv > 0) calculatePercentage(voltageMv) else 0
+        } else {
+            getSystemBatteryPercentage(level, scale)
         }
     }
 

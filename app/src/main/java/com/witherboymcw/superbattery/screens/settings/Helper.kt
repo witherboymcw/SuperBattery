@@ -64,8 +64,8 @@ object SettingsHelper {
     fun getLocalizedContext(context: Context): Context =
         com.witherboymcw.superbattery.core.LocaleManager.getLocalizedContext(context)
 
-    fun isUseSystemBatteryCounter(context: Context): Boolean =
-        AppPreferences.isUseSystemBatteryCounter(context)
+    fun isUseSuperBatteryCounter(context: Context): Boolean =
+        AppPreferences.isUseSuperBatteryCounter(context)
 
     fun isDualCellBattery(context: Context): Boolean =
         AppPreferences.isDualCellBattery(context)

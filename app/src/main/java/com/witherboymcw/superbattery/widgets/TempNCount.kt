@@ -52,7 +52,7 @@ class BatteryWidget : AppWidgetProvider() {
         const val ACTION_AUTO_UPDATE = "com.witherboymcw.superbattery.ACTION_AUTO_UPDATE"
         const val EXTRA_CLOSE_SETTINGS = "com.witherboymcw.superbattery.EXTRA_CLOSE_SETTINGS"
         const val SETTINGS_PREFS = com.witherboymcw.superbattery.settings.AppPreferences.PREFS_NAME
-        const val USE_SYSTEM_BATTERY_KEY = com.witherboymcw.superbattery.settings.AppPreferences.KEY_USE_SYSTEM_BATTERY_COUNTER
+        const val USE_SUPER_BATTERY_KEY = com.witherboymcw.superbattery.settings.AppPreferences.KEY_USE_SUPER_BATTERY_COUNTER
         const val IS_DUAL_CELL_BATTERY_KEY = com.witherboymcw.superbattery.settings.AppPreferences.KEY_IS_DUAL_CELL_BATTERY
         const val APP_LANGUAGE_KEY = com.witherboymcw.superbattery.settings.AppPreferences.KEY_APP_LANGUAGE
         const val TEMP_UNIT_KEY = com.witherboymcw.superbattery.settings.AppPreferences.KEY_TEMP_UNIT
@@ -139,8 +139,8 @@ class BatteryWidget : AppWidgetProvider() {
             val smoothedVoltageMv = BatteryMath.getSmoothedVoltage(rawVoltageMv)
             val percent = BatteryMath.getBatteryPercentage(context, batteryStatus, smoothedVoltageMv)
 
-            val isSystemBattery = SettingsHelper.isUseSystemBatteryCounter(context)
-            val isBatteryLevelCritical = !isSystemBattery && percent in 1..10
+            val isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(context)
+            val isBatteryLevelCritical = isUseSuperBattery && percent in 1..10
             val localizedContext = SettingsHelper.getLocalizedContext(context)
             updateCriticalEvent(
                 context,

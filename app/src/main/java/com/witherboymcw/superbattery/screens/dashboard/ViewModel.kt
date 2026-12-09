@@ -83,15 +83,15 @@ class DashboardViewModel(
         voltageUnit: VoltageUnit,
         ramUnit: RamUnit,
         tempUnit: TempUnit,
-        isUseSystemBattery: Boolean,
+        isUseSuperBattery: Boolean,
         sampleTime: Long = SystemClock.elapsedRealtime()
     ): DashboardUiState {
         val voltageMv = batteryInfo.voltageMv
         val temperatureC = batteryInfo.temperatureC
 
         val smoothedVoltageMv = BatteryMath.getSmoothedVoltage(voltageMv, sampleTime)
-        val batteryPercent = if (voltageMv > 0 || isUseSystemBattery) {
-            BatteryMath.getBatteryPercentage(isUseSystemBattery, batteryInfo.level, batteryInfo.scale, smoothedVoltageMv)
+        val batteryPercent = if (voltageMv > 0 || !isUseSuperBattery) {
+            BatteryMath.getBatteryPercentage(isUseSuperBattery, batteryInfo.level, batteryInfo.scale, smoothedVoltageMv)
         } else null
 
         val hasPowerInfo = powerInfo != null
@@ -103,7 +103,7 @@ class DashboardViewModel(
         } else 0f
         val isWattsPositive = signedWatts > 0f
 
-        val voltageTitleRes = if (isUseSystemBattery && isWattsPositive) R.string.charging_true else R.string.voltage_title
+        val voltageTitleRes = if (!isUseSuperBattery && isWattsPositive) R.string.charging_true else R.string.voltage_title
 
         if (voltageMv > 0) addVoltageSample(voltageMv.toFloat(), sampleTime)
         addTemperatureSample(temperatureC, sampleTime)
@@ -128,7 +128,7 @@ class DashboardViewModel(
             minVoltageMv = minVoltageMv,
             maxVoltageMv = maxVoltageMv,
             voltageUnit = voltageUnit,
-            isUseSystemBattery = isUseSystemBattery,
+            isUseSuperBattery = isUseSuperBattery,
             usedRamMb = usedMb,
             totalRamMb = totalMb,
             ramSamples = ramHistory,

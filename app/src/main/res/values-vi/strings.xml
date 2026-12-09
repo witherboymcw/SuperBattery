@@ -56,8 +56,8 @@
     <string name="update_every_half_second">Mỗi 0,5 giây</string>
     <string name="update_every_second">Mỗi 1 giây</string>
     <string name="update_every_two_seconds">Mỗi 2 giây</string>
-    <string name="use_system_battery_counter">Sử dụng bộ đếm pin hệ thống</string>
-    <string name="use_system_battery_counter_subtitle">Dùng % pin từ HĐH thay vì tính từ điện áp thực tế</string>
+    <string name="use_super_battery_counter">Sử dụng bộ đếm Super Battery</string>
+    <string name="use_super_battery_counter_subtitle">Tính % pin từ điện áp thực tế thay vì dùng % từ HĐH</string>
     <string name="hardware_preferences">⚙️ Cấu hình sâu</string>
     <string name="hardware_preferences_subtitle">Chỉ thay đổi nếu bạn hiểu về thiết bị của mình</string>
     <string name="dual_serial_cell_battery">Pin nối tiếp 2 cell (Dual cell)</string>

@@ -47,8 +47,8 @@
     <string name="update_every_half_second">每 0.5 秒</string>
     <string name="update_every_second">每 1 秒</string>
     <string name="update_every_two_seconds">每 2 秒</string>
-    <string name="use_system_battery_counter">使用系统电池计数器</string>
-    <string name="use_system_battery_counter_subtitle">使用系统报告的百分比而非原始电压计算</string>
+    <string name="use_super_battery_counter">使用 Super Battery 计数器</string>
+    <string name="use_super_battery_counter_subtitle">使用原始电压计算百分比而非系统报告</string>
     <string name="hardware_preferences">⚙️ 高级偏好设置</string>
     <string name="hardware_preferences_subtitle">仅在明确了解操作后果时修改</string>
     <string name="dual_serial_cell_battery">串联双电池 (Dual cell)</string>

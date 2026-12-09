@@ -696,7 +696,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
             voltageUnit = SettingsHelper.getVoltageUnit(this),
             ramUnit = SettingsHelper.getRamUnit(this),
             tempUnit = SettingsHelper.getTemperatureUnit(this),
-            isUseSystemBattery = SettingsHelper.isUseSystemBatteryCounter(this)
+            isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(this)
         )
 
         uiState.batteryPercent?.let { percent ->
