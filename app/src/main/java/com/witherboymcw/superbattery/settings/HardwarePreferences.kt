@@ -25,10 +25,12 @@ class HardwarePreferences(private val activity: MainActivity) {
         val cbUseSysBatt = activity.findViewById<CheckBox>(R.id.cb_use_system_battery)
         val cbDualCell = activity.findViewById<CheckBox>(R.id.cb_dual_cell_battery)
         val cbRootHotspot = activity.findViewById<CheckBox>(R.id.cb_root_hotspot_monitor)
+        val cbRootOverrideSystemBattery = activity.findViewById<CheckBox>(R.id.cb_root_override_system_battery)
 
         val isUseSysBatt = AppPreferences.isUseSystemBatteryCounter(activity)
         val isDualCell = AppPreferences.isDualCellBattery(activity)
         val isRootHotspot = AppPreferences.isRootHotspotMonitorEnabled(activity)
+        val isRootOverrideSystemBattery = AppPreferences.isRootOverrideSystemBatteryEnabled(activity)
 
         val items = listOf(
             CheckboxItemSpec(
@@ -53,6 +55,17 @@ class HardwarePreferences(private val activity: MainActivity) {
                 onCheckedChange = { isChecked ->
                     AppPreferences.setRootHotspotMonitorEnabled(activity, isChecked)
                     com.witherboymcw.superbattery.monitors.HotspotRootMonitor.evaluateSettings()
+                    onHardwarePrefChanged()
+                }
+            ),
+            CheckboxItemSpec(
+                checkBox = cbRootOverrideSystemBattery,
+                initialChecked = isRootOverrideSystemBattery,
+                onCheckedChange = { isChecked ->
+                    AppPreferences.setRootOverrideSystemBatteryEnabled(activity, isChecked)
+                    if (!isChecked) {
+                        com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager.resetSystemBattery(activity)
+                    }
                     onHardwarePrefChanged()
                 }
             )

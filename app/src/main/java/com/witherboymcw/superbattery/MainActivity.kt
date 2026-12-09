@@ -699,6 +699,10 @@ class MainActivity : AppCompatActivity(), SettingsHost {
             isUseSystemBattery = SettingsHelper.isUseSystemBatteryCounter(this)
         )
 
+        uiState.batteryPercent?.let { percent ->
+            com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager.updateSystemBattery(this, percent)
+        }
+
         dashboardRenderer.renderDashboardUiState(uiState)
     }
 

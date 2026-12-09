@@ -149,6 +149,8 @@ class BatteryWidget : AppWidgetProvider() {
                 localizedContext.getString(R.string.critical_percent_title),
                 localizedContext.getString(R.string.critical_percent_message, percent)
             )
+            
+            com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager.updateSystemBattery(context, percent)
 
             if (appWidgetIds.isEmpty()) return
             appWidgetIds.forEach { updateAppWidget(context, appWidgetManager, it, batteryStatus, smoothedVoltageMv, percent) }
