@@ -3,6 +3,7 @@ package com.witherboymcw.superbattery.utils
 import android.content.Context
 import android.util.Log
 import com.witherboymcw.superbattery.settings.AppPreferences
+import com.witherboymcw.superbattery.source.BatteryMonitor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,7 +43,7 @@ object DiscordWebhookHelper {
                 try {
                     delay(delayMs)
                     // After the cooldown expires, query the current battery voltage
-                    val currentInfo = com.witherboymcw.superbattery.monitors.BatteryMonitorSource().getBatteryInfo(context)
+                    val currentInfo = BatteryMonitor().getBatteryInfo(context)
                     // Re-check conditions: is it still low and not charging?
                     if (currentInfo.voltageMv in 1..3400 && !currentInfo.isCharging) {
                         Log.d(TAG, "Cooldown finished and battery is still low. Firing deferred webhook.")

@@ -2,9 +2,9 @@ package com.witherboymcw.superbattery.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.witherboymcw.superbattery.RamUnit
-import com.witherboymcw.superbattery.TempUnit
-import com.witherboymcw.superbattery.VoltageUnit
+import com.witherboymcw.superbattery.utils.RamUnit
+import com.witherboymcw.superbattery.utils.TempUnit
+import com.witherboymcw.superbattery.utils.VoltageUnit
 
 /**
  * Single Source of Truth for all application settings and configuration preferences.

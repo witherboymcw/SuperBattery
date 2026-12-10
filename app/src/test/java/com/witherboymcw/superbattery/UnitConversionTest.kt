@@ -1,6 +1,9 @@
 package com.witherboymcw.superbattery
 
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
+import com.witherboymcw.superbattery.utils.RamUnit
+import com.witherboymcw.superbattery.utils.TempUnit
+import com.witherboymcw.superbattery.utils.VoltageUnit
 import org.junit.Test
 import org.junit.Assert.*
 import java.util.Locale

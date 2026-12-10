@@ -8,11 +8,11 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.widget.RemoteViews
-import com.witherboymcw.superbattery.CriticalEventNotification
+import com.witherboymcw.superbattery.core.CriticalEventNotification
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.BatteryMath
-import com.witherboymcw.superbattery.monitors.BatteryMonitorSource
+import com.witherboymcw.superbattery.source.BatteryMonitor
 import com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager
 import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
@@ -122,7 +122,7 @@ class BatteryWidget : AppWidgetProvider() {
             val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
             scope.launch {
                 try {
-                    val batteryInfo = BatteryMonitorSource().refreshBatteryInfo(context)
+                    val batteryInfo = BatteryMonitor().refreshBatteryInfo(context)
                     val smoothedVoltageMv = batteryInfo.voltageMv
                     val percent = batteryInfo.level
 

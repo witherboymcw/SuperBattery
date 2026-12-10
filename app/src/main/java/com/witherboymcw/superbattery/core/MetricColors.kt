@@ -7,10 +7,11 @@ import com.witherboymcw.superbattery.R
  */
 object MetricColors {
     val COLOR_GREEN: Int = 0xFF00E676.toInt()
-    val COLOR_YELLOW: Int = 0xFFFFD60A.toInt()
     val COLOR_ORANGE: Int = 0xFFFF9100.toInt()
     val COLOR_AMBER: Int = 0xFFFFB300.toInt()
     val COLOR_RED: Int = 0xFFFF5252.toInt()
+    val COLOR_BLUE: Int = 0xFF007AFF.toInt()
+    val COLOR_GRAY: Int = 0xFF8E8E93.toInt()
 
     /**
      * 3-tier color logic for voltage graph points/samples:
@@ -27,13 +28,13 @@ object MetricColors {
     /**
      * 4-tier status color logic for the battery card ring and widget battery percentages:
      * - > 50%: Green
-     * - 21..50%: Yellow
+     * - 21..50%: Amber
      * - 11..20%: Orange
      * - <= 10%: Red
      */
     fun getBatteryStatusColor(percent: Int): Int = when {
         percent > 50 -> COLOR_GREEN
-        percent in 21..50 -> COLOR_YELLOW
+        percent in 21..50 -> COLOR_AMBER
         percent in 11..20 -> COLOR_ORANGE
         else -> COLOR_RED
     }

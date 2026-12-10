@@ -14,7 +14,7 @@ import android.widget.TextView
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.NotchAwareness
-import com.witherboymcw.superbattery.ui.SimpleSeekbarCard
+import com.witherboymcw.superbattery.cards.SimpleSeekbarCard
 
 class Notch(private val activity: MainActivity) {
 

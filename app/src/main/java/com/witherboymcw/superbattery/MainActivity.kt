@@ -1,21 +1,14 @@
 package com.witherboymcw.superbattery
 
 import android.app.ActivityManager
-import android.app.NotificationManager
-import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Rect
-import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
-import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -23,53 +16,51 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.ImageButton
-import android.widget.ImageView
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import com.witherboymcw.superbattery.awareness.BatteryMath
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.window.layout.FoldingFeature
+import androidx.window.layout.WindowInfoTracker
+import com.witherboymcw.superbattery.awareness.BatteryPowerInfo
 import com.witherboymcw.superbattery.awareness.ChinAwareness
 import com.witherboymcw.superbattery.awareness.CornerAwareness
 import com.witherboymcw.superbattery.awareness.FoldableAwareness
 import com.witherboymcw.superbattery.awareness.NotchAwareness
 import com.witherboymcw.superbattery.awareness.getBatteryPowerInfo
-import com.witherboymcw.superbattery.screens.dashboard.DashboardUiState
-import com.witherboymcw.superbattery.core.LocaleManager
-import com.witherboymcw.superbattery.core.MetricColors
-import com.witherboymcw.superbattery.core.getDisplayRotationCompat
-import com.witherboymcw.superbattery.ui.MetricGraphBinder
-import com.witherboymcw.superbattery.ui.SettingsHost
-import com.witherboymcw.superbattery.widgets.BatteryDetailsWidget
-import com.witherboymcw.superbattery.widgets.BatteryWidget
-import androidx.core.os.LocaleListCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.window.layout.FoldingFeature
-import androidx.window.layout.WindowInfoTracker
 import com.witherboymcw.superbattery.battery.BatteryMonitorService
-import com.witherboymcw.superbattery.battery.BatteryRingView
+import com.witherboymcw.superbattery.core.LocaleManager
+import com.witherboymcw.superbattery.monitors.BatteryInfo
+import com.witherboymcw.superbattery.monitors.NetworkSpeed
+import com.witherboymcw.superbattery.monitors.SystemMonitorManager
+import com.witherboymcw.superbattery.screens.dashboard.DashboardRenderer
 import com.witherboymcw.superbattery.screens.dashboard.DashboardViewModel
-import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener
+import com.witherboymcw.superbattery.screens.dashboard.DashboardViews
 import com.witherboymcw.superbattery.screens.hotspot.HotspotViewController
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.screens.settings.SettingsViewController
 import com.witherboymcw.superbattery.screens.standby.StandbyViewController
-import com.witherboymcw.superbattery.settings.HardwarePreferences
-import com.witherboymcw.superbattery.settings.Notch
-import com.witherboymcw.superbattery.settings.Permissions
+import com.witherboymcw.superbattery.ui.MetricGraphBinder
+import com.witherboymcw.superbattery.ui.OledThemeAllInOne
+import com.witherboymcw.superbattery.ui.SettingsHost
+import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
+import com.witherboymcw.superbattery.utils.DrawerNavigationHelper
+import com.witherboymcw.superbattery.widgets.BatteryWidget
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -521,6 +512,9 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         NotchAwareness.dismissNotchPositionOverlay()
         settingsViewController.flushThickChinCommit()
+        dashboardUpdateJob?.cancel()
+        dashboardUpdateJob = null
+        dashboardUpdateRequested = false
         systemMonitorManager.stopMonitoring()
         standbyViewController.onPause()
         rehideHandler.removeCallbacks(rehideRunnable)
@@ -528,6 +522,9 @@ class MainActivity : AppCompatActivity(), SettingsHost {
     }
 
     override fun onDestroy() {
+        dashboardUpdateJob?.cancel()
+        dashboardUpdateJob = null
+        dashboardUpdateRequested = false
         settingsViewController.unbind()
         hotspotViewController.unbind()
         standbyViewController.unbind()
@@ -677,39 +674,87 @@ class MainActivity : AppCompatActivity(), SettingsHost {
     }
 
     private var lastDashboardUpdateTime = 0L
+    private var dashboardUpdateJob: Job? = null
+    private var dashboardUpdateRequested = false
+
+    private data class DashboardTelemetry(
+        val batteryInfo: BatteryInfo,
+        val powerInfo: BatteryPowerInfo?,
+        val networkSpeed: NetworkSpeed,
+        val totalMemBytes: Long,
+        val availMemBytes: Long
+    )
 
     internal fun updateDashboard() {
         val now = SystemClock.elapsedRealtime()
         if (now - lastDashboardUpdateTime < 100L) return
         lastDashboardUpdateTime = now
 
-        dashboardRenderer.updateBatteryRingGeometry()
-        systemMonitorManager.updateNetworkSpeed()
+        dashboardUpdateRequested = true
+        if (dashboardUpdateJob?.isActive == true) return
 
-        val batteryInfo = systemMonitorManager.getBatteryInfo()
-        val powerInfo = getBatteryPowerInfo(this)
-        val networkSpeed = systemMonitorManager.networkSpeedState.value
+        dashboardUpdateJob = lifecycleScope.launch {
+            while (dashboardUpdateRequested) {
+                dashboardUpdateRequested = false
+                val telemetry = try {
+                    withContext(Dispatchers.IO) {
+                        val batteryInfo = systemMonitorManager.getBatteryInfo()
+                        val networkSpeed = systemMonitorManager.updateNetworkSpeed()
+                        val powerInfo = getBatteryPowerInfo(
+                            applicationContext,
+                            batteryInfoOverride = batteryInfo
+                        )
+                        val memoryManager = applicationContext.getSystemService(ActivityManager::class.java)
+                        val totalMemBytes: Long
+                        val availMemBytes: Long
+                        synchronized(memoryInfo) {
+                            memoryManager?.getMemoryInfo(memoryInfo)
+                            totalMemBytes = memoryInfo.totalMem
+                            availMemBytes = memoryInfo.availMem
+                        }
 
-        val memory = getSystemService(ActivityManager::class.java)
-        memory?.getMemoryInfo(memoryInfo)
+                        DashboardTelemetry(
+                            batteryInfo = batteryInfo,
+                            powerInfo = powerInfo,
+                            networkSpeed = networkSpeed,
+                            totalMemBytes = totalMemBytes,
+                            availMemBytes = availMemBytes
+                        )
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    android.util.Log.w(TAG, "Failed to collect dashboard telemetry", error)
+                    continue
+                }
 
-        val uiState = dashboardViewModel.buildUiState(
-            batteryInfo = batteryInfo,
-            powerInfo = powerInfo,
-            networkSpeed = networkSpeed,
-            totalMemBytes = memoryInfo.totalMem,
-            availMemBytes = memoryInfo.availMem,
-            voltageUnit = SettingsHelper.getVoltageUnit(this),
-            ramUnit = SettingsHelper.getRamUnit(this),
-            tempUnit = SettingsHelper.getTemperatureUnit(this),
-            isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(this)
-        )
+                if (isFinishing || isDestroyed) break
 
-        uiState.batteryPercent?.let { percent ->
-            com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager.updateSystemBatteryAsync(this, percent)
+                dashboardRenderer.updateBatteryRingGeometry()
+                val uiState = dashboardViewModel.buildUiState(
+                    batteryInfo = telemetry.batteryInfo,
+                    powerInfo = telemetry.powerInfo,
+                    networkSpeed = telemetry.networkSpeed,
+                    totalMemBytes = telemetry.totalMemBytes,
+                    availMemBytes = telemetry.availMemBytes,
+                    voltageUnit = SettingsHelper.getVoltageUnit(this@MainActivity),
+                    ramUnit = SettingsHelper.getRamUnit(this@MainActivity),
+                    tempUnit = SettingsHelper.getTemperatureUnit(this@MainActivity),
+                    isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(this@MainActivity)
+                )
+
+                uiState.batteryPercent?.let { percent ->
+                    com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager.updateSystemBatteryAsync(
+                        applicationContext,
+                        percent
+                    )
+                }
+
+                dashboardRenderer.renderDashboardUiState(uiState)
+            }
+
+            dashboardUpdateJob = null
         }
-
-        dashboardRenderer.renderDashboardUiState(uiState)
     }
 
     internal fun applyThickChinPadding(overrideLevel: Int? = thickChinOverrideLevel) {

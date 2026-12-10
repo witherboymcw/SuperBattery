@@ -8,7 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.VietnameseLunarCalendar
+import com.witherboymcw.superbattery.core.VietnameseLunarCalendar
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import java.text.SimpleDateFormat
 import java.util.Calendar

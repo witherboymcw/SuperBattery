@@ -1,6 +1,8 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.utils
 
 import android.view.View
+import com.witherboymcw.superbattery.MainActivity
+import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.screens.dashboard.DashboardLayout
 import com.witherboymcw.superbattery.screens.hotspot.HotspotViewController
 import com.witherboymcw.superbattery.screens.settings.SettingsViewController

@@ -3,7 +3,7 @@ package com.witherboymcw.superbattery.battery
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
-import com.witherboymcw.superbattery.SystemMonitorManager
+import com.witherboymcw.superbattery.monitors.SystemMonitorManager
 import com.witherboymcw.superbattery.monitors.HotspotRootMonitor
 import com.witherboymcw.superbattery.monitors.PersistentRootShell
 import com.witherboymcw.superbattery.widgets.BatteryWidget

@@ -3,13 +3,11 @@ package com.witherboymcw.superbattery.screens.dashboard
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import com.witherboymcw.superbattery.monitors.BatteryInfo
-import com.witherboymcw.superbattery.HistoryGraphView
-import com.witherboymcw.superbattery.MetricHistoryManager
 import com.witherboymcw.superbattery.monitors.NetworkSpeed
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.RamUnit
-import com.witherboymcw.superbattery.TempUnit
-import com.witherboymcw.superbattery.VoltageUnit
+import com.witherboymcw.superbattery.utils.RamUnit
+import com.witherboymcw.superbattery.utils.TempUnit
+import com.witherboymcw.superbattery.utils.VoltageUnit
 import com.witherboymcw.superbattery.awareness.BatteryPowerInfo
 import com.witherboymcw.superbattery.core.MetricColors
 

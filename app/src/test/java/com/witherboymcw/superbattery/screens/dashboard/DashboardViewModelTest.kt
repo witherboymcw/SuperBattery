@@ -3,9 +3,9 @@ package com.witherboymcw.superbattery.screens.dashboard
 import com.witherboymcw.superbattery.monitors.BatteryInfo
 import com.witherboymcw.superbattery.monitors.NetworkSpeed
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.RamUnit
-import com.witherboymcw.superbattery.TempUnit
-import com.witherboymcw.superbattery.VoltageUnit
+import com.witherboymcw.superbattery.utils.RamUnit
+import com.witherboymcw.superbattery.utils.TempUnit
+import com.witherboymcw.superbattery.utils.VoltageUnit
 import com.witherboymcw.superbattery.awareness.BatteryPowerInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

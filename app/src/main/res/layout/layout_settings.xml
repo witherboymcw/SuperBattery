@@ -104,7 +104,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -252,7 +252,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -379,7 +379,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -500,7 +500,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -632,7 +632,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -744,7 +744,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -856,7 +856,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -1143,7 +1143,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -1280,7 +1280,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -1490,7 +1490,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView
@@ -1838,7 +1838,7 @@
                                 android:layout_marginEnd="8dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="#888888"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <ImageView

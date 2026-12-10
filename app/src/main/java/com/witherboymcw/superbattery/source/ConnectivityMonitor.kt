@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.monitors
+package com.witherboymcw.superbattery.source
 
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
@@ -18,7 +18,7 @@ import com.witherboymcw.superbattery.settings.Permissions
 /**
  * Source module responsible for Wi-Fi, Bluetooth, and SIM telephony connectivity state tracking.
  */
-class ConnectivityMonitorSource {
+class ConnectivityMonitor {
 
     companion object { private const val TAG = "ConnectivityMonitor" }
 

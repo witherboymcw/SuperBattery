@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.utils
 
 import android.view.View
 import android.view.ViewGroup

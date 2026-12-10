@@ -9,10 +9,11 @@ import androidx.lifecycle.lifecycleScope
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.BatteryMath
-import com.witherboymcw.superbattery.monitors.BatteryMonitorSource
+import com.witherboymcw.superbattery.source.BatteryMonitor
 import com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager
-import com.witherboymcw.superbattery.ui.CheckboxItemSpec
-import com.witherboymcw.superbattery.ui.SimpleCheckboxCard
+import com.witherboymcw.superbattery.cards.CheckboxItemSpec
+import com.witherboymcw.superbattery.cards.SimpleCheckboxCard
+import com.witherboymcw.superbattery.monitors.HotspotRootMonitor
 import kotlinx.coroutines.launch
 
 class HardwarePreferences(private val activity: MainActivity) {
@@ -62,7 +63,7 @@ class HardwarePreferences(private val activity: MainActivity) {
                     cbRootOverrideSystemBattery?.isEnabled = false
                     activity.lifecycleScope.launch {
                         val success = if (isChecked) {
-                            val source = BatteryMonitorSource()
+                            val source = BatteryMonitor()
                             val rawInfo = source.refreshBatteryInfo(activity, bypassThrottle = true)
                             val superPercent = BatteryMath.getBatteryPercentage(
                                 isUseSuperBattery = true,
@@ -122,7 +123,7 @@ class HardwarePreferences(private val activity: MainActivity) {
                 initialChecked = isRootHotspot,
                 onCheckedChange = { isChecked ->
                     AppPreferences.setRootHotspotMonitorEnabled(activity, isChecked)
-                    com.witherboymcw.superbattery.monitors.HotspotRootMonitor.evaluateSettings()
+                    HotspotRootMonitor.evaluateSettings()
                     onHardwarePrefChanged()
                 }
             )

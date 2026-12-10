@@ -2,7 +2,7 @@ package com.witherboymcw.superbattery.ui
 
 import android.view.View
 import android.view.ViewGroup
-import com.witherboymcw.superbattery.HistoryGraphView
+import com.witherboymcw.superbattery.screens.dashboard.HistoryGraphView
 
 /**
  * Shared binder responsible for setting up HistoryGraphView axis offset callbacks and updating graph history samples.

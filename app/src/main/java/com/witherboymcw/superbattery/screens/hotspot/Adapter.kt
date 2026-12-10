@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.witherboymcw.superbattery.MainActivity
-import com.witherboymcw.superbattery.OledThemeAllInOne
+import com.witherboymcw.superbattery.ui.OledThemeAllInOne
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout
 import com.witherboymcw.superbattery.awareness.NotchAwareness

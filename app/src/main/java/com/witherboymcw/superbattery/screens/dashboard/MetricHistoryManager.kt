@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.screens.dashboard
 
 /**
  * Manages metric sample history buffers (voltage, RAM, temperature)

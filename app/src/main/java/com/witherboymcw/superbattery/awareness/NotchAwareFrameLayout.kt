@@ -13,7 +13,7 @@ import android.widget.ScrollView
 import androidx.core.widget.NestedScrollView
 import androidx.recyclerview.widget.RecyclerView
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.SwipeBackFrameLayout
+import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
 import com.witherboymcw.superbattery.core.dp
 import com.witherboymcw.superbattery.core.getDisplayRotationCompat
 import java.util.WeakHashMap

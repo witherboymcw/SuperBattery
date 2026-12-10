@@ -2,6 +2,8 @@ package com.witherboymcw.superbattery.ui
 
 import android.widget.RadioGroup
 import android.widget.TextView
+import com.witherboymcw.superbattery.cards.OptionItem
+import com.witherboymcw.superbattery.cards.SimpleOptionCard
 import org.junit.Test
 import org.junit.Assert.*
 import org.mockito.kotlin.*

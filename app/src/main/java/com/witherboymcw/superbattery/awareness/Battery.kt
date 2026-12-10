@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.BatteryManager
 import android.os.SystemClock
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
+import com.witherboymcw.superbattery.source.BatteryMonitor
 import java.util.Locale
 
 data class BatteryPowerInfo(
@@ -70,10 +71,12 @@ fun computeBatteryPowerInfo(
 
 fun getBatteryPowerInfo(
     context: Context,
-    isDualCell: Boolean = SettingsHelper.isDualCellBattery(context)
+    isDualCell: Boolean = SettingsHelper.isDualCellBattery(context),
+    batteryInfoOverride: com.witherboymcw.superbattery.monitors.BatteryInfo? = null
 ): BatteryPowerInfo? {
     val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager ?: return null
-    val batteryInfo = com.witherboymcw.superbattery.monitors.BatteryMonitorSource().getBatteryInfo(context)
+    val batteryInfo = batteryInfoOverride
+        ?: BatteryMonitor().getBatteryInfo(context)
 
     val isPluggedCharging = batteryInfo.isCharging
     val voltageMv = batteryInfo.voltageMv

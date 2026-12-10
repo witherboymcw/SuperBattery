@@ -1,17 +1,18 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.core
 
-import android.Manifest
+import android.R
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.witherboymcw.superbattery.MainActivity
+import com.witherboymcw.superbattery.settings.Permissions
 
 internal object CriticalEventNotification {
     private const val CHANNEL_ID = "critical_battery_events"
@@ -30,7 +31,7 @@ internal object CriticalEventNotification {
             prefs.edit().putBoolean(stateKey, false).apply()
             return
         }
-        if (wasActive || !com.witherboymcw.superbattery.settings.Permissions.isPostNotificationsEnabled(context)) return
+        if (wasActive || !Permissions.isPostNotificationsEnabled(context)) return
 
         createChannel(context)
         val intent = PendingIntent.getActivity(
@@ -38,7 +39,7 @@ internal object CriticalEventNotification {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_warning)
+            .setSmallIcon(R.drawable.stat_sys_warning)
             .setContentTitle(title)
             .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -54,7 +55,7 @@ internal object CriticalEventNotification {
 
     private fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.critical_battery_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+        val channel = NotificationChannel(CHANNEL_ID, context.getString(com.witherboymcw.superbattery.R.string.critical_battery_channel), NotificationManager.IMPORTANCE_HIGH).apply {
             enableVibration(true)
             setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())

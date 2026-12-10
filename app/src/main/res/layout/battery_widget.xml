@@ -16,7 +16,7 @@
         android:layout_marginTop="2dp"
         android:gravity="end"
         android:text="85%"
-        android:textColor="#00E676"
+        android:textColor="@color/metric_green"
         android:textSize="28sp"
         android:textStyle="bold" />
 
@@ -28,7 +28,7 @@
         android:layout_alignParentEnd="true"
         android:gravity="end"
         android:text="4150 mV"
-        android:textColor="#B0BEC5"
+        android:textColor="@color/widget_subtitle"
         android:textSize="14sp" />
 
 </RelativeLayout>

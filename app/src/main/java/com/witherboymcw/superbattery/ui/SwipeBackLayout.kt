@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.ui
 
 import android.app.Activity
 import android.content.Context
@@ -6,8 +6,6 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.widget.FrameLayout
 import com.witherboymcw.superbattery.awareness.FoldableAwareness
-import com.witherboymcw.superbattery.ui.DrawerGestureHelper
-import com.witherboymcw.superbattery.ui.Motion
 
 open class SwipeBackFrameLayout @JvmOverloads constructor(
     context: Context,

@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.screens.dashboard
 
 import android.app.Activity
 import android.view.View
@@ -6,6 +6,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import com.google.android.material.card.MaterialCardView
+import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.battery.BatteryRingView
 
 class DashboardViews(val activity: Activity) {

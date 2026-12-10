@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.monitors
 
 import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
@@ -8,14 +8,13 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.os.Build
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.content.ContextCompat
-import com.witherboymcw.superbattery.monitors.AudioRingerSource
-import com.witherboymcw.superbattery.monitors.BatteryInfo
-import com.witherboymcw.superbattery.monitors.BatteryMonitorSource
-import com.witherboymcw.superbattery.monitors.ConnectivityMonitorSource
-import com.witherboymcw.superbattery.monitors.NetworkSpeed
-import com.witherboymcw.superbattery.monitors.NetworkTrafficSource
 import com.witherboymcw.superbattery.settings.AppPreferences
+import com.witherboymcw.superbattery.source.AudioRinger
+import com.witherboymcw.superbattery.source.BatteryMonitor
+import com.witherboymcw.superbattery.source.ConnectivityMonitor
+import com.witherboymcw.superbattery.source.NetworkTraffic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,17 +28,17 @@ import kotlinx.coroutines.launch
 
 /**
  * SystemMonitorManager is an independent coordinator responsible for orchestrating dedicated
- * source modules ([BatteryMonitorSource], [NetworkTrafficSource], [ConnectivityMonitorSource], [AudioRingerSource])
+ * source modules ([com.witherboymcw.superbattery.source.BatteryMonitor], [com.witherboymcw.superbattery.source.NetworkTraffic], [com.witherboymcw.superbattery.source.ConnectivityMonitor], [com.witherboymcw.superbattery.source.AudioRinger])
  * and exposing reactive Kotlin StateFlows for UI state collection without memory leaks.
  */
 class SystemMonitorManager(context: Context) {
 
     private val appContext: Context = context.applicationContext
 
-    private val batterySource = BatteryMonitorSource()
-    private val networkTrafficSource = NetworkTrafficSource()
-    private val connectivitySource = ConnectivityMonitorSource()
-    private val ringerSource = AudioRingerSource()
+    private val batterySource = BatteryMonitor()
+    private val networkTrafficSource = NetworkTraffic()
+    private val connectivitySource = ConnectivityMonitor()
+    private val ringerSource = AudioRinger()
 
     private var isMonitoring = false
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -127,7 +126,7 @@ class SystemMonitorManager(context: Context) {
                 ContextCompat.RECEIVER_EXPORTED
             )
         } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to register system monitor receiver", e)
+            Log.w(TAG, "Failed to register system monitor receiver", e)
             isMonitoring = false
             return
         }
@@ -176,7 +175,7 @@ class SystemMonitorManager(context: Context) {
         try {
             appContext.unregisterReceiver(receiver)
         } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to unregister broadcast receiver", e)
+            Log.w(TAG, "Failed to unregister broadcast receiver", e)
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

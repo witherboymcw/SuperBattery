@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.ui
+package com.witherboymcw.superbattery.cards
 
 import android.os.Bundle
 import android.os.Handler

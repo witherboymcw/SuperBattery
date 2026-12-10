@@ -1,9 +1,8 @@
 package com.witherboymcw.superbattery.settings
 
-import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import com.witherboymcw.superbattery.MainActivity
-import com.witherboymcw.superbattery.OledThemeAllInOne
+import com.witherboymcw.superbattery.ui.OledThemeAllInOne
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.core.LocaleManager
 import com.witherboymcw.superbattery.core.SupportedLanguage

@@ -1,9 +1,9 @@
 package com.witherboymcw.superbattery.screens.settings
 
 import android.content.Context
-import com.witherboymcw.superbattery.RamUnit
-import com.witherboymcw.superbattery.TempUnit
-import com.witherboymcw.superbattery.VoltageUnit
+import com.witherboymcw.superbattery.utils.RamUnit
+import com.witherboymcw.superbattery.utils.TempUnit
+import com.witherboymcw.superbattery.utils.VoltageUnit
 import com.witherboymcw.superbattery.settings.AppPreferences
 import java.util.Locale
 

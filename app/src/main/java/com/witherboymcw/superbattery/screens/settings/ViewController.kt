@@ -8,9 +8,14 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.SwipeBackFrameLayout
+import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
 import com.witherboymcw.superbattery.awareness.ChinAwareness
 import com.witherboymcw.superbattery.awareness.NotchAwareness
+import com.witherboymcw.superbattery.cards.CheckboxItemSpec
+import com.witherboymcw.superbattery.cards.SimpleCheckboxCard
+import com.witherboymcw.superbattery.cards.SimpleStringCard
+import com.witherboymcw.superbattery.cards.StringField
+import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.settings.HardwarePreferences
 import com.witherboymcw.superbattery.settings.Notch
 import com.witherboymcw.superbattery.settings.OptionCardSpec
@@ -19,9 +24,10 @@ import com.witherboymcw.superbattery.settings.SettingsSection
 import com.witherboymcw.superbattery.settings.ThickChin
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
-import com.witherboymcw.superbattery.ui.OptionItem
+import com.witherboymcw.superbattery.ui.OledThemeAllInOne
+import com.witherboymcw.superbattery.cards.OptionItem
 import com.witherboymcw.superbattery.ui.SettingsHost
-import com.witherboymcw.superbattery.ui.SimpleOptionCard
+import com.witherboymcw.superbattery.cards.SimpleOptionCard
 
 internal class SettingsViewController : DrawerScreen(
     containerId = R.id.settings_container,
@@ -68,7 +74,7 @@ internal class SettingsViewController : DrawerScreen(
 
         val settingsContainer = activity.findViewById<View>(R.id.settings_container)
         if (settingsContainer != null) {
-            com.witherboymcw.superbattery.OledThemeAllInOne.applyThemeToAllCards(settingsContainer, activity)
+            OledThemeAllInOne.applyThemeToAllCards(settingsContainer, activity)
         }
 
         val mainActivity = activity as? MainActivity
@@ -153,19 +159,19 @@ internal class SettingsViewController : DrawerScreen(
             val inputsDiscordPingInfo = activity.findViewById<android.widget.LinearLayout>(R.id.discord_ping_info_inputs_container)
 
             val discordFields = listOf(
-                com.witherboymcw.superbattery.ui.StringField(
+                StringField(
                     id = 1,
                     hint = activity.getString(R.string.discord_webhook_hint),
-                    initialValue = com.witherboymcw.superbattery.settings.AppPreferences.getDiscordWebhookUrl(activity)
+                    initialValue = AppPreferences.getDiscordWebhookUrl(activity)
                 ),
-                com.witherboymcw.superbattery.ui.StringField(
+                StringField(
                     id = 2,
                     hint = activity.getString(R.string.discord_user_id_hint),
-                    initialValue = com.witherboymcw.superbattery.settings.AppPreferences.getDiscordUserId(activity)
+                    initialValue = AppPreferences.getDiscordUserId(activity)
                 )
             )
 
-            com.witherboymcw.superbattery.ui.SimpleStringCard.bind(
+            SimpleStringCard.bind(
                 headerView = headerDiscordPingInfo,
                 dropdownView = dropdownDiscordPingInfo,
                 arrowView = arrowDiscordPingInfo,
@@ -196,23 +202,23 @@ internal class SettingsViewController : DrawerScreen(
             val isOpt2 = com.witherboymcw.superbattery.settings.AppPreferences.isDiscordOption2Enabled(activity)
 
             val discordCheckboxItems = listOf(
-                com.witherboymcw.superbattery.ui.CheckboxItemSpec(
+                CheckboxItemSpec(
                     checkBox = cbLowBattery,
                     initialChecked = isLowBatt,
                     onCheckedChange = { isChecked ->
-                        com.witherboymcw.superbattery.settings.AppPreferences.setDiscordNotifyLowBatteryEnabled(activity, isChecked)
+                        AppPreferences.setDiscordNotifyLowBatteryEnabled(activity, isChecked)
                     }
                 ),
-                com.witherboymcw.superbattery.ui.CheckboxItemSpec(
+                CheckboxItemSpec(
                     checkBox = cbOption2,
                     initialChecked = isOpt2,
                     onCheckedChange = { isChecked ->
-                        com.witherboymcw.superbattery.settings.AppPreferences.setDiscordOption2Enabled(activity, isChecked)
+                        AppPreferences.setDiscordOption2Enabled(activity, isChecked)
                     }
                 )
             )
 
-            com.witherboymcw.superbattery.ui.SimpleCheckboxCard.bind(
+            SimpleCheckboxCard.bind(
                 headerView = headerDiscordWarnings,
                 dropdownView = dropdownDiscordWarnings,
                 arrowView = arrowDiscordWarnings,

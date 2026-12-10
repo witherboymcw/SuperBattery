@@ -1,5 +1,6 @@
 package com.witherboymcw.superbattery
 
+import com.witherboymcw.superbattery.screens.dashboard.MetricHistoryManager
 import org.junit.Test
 import org.junit.Assert.*
 

@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.view.View
 import android.widget.CheckBox
 import android.widget.ImageView
@@ -15,8 +16,8 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.ui.CheckboxItemSpec
-import com.witherboymcw.superbattery.ui.SimpleCheckboxCard
+import com.witherboymcw.superbattery.cards.CheckboxItemSpec
+import com.witherboymcw.superbattery.cards.SimpleCheckboxCard
 
 class Permissions(private val activity: MainActivity) {
 
@@ -110,7 +111,7 @@ class Permissions(private val activity: MainActivity) {
                         try {
                             activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                         } catch (e: Exception) {
-                            android.util.Log.w(TAG, "Failed to open notification listener settings", e)
+                            Log.w(TAG, "Failed to open notification listener settings", e)
                         }
                     }
                     updateStatuses()
@@ -149,7 +150,7 @@ class Permissions(private val activity: MainActivity) {
                                     )
                                 )
                             } catch (e: Exception) {
-                                android.util.Log.w(TAG, "Failed to open overlay settings", e)
+                                Log.w(TAG, "Failed to open overlay settings", e)
                             }
                         }
                     }

@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.monitors
+package com.witherboymcw.superbattery.source
 
 import android.net.TrafficStats
 import android.os.SystemClock
@@ -7,7 +7,7 @@ import com.witherboymcw.superbattery.monitors.NetworkSpeed
 /**
  * Source module responsible for measuring network bytes via TrafficStats and calculating upload/download rates.
  */
-class NetworkTrafficSource {
+class NetworkTraffic {
 
     private var previousRx = -1L
     private var previousTx = -1L
@@ -22,6 +22,7 @@ class NetworkTrafficSource {
         isSupported = true
     )
 
+    @Synchronized
     fun resetNetworkStats() {
         previousRx = -1L
         previousTx = -1L
@@ -37,6 +38,7 @@ class NetworkTrafficSource {
         )
     }
 
+    @Synchronized
     fun updateNetworkSpeed(): NetworkSpeed {
         val now = SystemClock.elapsedRealtime()
 

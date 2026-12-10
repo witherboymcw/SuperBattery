@@ -1,5 +1,6 @@
 package com.witherboymcw.superbattery
 
+import com.witherboymcw.superbattery.ui.checkGuaranteedOledConditions
 import org.junit.Test
 import org.junit.Assert.*
 

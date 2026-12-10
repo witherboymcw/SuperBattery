@@ -1,6 +1,7 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.screens.dashboard
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -8,6 +9,8 @@ import android.graphics.Path
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
+import com.witherboymcw.superbattery.R
+import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import kotlin.math.max
 
@@ -28,11 +31,11 @@ class HistoryGraphView @JvmOverloads constructor(
         strokeWidth = 1.5f * density
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
-        color = com.witherboymcw.superbattery.core.MetricColors.COLOR_GREEN
+        color = MetricColors.COLOR_GREEN
     }
     private val pointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = com.witherboymcw.superbattery.core.MetricColors.COLOR_GREEN
+        color = MetricColors.COLOR_GREEN
     }
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -181,7 +184,7 @@ class HistoryGraphView @JvmOverloads constructor(
         }
     }
 
-    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+    override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         density = resources.displayMetrics.density
         linePaint.strokeWidth = 1.5f * density

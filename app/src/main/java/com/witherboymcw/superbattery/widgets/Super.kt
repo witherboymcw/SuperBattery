@@ -7,7 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import com.witherboymcw.superbattery.DeviceConnectionCounter
+import com.witherboymcw.superbattery.monitors.DeviceConnectionCounter
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.BatteryMath
 import com.witherboymcw.superbattery.monitors.BatteryInfo

@@ -13,12 +13,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.SwipeBackFrameLayout
+import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
 import com.witherboymcw.superbattery.awareness.FoldableAwareness
 import com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout
 import com.witherboymcw.superbattery.awareness.NotchAwareness
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
+import com.witherboymcw.superbattery.ui.OledThemeAllInOne
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,7 +50,7 @@ internal class HotspotViewController : DrawerScreen(
 
         val hotspotContainer = activity.findViewById<View>(R.id.hotspot_container)
         if (hotspotContainer != null) {
-            com.witherboymcw.superbattery.OledThemeAllInOne.applyThemeToAllCards(hotspotContainer, activity)
+            OledThemeAllInOne.applyThemeToAllCards(hotspotContainer, activity)
         }
 
         val swipeContainer = hotspotContainer as? SwipeBackFrameLayout ?: return

@@ -6,7 +6,6 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.Context
 import android.content.res.Configuration
-import android.graphics.Color
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -32,10 +31,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.SwipeBackFrameLayout
-import com.witherboymcw.superbattery.VietnameseLunarCalendar
+import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
+import com.witherboymcw.superbattery.core.VietnameseLunarCalendar
 import com.witherboymcw.superbattery.awareness.FoldableAwareness
 import com.witherboymcw.superbattery.core.LocaleManager
+import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
 import java.text.SimpleDateFormat
@@ -336,7 +336,7 @@ internal class StandbyViewController : DrawerScreen(
         tvWeekday?.text = weekdayStr
 
         // 2. Solar Date
-        val yellowColor = COLOR_YELLOW
+        val yellowColor = MetricColors.COLOR_AMBER
         val dayStr = dayOfMonth.toString()
         val monthStr = month.toString()
         val yearStr = year.toString()
@@ -473,7 +473,7 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     private fun updateLunarTextColor() {
-        val textColor = if (skipWarning) COLOR_GREEN else COLOR_YELLOW
+        val textColor = if (skipWarning) MetricColors.COLOR_GREEN else MetricColors.COLOR_AMBER
         tvLunarDate?.setTextColor(textColor)
         standbyClockView?.setSkipWarning(skipWarning)
     }
@@ -836,8 +836,4 @@ internal class StandbyViewController : DrawerScreen(
         luxHistory.clear()
     }
 
-    companion object {
-        private val COLOR_GREEN = Color.parseColor("#34C759")
-        private val COLOR_YELLOW = Color.parseColor("#FFD60A")
-    }
 }

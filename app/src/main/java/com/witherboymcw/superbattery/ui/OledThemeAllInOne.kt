@@ -1,5 +1,6 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.ui
 
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -7,6 +8,7 @@ import android.graphics.Color
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import android.view.Display
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +16,9 @@ import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
+import com.witherboymcw.superbattery.R
+import com.witherboymcw.superbattery.screens.dashboard.HistoryGraphView
 import com.witherboymcw.superbattery.settings.AppPreferences
 
 /**
@@ -49,24 +54,24 @@ object OledDetector {
         @Suppress("DEPRECATION")
         val display: Display? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
-                ?: (context as? android.app.Activity)?.display
+                ?: (context as? Activity)?.display
         } else {
             (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay
-                ?: (context as? android.app.Activity)?.windowManager?.defaultDisplay
+                ?: (context as? Activity)?.windowManager?.defaultDisplay
         }
         val wide = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && display?.isWideColorGamut == true
         val hdr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) display?.hdrCapabilities else null
         val doze = try {
             Settings.Secure.getInt(context.contentResolver, "doze_always_on", 0) != 0
         } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to read doze setting", e)
+            Log.w(TAG, "Failed to read doze setting", e)
             false
         }
         val id = context.resources.getIdentifier("config_dozeAlwaysOn", "bool", "android")
         val configDoze = id != 0 && try {
             context.resources.getBoolean(id)
         } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to read always-on display configuration", e)
+            Log.w(TAG, "Failed to read always-on display configuration", e)
             false
         }
         return checkGuaranteedOledConditions(
@@ -168,10 +173,10 @@ object OledThemeAllInOne {
     fun applyCardTheme(card: MaterialCardView?, context: Context, isOled: Boolean = isOledThemeActive(context)) {
         if (card == null) return
         val strokeWidthPx = (context.resources.displayMetrics.density * 1f).toInt()
-        val defaultSurface = com.google.android.material.color.MaterialColors.getColor(
+        val defaultSurface = MaterialColors.getColor(
             context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT
         )
-        val outlineColor = com.google.android.material.color.MaterialColors.getColor(
+        val outlineColor = MaterialColors.getColor(
             context, com.google.android.material.R.attr.colorOutline, Color.GRAY
         )
 
@@ -197,7 +202,7 @@ object OledThemeAllInOne {
      */
     fun applySolidCardTheme(card: MaterialCardView?, context: Context) {
         if (card == null) return
-        val defaultSurface = com.google.android.material.color.MaterialColors.getColor(
+        val defaultSurface = MaterialColors.getColor(
             context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT
         )
         card.setCardBackgroundColor(defaultSurface)

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.witherboymcw.superbattery.SwipeBackFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.witherboymcw.superbattery.ui.SwipeBackFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/standby_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@color/black"
     android:clickable="true"
     android:focusable="true"
     android:visibility="gone">
@@ -18,4 +18,4 @@
 
     </FrameLayout>
 
-</com.witherboymcw.superbattery.SwipeBackFrameLayout>
+</com.witherboymcw.superbattery.ui.SwipeBackFrameLayout>

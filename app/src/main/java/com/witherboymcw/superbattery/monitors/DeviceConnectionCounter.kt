@@ -1,6 +1,7 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.monitors
 
 import android.content.Context
+import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 

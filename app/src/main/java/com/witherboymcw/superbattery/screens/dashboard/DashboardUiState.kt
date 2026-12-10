@@ -1,10 +1,9 @@
 package com.witherboymcw.superbattery.screens.dashboard
 
-import com.witherboymcw.superbattery.HistoryGraphView
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.RamUnit
-import com.witherboymcw.superbattery.TempUnit
-import com.witherboymcw.superbattery.VoltageUnit
+import com.witherboymcw.superbattery.utils.RamUnit
+import com.witherboymcw.superbattery.utils.TempUnit
+import com.witherboymcw.superbattery.utils.VoltageUnit
 
 /**
  * Immutable UI State representing raw data for the main dashboard screen.

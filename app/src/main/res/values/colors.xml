@@ -6,4 +6,15 @@
     <color name="light_blue_200">#FF81D4FA</color>
     <color name="light_blue_600">#FF039BE5</color>
     <color name="light_blue_900">#FF01579B</color>
+    <color name="metric_green">#00E676</color>
+    <color name="metric_amber">#FFB300</color>
+    <color name="metric_orange">#FF9100</color>
+    <color name="metric_red">#FF5252</color>
+    <color name="metric_blue">#007AFF</color>
+    <color name="metric_gray">#8E8E93</color>
+    <color name="widget_subtitle">#B0BEC5</color>
+    <color name="text_secondary">#888888</color>
+    <color name="overlay_text">#CCCCCC</color>
+    <color name="overlay_background">#77000000</color>
+    <color name="overlay_card_background">#EE1E1E1E</color>
 </resources>

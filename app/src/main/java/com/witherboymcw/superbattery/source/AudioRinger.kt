@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.monitors
+package com.witherboymcw.superbattery.source
 
 import android.app.NotificationManager
 import android.content.Context
@@ -9,7 +9,7 @@ import android.util.Log
 /**
  * Source module responsible for querying and toggling system audio ringer mode (Normal, Vibrate, Silent).
  */
-class AudioRingerSource {
+class AudioRinger {
 
     companion object { private const val TAG = "AudioRingerSource" }
 

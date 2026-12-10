@@ -1,14 +1,15 @@
-package com.witherboymcw.superbattery.monitors
+package com.witherboymcw.superbattery.source
 
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
-import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.witherboymcw.superbattery.awareness.BatteryMath
+import com.witherboymcw.superbattery.monitors.BatteryInfo
+import com.witherboymcw.superbattery.monitors.PersistentRootShell
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.settings.AppPreferences
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +18,7 @@ import kotlinx.coroutines.withContext
 /**
  * Source module responsible for querying and building BatteryInfo snapshots.
  */
-class BatteryMonitorSource {
+class BatteryMonitor {
 
     companion object {
         private const val TAG = "BatteryMonitorSource"
@@ -105,42 +106,19 @@ class BatteryMonitorSource {
     }
 
     fun getBatteryInfo(context: Context, intent: Intent? = null): BatteryInfo {
-        if (Looper.myLooper() == Looper.getMainLooper() && AppPreferences.isRootOverrideSystemBatteryEnabled(context)) {
-            if (cachedBatteryInfo.voltageMv > 0 && cachedBatteryInfo.level >= 0) {
-                return cachedBatteryInfo
-            }
-            // Uninitialized cache fallback on Main thread: parse sticky intent synchronously to avoid returning -1 / 0
-            val batteryIntent = intent ?: getBatteryIntent(context)
-            val rawVoltageMv = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-            val tempRaw = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
-            val temperatureC = tempRaw / 10f
-            val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-            val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-            val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                    status == BatteryManager.BATTERY_STATUS_FULL
-
-            val isUseSuper = SettingsHelper.isUseSuperBatteryCounter(context)
-            val finalLevel = BatteryMath.getBatteryPercentage(isUseSuper, level, scale, rawVoltageMv)
-
-            val fallbackInfo = BatteryInfo(
-                voltageMv = rawVoltageMv,
-                temperatureC = temperatureC,
-                level = finalLevel,
-                scale = 100,
-                status = status,
-                isCharging = isCharging
-            )
-            cachedBatteryInfo = fallbackInfo
-            return fallbackInfo
+        if (AppPreferences.isRootOverrideSystemBatteryEnabled(context) &&
+            cachedBatteryInfo.voltageMv > 0 && cachedBatteryInfo.level >= 0
+        ) {
+            return cachedBatteryInfo
         }
 
-        val isRootOverride = AppPreferences.isRootOverrideSystemBatteryEnabled(context)
-        if (isRootOverride) {
-            return kotlinx.coroutines.runBlocking { refreshBatteryInfo(context, intent) }
+        // Return the sticky system reading until the asynchronous root poll has populated the cache.
+        return parseBatteryIntent(context, intent ?: getBatteryIntent(context)).also {
+            cachedBatteryInfo = it
         }
+    }
 
-        val batteryIntent = intent ?: getBatteryIntent(context)
+    private fun parseBatteryIntent(context: Context, batteryIntent: Intent?): BatteryInfo {
         val rawVoltageMv = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
         val tempRaw = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
         val temperatureC = tempRaw / 10f
@@ -153,7 +131,7 @@ class BatteryMonitorSource {
         val isUseSuper = SettingsHelper.isUseSuperBatteryCounter(context)
         val finalLevel = BatteryMath.getBatteryPercentage(isUseSuper, level, scale, rawVoltageMv)
 
-        val info = BatteryInfo(
+        return BatteryInfo(
             voltageMv = rawVoltageMv,
             temperatureC = temperatureC,
             level = finalLevel,
@@ -161,7 +139,5 @@ class BatteryMonitorSource {
             status = status,
             isCharging = isCharging
         )
-        cachedBatteryInfo = info
-        return info
     }
 }

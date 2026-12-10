@@ -248,19 +248,19 @@
                     android:paddingTop="6dp"
                     android:paddingBottom="12dp">
 
-                    <com.witherboymcw.superbattery.HistoryGraphView
+                    <com.witherboymcw.superbattery.screens.dashboard.HistoryGraphView
                         android:id="@+id/voltage_graph"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:visibility="visible" />
 
-                    <com.witherboymcw.superbattery.HistoryGraphView
+                    <com.witherboymcw.superbattery.screens.dashboard.HistoryGraphView
                         android:id="@+id/ram_graph"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:visibility="gone" />
 
-                    <com.witherboymcw.superbattery.HistoryGraphView
+                    <com.witherboymcw.superbattery.screens.dashboard.HistoryGraphView
                         android:id="@+id/temperature_graph"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"

@@ -1,13 +1,16 @@
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.screens.dashboard
 
 import android.app.Activity
 import android.media.AudioManager
+import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.BatteryMath
-import com.witherboymcw.superbattery.screens.dashboard.DashboardUiState
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.ui.MetricGraphBinder
 import com.witherboymcw.superbattery.utils.Formatters
+import com.witherboymcw.superbattery.utils.RamUnit
+import com.witherboymcw.superbattery.utils.TempUnit
+import com.witherboymcw.superbattery.utils.VoltageUnit
 
 class DashboardRenderer(private val views: DashboardViews, private val activity: Activity) {
 
@@ -66,8 +69,10 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
         } else dash
 
         val (minVoltage, maxVoltage, voltageSuffix) = when (state.voltageUnit) {
-            VoltageUnit.MV -> Triple(state.minVoltageMv, state.maxVoltageMv, " " + activity.getString(R.string.unit_mv))
-            VoltageUnit.V -> Triple(state.minVoltageMv / 1000f, state.maxVoltageMv / 1000f, " " + activity.getString(R.string.unit_v))
+            VoltageUnit.MV -> Triple(state.minVoltageMv, state.maxVoltageMv, " " + activity.getString(
+                R.string.unit_mv))
+            VoltageUnit.V -> Triple(state.minVoltageMv / 1000f, state.maxVoltageMv / 1000f, " " + activity.getString(
+                R.string.unit_v))
         }
         val voltageDecimalPlaces = if (state.voltageUnit == VoltageUnit.V) 2 else 0
 

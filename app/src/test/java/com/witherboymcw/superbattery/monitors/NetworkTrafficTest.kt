@@ -2,12 +2,13 @@ package com.witherboymcw.superbattery.monitors
 
 import android.net.TrafficStats
 import android.os.SystemClock
+import com.witherboymcw.superbattery.source.NetworkTraffic
 import org.junit.Test
 import org.junit.Assert.*
 import org.mockito.kotlin.*
 import org.mockito.Mockito
 
-class NetworkTrafficSourceTest {
+class NetworkTrafficTest {
 
     @Test
     fun testUpdateNetworkSpeedThrottle250MsBoundaryAndRates() {
@@ -18,7 +19,7 @@ class NetworkTrafficSourceTest {
                 trafficStatsMock.`when`<Long> { TrafficStats.getTotalRxBytes() }.thenReturn(1000L)
                 trafficStatsMock.`when`<Long> { TrafficStats.getTotalTxBytes() }.thenReturn(500L)
 
-                val source = NetworkTrafficSource()
+                val source = NetworkTraffic()
 
                 // First call at 1000L - should calculate initial speed (rates 0)
                 val speed1 = source.updateNetworkSpeed()

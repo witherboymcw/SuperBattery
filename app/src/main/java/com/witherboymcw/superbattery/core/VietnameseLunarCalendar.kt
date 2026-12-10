@@ -5,7 +5,7 @@
  * thuật toán công cộng của tác giả cho mục đích phi thương mại.
  */
 
-package com.witherboymcw.superbattery
+package com.witherboymcw.superbattery.core
 
 import kotlin.math.floor
 import kotlin.math.sin
