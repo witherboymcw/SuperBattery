@@ -213,5 +213,5 @@ object BatteryMath {
         return 0
     }
 
-    fun percentageColor(percent: Int): Int = com.witherboymcw.superbattery.core.MetricColors.getBatteryColor(percent)
+    fun percentageColor(percent: Int): Int = com.witherboymcw.superbattery.core.MetricColors.getBatteryStatusColor(percent)
 }

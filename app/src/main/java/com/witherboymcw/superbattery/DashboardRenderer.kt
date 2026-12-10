@@ -11,7 +11,7 @@ import com.witherboymcw.superbattery.utils.Formatters
 
 class DashboardRenderer(private val views: DashboardViews, private val activity: Activity) {
 
-    fun setBatteryCard(titleId: Int, value: String, percent: Int = 0, color: Int = MetricColors.COLOR_GREEN) {
+    fun setBatteryCard(titleId: Int, value: String, percent: Int = 0, color: Int = MetricColors.getBatteryStatusColor(percent)) {
         views.cardBatteryTitle?.text = activity.getString(titleId)
         views.cardBatteryValue?.text = value
         views.batteryRing?.setProgressAndColor(percent, color)
@@ -50,7 +50,7 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
 
         // 1. Battery Card
         val batteryValueText = state.batteryPercent?.let { "$it%" } ?: dash
-        val batteryColor = MetricColors.getBatteryColor(state.batteryPercent ?: 0)
+        val batteryColor = MetricColors.getBatteryStatusColor(state.batteryPercent ?: 0)
         setBatteryCard(state.batteryTitleRes, batteryValueText, state.batteryPercent ?: 0, batteryColor)
 
         // 2. Voltage Section
