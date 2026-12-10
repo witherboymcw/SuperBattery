@@ -7,6 +7,9 @@ val localProperties = Properties().apply {
     }
 }
 
+fun getSecret(key: String): String? =
+    System.getenv(key) ?: localProperties.getProperty(key)
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -34,18 +37,24 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true }
     signingConfigs {
         create("release") {
-            storeFile = file("superbattery.jks")
-            storePassword = localProperties.getProperty("KEYSTORE_PASSWORD") ?: ""
-            keyAlias = "superbattery"
-            keyPassword = localProperties.getProperty("KEYSTORE_PASSWORD") ?: ""
-            enableV1Signing = true
-            enableV2Signing = true
-            enableV3Signing = true
+            val keystoreFile = file(getSecret("KEYSTORE_FILE") ?: "superbattery.jks")
+            if (keystoreFile.exists()) {
+                storeFile = keystoreFile
+                storePassword = getSecret("KEYSTORE_PASSWORD") ?: ""
+                keyAlias = getSecret("KEY_ALIAS") ?: "superbattery"
+                keyPassword = getSecret("KEYSTORE_PASSWORD") ?: ""
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
         }
     }
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            val releaseSigning = signingConfigs.getByName("release")
+            if (releaseSigning.storeFile?.exists() == true) {
+                signingConfig = releaseSigning
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
