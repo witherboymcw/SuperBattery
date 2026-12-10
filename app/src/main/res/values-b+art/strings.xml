@@ -78,6 +78,7 @@
     <string name="temp_unit_subtitle">Celsius, Fahrenheit, or Kelvin</string>
     <string name="discord_ping_info_header">💬 Discord dox info</string>
     <string name="discord_warnings_header">🎮 Discord ping spam</string>
+    <string name="discord_warnings_subtitle">Pick what makes Discord ping your ass</string>
     <string name="discord_notify_low_battery">Low aura</string>
     <string name="discord_option_2_title">Option 2 (Sigma)</string>
     <string name="discord_webhook_hint">Webhook leak link</string>

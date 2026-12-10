@@ -65,6 +65,7 @@
     <string name="temp_unit_subtitle">选择摄氏度、华氏度或开尔文</string>
     <string name="discord_ping_info_header">💬 Discord 推送信息</string>
     <string name="discord_warnings_header">🎮 Discord 警告通知</string>
+    <string name="discord_warnings_subtitle">选择要发送到 Discord 的警告通知</string>
     <string name="discord_notify_low_battery">电量过低</string>
     <string name="discord_option_2_title">选项 2</string>
     <string name="discord_webhook_hint">Webhook 链接</string>

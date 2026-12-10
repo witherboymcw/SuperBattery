@@ -124,18 +124,9 @@
 
                         <LinearLayout
                             android:id="@+id/header_super_permissions"
+                            style="@style/SimpleCheckboxCardHeader"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="56dp"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingStart="16dp"
-                            android:paddingTop="12dp"
-                            android:paddingEnd="16dp"
-                            android:paddingBottom="12dp">
+                            android:layout_height="wrap_content">
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -144,39 +135,30 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    style="@style/SimpleCheckboxCardTitle"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/super_permissions_header"
-                                    android:textColor="?android:attr/textColorPrimary"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
+                                    android:text="@string/super_permissions_header" />
 
                                 <TextView
+                                    style="@style/SimpleCheckboxCardSubtitle"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:text="@string/super_permissions_subtitle"
-                                    android:textColor="?android:attr/textColorSecondary"
-                                    android:textSize="12sp" />
+                                    android:text="@string/super_permissions_subtitle" />
                             </LinearLayout>
 
                             <TextView
                                 android:id="@+id/selected_super_permissions_text"
+                                style="@style/SimpleCheckboxCardSummary"
                                 android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginEnd="8dp"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="14sp" />
+                                android:layout_height="wrap_content" />
 
                             <ImageView
                                 android:id="@+id/arrow_super_permissions"
+                                style="@style/SimpleCheckboxCardArrow"
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"
-                                android:contentDescription="@string/super_permissions_header"
-                                android:src="@drawable/ic_expand_more"
-                                app:tint="?attr/colorControlNormal" />
+                                android:contentDescription="@string/super_permissions_header" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -609,52 +591,41 @@
 
                         <LinearLayout
                             android:id="@+id/header_discord_warnings"
+                            style="@style/SimpleCheckboxCardHeader"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="56dp"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingStart="16dp"
-                            android:paddingTop="12dp"
-                            android:paddingEnd="16dp"
-                            android:paddingBottom="12dp">
+                            android:layout_height="wrap_content">
 
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:orientation="vertical"
-                                android:paddingEnd="8dp">
+                                android:orientation="vertical">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/discord_warnings_header"
-                                    android:textColor="?android:attr/textColorPrimary"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/selected_discord_warnings_text"
+                                    style="@style/SimpleCheckboxCardTitle"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:textColor="@color/text_secondary"
-                                    android:textSize="14sp" />
+                                    android:text="@string/discord_warnings_header" />
+
+                                <TextView
+                                    style="@style/SimpleCheckboxCardSubtitle"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/discord_warnings_subtitle" />
                             </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/selected_discord_warnings_text"
+                                style="@style/SimpleCheckboxCardSummary"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
 
                             <ImageView
                                 android:id="@+id/arrow_discord_warnings"
+                                style="@style/SimpleCheckboxCardArrow"
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"
-                                android:contentDescription="@string/discord_warnings_header"
-                                android:src="@drawable/ic_expand_more"
-                                app:tint="?attr/colorControlNormal" />
+                                android:contentDescription="@string/discord_warnings_header" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -672,18 +643,9 @@
 
                         <LinearLayout
                             android:id="@+id/header_hardware_preferences"
+                            style="@style/SimpleCheckboxCardHeader"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="56dp"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingStart="16dp"
-                            android:paddingTop="12dp"
-                            android:paddingEnd="16dp"
-                            android:paddingBottom="12dp">
+                            android:layout_height="wrap_content">
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -692,39 +654,30 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    style="@style/SimpleCheckboxCardTitle"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/hardware_preferences"
-                                    android:textColor="?android:attr/textColorPrimary"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
+                                    android:text="@string/hardware_preferences" />
 
                                 <TextView
+                                    style="@style/SimpleCheckboxCardSubtitle"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:text="@string/hardware_preferences_subtitle"
-                                    android:textColor="?android:attr/textColorSecondary"
-                                    android:textSize="12sp" />
+                                    android:text="@string/hardware_preferences_subtitle" />
                             </LinearLayout>
 
                             <TextView
                                 android:id="@+id/selected_hardware_preferences_text"
+                                style="@style/SimpleCheckboxCardSummary"
                                 android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginEnd="8dp"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="14sp" />
+                                android:layout_height="wrap_content" />
 
                             <ImageView
                                 android:id="@+id/arrow_hardware_preferences"
+                                style="@style/SimpleCheckboxCardArrow"
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"
-                                android:contentDescription="@string/hardware_preferences"
-                                android:src="@drawable/ic_expand_more"
-                                app:tint="?attr/colorControlNormal" />
+                                android:contentDescription="@string/hardware_preferences" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -1460,6 +1413,16 @@
                                     android:paddingStart="8dp"
                                     android:paddingEnd="8dp"
                                     android:text="@string/root_override_system_battery"
+                                    android:textColor="?android:attr/textColorPrimary"
+                                    android:textSize="14sp" />
+
+                                <CheckBox
+                                    android:id="@+id/cb_update_dashboard_faster"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="44dp"
+                                    android:paddingStart="8dp"
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/update_dashboard_faster"
                                     android:textColor="?android:attr/textColorPrimary"
                                     android:textSize="14sp" />
 

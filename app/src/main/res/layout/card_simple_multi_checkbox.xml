@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card_simple_multi_checkbox_container"
     android:layout_width="match_parent"
@@ -9,14 +8,9 @@
 
     <LinearLayout
         android:id="@+id/card_simple_multi_checkbox_header"
+        style="@style/SimpleCheckboxCardHeader"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?android:attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="16dp">
+        android:layout_height="wrap_content">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -26,36 +20,30 @@
 
             <TextView
                 android:id="@+id/card_simple_multi_checkbox_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                style="@style/SimpleCheckboxCardTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:id="@+id/card_simple_multi_checkbox_subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="12sp" />
+                style="@style/SimpleCheckboxCardSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/card_simple_multi_checkbox_summary"
+            style="@style/SimpleCheckboxCardSummary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            tools:text="1/2" />
 
         <ImageView
             android:id="@+id/card_simple_multi_checkbox_arrow"
+            style="@style/SimpleCheckboxCardArrow"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_expand_more"
-            app:tint="?attr/colorControlNormal" />
+            android:contentDescription="@null" />
     </LinearLayout>
 
     <LinearLayout

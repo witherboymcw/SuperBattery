@@ -195,7 +195,7 @@ internal class SettingsViewController : DrawerScreen(
         if (headerDiscordWarnings != null) {
             val dropdownDiscordWarnings = activity.findViewById<View>(R.id.dropdown_discord_warnings)
             val arrowDiscordWarnings = activity.findViewById<ImageView>(R.id.arrow_discord_warnings)
-            val subtitleDiscordWarnings = activity.findViewById<TextView>(R.id.selected_discord_warnings_text)
+            val summaryDiscordWarnings = activity.findViewById<TextView>(R.id.selected_discord_warnings_text)
 
             val cbLowBattery = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_notify_low_battery)
             val cbOption2 = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_option_2)
@@ -224,7 +224,7 @@ internal class SettingsViewController : DrawerScreen(
                 headerView = headerDiscordWarnings,
                 dropdownView = dropdownDiscordWarnings,
                 arrowView = arrowDiscordWarnings,
-                summaryTextView = subtitleDiscordWarnings,
+                summaryTextView = summaryDiscordWarnings,
                 savedInstanceStateKey = "discord_warnings_dropdown_open",
                 savedInstanceState = savedInstanceState,
                 items = discordCheckboxItems,
