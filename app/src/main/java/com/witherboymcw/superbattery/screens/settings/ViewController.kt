@@ -162,12 +162,14 @@ internal class SettingsViewController : DrawerScreen(
                 StringField(
                     id = 1,
                     hint = activity.getString(R.string.discord_webhook_hint),
-                    initialValue = AppPreferences.getDiscordWebhookUrl(activity)
+                    initialValue = AppPreferences.getDiscordWebhookUrl(activity),
+                    isSecret = true
                 ),
                 StringField(
                     id = 2,
                     hint = activity.getString(R.string.discord_user_id_hint),
-                    initialValue = AppPreferences.getDiscordUserId(activity)
+                    initialValue = AppPreferences.getDiscordUserId(activity),
+                    isSecret = false
                 )
             )
 

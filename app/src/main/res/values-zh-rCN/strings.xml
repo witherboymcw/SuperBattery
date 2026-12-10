@@ -69,6 +69,8 @@
     <string name="discord_option_2_title">选项 2</string>
     <string name="discord_webhook_hint">Webhook 链接</string>
     <string name="discord_user_id_hint">用户 ID (可选)</string>
+    <string name="clear_string_field">清除 %1$s</string>
+    <string name="secret_string_paste_hint">%1$s（点击粘贴）</string>
     <string name="status_not_set">未设置</string>
     <string name="language">🌐 语言</string>
     <string name="at_system">跟随系统</string>

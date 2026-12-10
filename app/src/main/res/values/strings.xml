@@ -79,6 +79,8 @@
     <string name="discord_option_2_title">Option 2</string>
     <string name="discord_webhook_hint">Webhook URL</string>
     <string name="discord_user_id_hint">User ID (Optional)</string>
+    <string name="clear_string_field">Clear %1$s</string>
+    <string name="secret_string_paste_hint">%1$s (tap to paste)</string>
     <string name="status_not_set">Not set</string>
     <string name="temp_unit_subtitle">Celsius, Fahrenheit, or Kelvin</string>
     <string name="temp_unit_celsius" translatable="false">ºC (Celsius)</string>

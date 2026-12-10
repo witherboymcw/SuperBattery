@@ -79,6 +79,8 @@
     <string name="discord_option_2_title">Tùy chọn 2</string>
     <string name="discord_webhook_hint">URL Webhook</string>
     <string name="discord_user_id_hint">User ID (Không bắt buộc)</string>
+    <string name="clear_string_field">Xóa %1$s</string>
+    <string name="secret_string_paste_hint">%1$s (chạm để dán)</string>
     <string name="status_not_set">Chưa thiết lập</string>
 
     <string name="language">🌐 Ngôn ngữ</string>
