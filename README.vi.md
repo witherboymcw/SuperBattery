@@ -95,11 +95,13 @@ _"Nếu ứng dụng đã hoàn chỉnh như thế này, tại sao không làm n
 ## 📜 Bản quyền & Ghi nhận (Credits & License)
 * **Mã nguồn ứng dụng:** Phát hành theo giấy phép [MIT License](LICENSE).
 * **Thuật toán Âm lịch:** Module `VietnameseLunarCalendar.kt` sử dụng thuật toán tính Âm lịch Việt Nam của **Hồ Ngọc Đức**.
-* Nếu bạn thấy dự án hữu ích, có thể [ủng hộ tác giả](donate_me.md) bằng 1 tách cà phê ~(nếu là của Himeko thì dẹp) hoặc Ngọc Ánh Sao~ nhé ❤️
+* Nếu bạn thấy dự án hữu ích, có thể [ủng hộ tác giả](donate_me.vi.md) bằng 1 tách cà phê ~(nếu là của Himeko thì dẹp) hoặc Ngọc Ánh Sao~ nhé ❤️
 
 ---
 
 ## 🛠️ Cài đặt & Đóng góp
 Dự án được xây dựng bằng **Android Studio**, ngôn ngữ **Kotlin**.
 Mọi đóng góp nhằm tối ưu hoá bảng tra cứu điện áp (discharge curve) cho các loại cell pin khác nhau hoặc hoàn thiện giao diện đều rất được hoan nghênh.
+
+Xem hướng dẫn chi tiết về cách cài đặt, build và ký ứng dụng tại [Hướng dẫn cài đặt & build](how_to_install.vi.md).
 
