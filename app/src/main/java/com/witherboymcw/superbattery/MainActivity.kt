@@ -2,6 +2,8 @@ package com.witherboymcw.superbattery
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Rect
@@ -13,12 +15,14 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -51,6 +55,10 @@ import com.witherboymcw.superbattery.ui.MetricGraphBinder
 import com.witherboymcw.superbattery.ui.OledThemeAllInOne
 import com.witherboymcw.superbattery.ui.SettingsHost
 import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
+import com.witherboymcw.superbattery.utils.DiscordScreenGate
+import com.witherboymcw.superbattery.utils.DiscordScreenPresence
 import com.witherboymcw.superbattery.utils.DrawerNavigationHelper
 import com.witherboymcw.superbattery.widgets.BatteryWidget
 import kotlinx.coroutines.CancellationException
@@ -72,6 +80,22 @@ class MainActivity : AppCompatActivity(), SettingsHost {
     private val settingsViewController = SettingsViewController()
     private val hotspotViewController = HotspotViewController()
     private val standbyViewController = StandbyViewController()
+
+    // The token is not an Activity reference; the process-wide gate cannot leak this window.
+    private val discordScreenToken = Any()
+    private var discordScreenTrackingActive = false
+    private var discordPowerReceiverRegistered = false
+    private val discordScreenRect = Rect()
+    private val discordPreDrawListener = ViewTreeObserver.OnPreDrawListener {
+        updateDiscordScreenPresence()
+        true
+    }
+    private val discordPowerReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            DiscordScreenGate.onDisplayPowerChanged(context)
+        }
+    }
+
     private val dashboardViewModel by lazy { ViewModelProvider(this)[DashboardViewModel::class.java] }
     private val refreshIntervalState = MutableStateFlow(DEFAULT_REFRESH_INTERVAL_MS)
     internal var refreshIntervalMs = DEFAULT_REFRESH_INTERVAL_MS
@@ -258,6 +282,70 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         }
     }
 
+    override fun onStart() {
+        // A paused Activity may still be visible (split screen or a translucent dialog).
+        // Block before the Activity starts drawing; only onStop removes this token.
+        discordScreenTrackingActive = true
+        blockDiscordForInteractiveScreen()
+        super.onStart()
+        window.decorView.viewTreeObserver.addOnPreDrawListener(discordPreDrawListener)
+        try {
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+            }
+            ContextCompat.registerReceiver(this, discordPowerReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            discordPowerReceiverRegistered = true
+        } catch (e: Exception) {
+            android.util.Log.w(TAG, "Unable to observe display power changes", e)
+        }
+    }
+
+    internal fun blockDiscordForInteractiveScreen() {
+        if (!discordScreenTrackingActive) return
+        DiscordScreenGate.update(this, discordScreenToken, DiscordScreenPresence.Screen.INTERACTIVE)
+    }
+
+    internal fun updateDiscordScreenPresence() {
+        if (!discordScreenTrackingActive) return
+
+        fun isActuallyVisible(view: View?): Boolean =
+            view != null && view.isShown && view.getGlobalVisibleRect(discordScreenRect)
+
+        val standby = findViewById<View>(R.id.standby_container)
+        // A partially opened/closed standby drawer still exposes the dashboard.
+        val standbyOnly = standbyViewController.isOpen && standby != null &&
+            standby.isShown && standby.width > 0 && standby.height > 0 &&
+            standby.translationX == 0f && standby.translationY == 0f &&
+            !isActuallyVisible(findViewById<View>(R.id.settings_container)) &&
+            !isActuallyVisible(findViewById<View>(R.id.hotspot_container))
+
+        DiscordScreenGate.update(
+            this, discordScreenToken,
+            if (standbyOnly) DiscordScreenPresence.Screen.STANDBY else DiscordScreenPresence.Screen.INTERACTIVE
+        )
+    }
+
+    private fun stopDiscordScreenTracking() {
+        if (discordScreenTrackingActive) {
+            discordScreenTrackingActive = false
+            val observer = window.decorView.viewTreeObserver
+            if (observer.isAlive) observer.removeOnPreDrawListener(discordPreDrawListener)
+        }
+        if (discordPowerReceiverRegistered) {
+            try {
+                unregisterReceiver(discordPowerReceiver)
+            } catch (_: IllegalArgumentException) { }
+            discordPowerReceiverRegistered = false
+        }
+        DiscordScreenGate.update(this, discordScreenToken, DiscordScreenPresence.Screen.HIDDEN)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        stopDiscordScreenTracking()
+    }
+
     override fun onResume() {
         super.onResume()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -307,6 +395,11 @@ class MainActivity : AppCompatActivity(), SettingsHost {
             settingsViewController.openScreen(this)
         }
 
+        dashboardViews.cardBattery?.setOnLongClickListener {
+            showDiscordTestPrompt()
+            true
+        }
+
         dashboardViews.cardNetwork?.setOnClickListener {
             if (!hotspotViewController.isOpen) {
                 hotspotViewController.openScreen(this)
@@ -326,6 +419,32 @@ class MainActivity : AppCompatActivity(), SettingsHost {
                 this, dashboard, settingsViewController, hotspotViewController, standbyViewController
             )
         }
+    }
+
+    private fun showDiscordTestPrompt() {
+        if (DiscordWebhookHelper.isTestMessagePending()) return
+        val configError = DiscordWebhookHelper.configurationError(this)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.discord_test_title)
+
+        if (configError != null) {
+            dialog.setMessage(configError.messageRes)
+                .setPositiveButton(android.R.string.ok, null)
+        } else {
+            dialog.setMessage(R.string.discord_test_prompt)
+                .setNegativeButton(R.string.btn_cancel, null)
+                .setPositiveButton(R.string.discord_test_send) { _, _ ->
+                    // Use the application context so a confirmed test can complete after this
+                    // Activity is hidden, including when it is closed rather than paused.
+                    val appContext = applicationContext
+                    DiscordWebhookHelper.requestTestMessage(appContext) { result ->
+                        Toast.makeText(
+                            SettingsHelper.getLocalizedContext(appContext), result.messageRes, Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+        }
+        dialog.show()
     }
 
     private val rehideHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -378,6 +497,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
                 (savedInstanceState?.getBoolean(KEY_STANDBY_OPEN) == true) ||
                 (findViewById<View>(R.id.standby_container)?.visibility == View.VISIBLE)
 
+        blockDiscordForInteractiveScreen()
         if (currentLayoutResId != 0) {
             settingsViewController.unbind()
             hotspotViewController.unbind()
@@ -522,6 +642,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
     }
 
     override fun onDestroy() {
+        stopDiscordScreenTracking()
         dashboardUpdateJob?.cancel()
         dashboardUpdateJob = null
         dashboardUpdateRequested = false

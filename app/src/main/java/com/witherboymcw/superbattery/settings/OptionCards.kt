@@ -7,9 +7,18 @@ import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.core.LocaleManager
 import com.witherboymcw.superbattery.core.SupportedLanguage
 
+internal val batteryTypeOptions = listOf(
+    OptionSpec(R.id.battery_type_other, AppPreferences.DEFAULT_BATTERY_TYPE, R.string.battery_type_other),
+    OptionSpec(R.id.battery_type_32v, AppPreferences.BATTERY_TYPE_32V, R.string.battery_type_32v),
+    OptionSpec(R.id.battery_type_37v, AppPreferences.BATTERY_TYPE_37V, R.string.battery_type_37v),
+    OptionSpec(R.id.battery_type_385v, AppPreferences.BATTERY_TYPE_385V, R.string.battery_type_385v)
+)
+
 val optionCards: List<OptionCardSpec<*>> = listOf(
     OptionCardSpec(
         section = SettingsSection.LANGUAGE,
+        emoji = "🌐",
+        subtitleRes = R.string.language_subtitle,
         radioGroupId = R.id.language_radio_group,
         selectedTextId = R.id.selected_language_text,
         options = listOf(
@@ -29,6 +38,8 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     ),
     OptionCardSpec(
         section = SettingsSection.FREQUENCY,
+        emoji = "⏱️",
+        subtitleRes = R.string.update_frequency_subtitle,
         radioGroupId = R.id.frequency_radio_group,
         selectedTextId = R.id.selected_frequency_text,
         options = listOf(
@@ -46,6 +57,8 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     ),
     OptionCardSpec(
         section = SettingsSection.THEME,
+        emoji = "🎨",
+        subtitleRes = R.string.theme_subtitle,
         radioGroupId = R.id.theme_radio_group,
         selectedTextId = R.id.selected_theme_text,
         options = listOf(
@@ -68,6 +81,8 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     ),
     OptionCardSpec(
         section = SettingsSection.VOLTAGE_UNIT,
+        emoji = "⚡",
+        subtitleRes = R.string.voltage_unit_subtitle,
         radioGroupId = R.id.voltage_unit_radio_group,
         selectedTextId = R.id.selected_voltage_unit_text,
         options = listOf(
@@ -85,6 +100,8 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     ),
     OptionCardSpec(
         section = SettingsSection.RAM_UNIT,
+        emoji = "💾",
+        subtitleRes = R.string.ram_unit_subtitle,
         radioGroupId = R.id.ram_unit_radio_group,
         selectedTextId = R.id.selected_ram_unit_text,
         options = listOf(
@@ -102,6 +119,8 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     ),
     OptionCardSpec(
         section = SettingsSection.TEMP_UNIT,
+        emoji = "🌡️",
+        subtitleRes = R.string.temp_unit_subtitle,
         radioGroupId = R.id.temp_unit_radio_group,
         selectedTextId = R.id.selected_temp_unit_text,
         options = listOf(
@@ -119,7 +138,19 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
         }
     ),
     OptionCardSpec(
+        section = SettingsSection.BATTERY_TYPE,
+        emoji = "🔋",
+        subtitleRes = R.string.battery_type_subtitle,
+        radioGroupId = R.id.battery_type_radio_group,
+        selectedTextId = R.id.selected_battery_type_text,
+        options = batteryTypeOptions,
+        read = { context -> AppPreferences.getBatteryType(context) },
+        write = { context, value -> AppPreferences.setBatteryType(context, value as String) }
+    ),
+    OptionCardSpec(
         section = SettingsSection.ASSUME_OLED,
+        emoji = "🖥️",
+        subtitleRes = R.string.assume_oled_subtitle,
         radioGroupId = R.id.assume_oled_radio_group,
         selectedTextId = R.id.selected_assume_oled_text,
         options = listOf(

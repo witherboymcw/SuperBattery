@@ -2,6 +2,8 @@ package com.witherboymcw.superbattery.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
+import android.provider.Settings
 import com.witherboymcw.superbattery.utils.RamUnit
 import com.witherboymcw.superbattery.utils.TempUnit
 import com.witherboymcw.superbattery.utils.VoltageUnit
@@ -20,7 +22,9 @@ object AppPreferences {
     const val KEY_ASSUME_OLED = "assume_oled"
     const val KEY_IS_FIRST_LAUNCH = "is_first_launch"
     const val KEY_REFRESH_INTERVAL_MS = "refresh_interval_ms"
+    const val KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS = "background_update_interval_seconds"
 
+    const val KEY_BATTERY_TYPE = "battery_type"
     const val KEY_TEMP_UNIT = "temp_unit"
     const val KEY_VOLTAGE_UNIT = "voltage_unit"
     const val KEY_RAM_UNIT = "ram_unit"
@@ -47,15 +51,23 @@ object AppPreferences {
 
     const val KEY_DISCORD_WEBHOOK_URL = "discord_webhook_url"
     const val KEY_DISCORD_USER_ID = "discord_user_id"
+    const val KEY_DISCORD_DEVICE_NAME = "discord_device_name"
     const val KEY_DISCORD_NOTIFY_LOW_BATTERY = "discord_notify_low_battery"
-    const val KEY_DISCORD_OPTION_2 = "discord_option_2"
+    const val KEY_DISCORD_NOTIFY_FULL_BATTERY = "discord_option_2" // Preserve the existing Option 2 setting.
+    const val KEY_DISCORD_NOTIFY_OVERHEATED_BATTERY = "discord_notify_overheated_battery"
+    const val KEY_DISCORD_NOTIFY_OVERVOLTAGED_BATTERY = "discord_notify_overvoltaged_battery"
     const val KEY_LAST_DISCORD_PING_TIMESTAMP = "last_discord_ping_timestamp"
+    const val KEY_LAST_DISCORD_LOCAL_SEQUENCE_TIMESTAMP = "last_discord_local_sequence_timestamp"
 
     // Default Values
     const val DEFAULT_LANGUAGE = "system"
     const val DEFAULT_THEME = "system"
     const val DEFAULT_ASSUME_OLED = "none"
     const val DEFAULT_REFRESH_INTERVAL_MS = 1000L
+    const val DEFAULT_BATTERY_TYPE = "other"
+    const val BATTERY_TYPE_32V = "3.2v"
+    const val BATTERY_TYPE_37V = "3.7v"
+    const val BATTERY_TYPE_385V = "3.85v"
     const val DEFAULT_TEMP_UNIT = "celsius"
     const val DEFAULT_VOLTAGE_UNIT = "mv"
     const val DEFAULT_RAM_UNIT = "mb"
@@ -107,6 +119,43 @@ object AppPreferences {
 
     fun setRefreshIntervalMs(context: Context, intervalMs: Long) {
         getPreferences(context).edit().putLong(KEY_REFRESH_INTERVAL_MS, intervalMs).apply()
+    }
+
+    fun getBackgroundUpdateIntervalSeconds(context: Context): Int =
+        getPreferences(context).getInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, 0)
+            .coerceIn(0, BackgroundUpdateInterval.MAX_SECONDS)
+
+    fun setBackgroundUpdateIntervalSeconds(context: Context, seconds: Int) {
+        val interval = seconds.coerceIn(0, BackgroundUpdateInterval.MAX_SECONDS)
+        if (getBackgroundUpdateIntervalSeconds(context) != interval) {
+            getPreferences(context).edit().putInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, interval).apply()
+        }
+    }
+
+    // --- Battery Type ---
+    fun isKnownBatteryType(type: String): Boolean = when (type) {
+        BATTERY_TYPE_32V, BATTERY_TYPE_37V, BATTERY_TYPE_385V -> true
+        else -> false
+    }
+
+    private fun normalizeBatteryType(type: String?): String =
+        type?.takeIf(::isKnownBatteryType) ?: DEFAULT_BATTERY_TYPE
+
+    fun getBatteryType(context: Context): String {
+        return normalizeBatteryType(getPreferences(context).getString(KEY_BATTERY_TYPE, DEFAULT_BATTERY_TYPE))
+    }
+
+    fun setBatteryType(context: Context, type: String) {
+        val preferences = getPreferences(context)
+        val previousType = normalizeBatteryType(preferences.getString(KEY_BATTERY_TYPE, DEFAULT_BATTERY_TYPE))
+        val newType = normalizeBatteryType(type)
+        val editor = preferences.edit().putString(KEY_BATTERY_TYPE, newType)
+        // Clear inconsistent legacy values as well: a type change from unknown must not
+        // automatically enable a warning the user has not yet confirmed.
+        if (!isKnownBatteryType(previousType) || !isKnownBatteryType(newType)) {
+            editor.putBoolean(KEY_DISCORD_NOTIFY_OVERVOLTAGED_BATTERY, false)
+        }
+        editor.apply()
     }
 
     // --- Units ---
@@ -313,6 +362,21 @@ object AppPreferences {
         getPreferences(context).edit().putString(KEY_DISCORD_USER_ID, userId).apply()
     }
 
+    fun getDiscordDeviceName(context: Context): String {
+        // Preserve explicitly cleared names; only prefill if the user has never set a name.
+        getPreferences(context).getString(KEY_DISCORD_DEVICE_NAME, null)?.let { return it }
+        val name = try {
+            Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
+        } catch (_: Exception) {
+            null
+        }
+        return name?.trim()?.takeIf { it.isNotEmpty() } ?: Build.MODEL.orEmpty().trim()
+    }
+
+    fun setDiscordDeviceName(context: Context, name: String) {
+        getPreferences(context).edit().putString(KEY_DISCORD_DEVICE_NAME, name).apply()
+    }
+
     fun isDiscordNotifyLowBatteryEnabled(context: Context): Boolean {
         return getPreferences(context).getBoolean(KEY_DISCORD_NOTIFY_LOW_BATTERY, false)
     }
@@ -321,19 +385,48 @@ object AppPreferences {
         getPreferences(context).edit().putBoolean(KEY_DISCORD_NOTIFY_LOW_BATTERY, enabled).apply()
     }
 
-    fun isDiscordOption2Enabled(context: Context): Boolean {
-        return getPreferences(context).getBoolean(KEY_DISCORD_OPTION_2, false)
+    fun isDiscordNotifyFullBatteryEnabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_DISCORD_NOTIFY_FULL_BATTERY, false)
     }
 
-    fun setDiscordOption2Enabled(context: Context, enabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_DISCORD_OPTION_2, enabled).apply()
+    fun setDiscordNotifyFullBatteryEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_DISCORD_NOTIFY_FULL_BATTERY, enabled).apply()
     }
 
-    fun getLastDiscordPingTimestamp(context: Context): Long {
-        return getPreferences(context).getLong(KEY_LAST_DISCORD_PING_TIMESTAMP, 0L)
+    fun isDiscordNotifyOverheatedBatteryEnabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_DISCORD_NOTIFY_OVERHEATED_BATTERY, false)
     }
 
-    fun setLastDiscordPingTimestamp(context: Context, timestamp: Long) {
-        getPreferences(context).edit().putLong(KEY_LAST_DISCORD_PING_TIMESTAMP, timestamp).apply()
+    fun setDiscordNotifyOverheatedBatteryEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_DISCORD_NOTIFY_OVERHEATED_BATTERY, enabled).apply()
+    }
+
+    fun isDiscordNotifyOvervoltagedBatteryEnabled(context: Context): Boolean {
+        return isKnownBatteryType(getBatteryType(context)) &&
+            getPreferences(context).getBoolean(KEY_DISCORD_NOTIFY_OVERVOLTAGED_BATTERY, false)
+    }
+
+    fun setDiscordNotifyOvervoltagedBatteryEnabled(context: Context, enabled: Boolean) {
+        val allowed = enabled && isKnownBatteryType(getBatteryType(context))
+        getPreferences(context).edit().putBoolean(KEY_DISCORD_NOTIFY_OVERVOLTAGED_BATTERY, allowed).apply()
+    }
+
+    fun getLastDiscordPingTimestamp(context: Context, warning: String): Long {
+        val preferences = getPreferences(context)
+        // The old cooldown only applied to the critical low-voltage alert.
+        val previous = if (warning == "CRITICAL") preferences.getLong(KEY_LAST_DISCORD_PING_TIMESTAMP, 0L) else 0L
+        return preferences.getLong("${KEY_LAST_DISCORD_PING_TIMESTAMP}_$warning", previous)
+    }
+
+    fun getLastDiscordLocalSequenceTimestamp(context: Context, warning: String): Long {
+        return getPreferences(context).getLong("${KEY_LAST_DISCORD_LOCAL_SEQUENCE_TIMESTAMP}_$warning", 0L)
+    }
+
+    fun setLastDiscordLocalSequenceTimestamp(context: Context, warning: String, timestamp: Long) {
+        getPreferences(context).edit().putLong("${KEY_LAST_DISCORD_LOCAL_SEQUENCE_TIMESTAMP}_$warning", timestamp).apply()
+    }
+
+    fun setLastDiscordPingTimestamp(context: Context, warning: String, timestamp: Long) {
+        getPreferences(context).edit().putLong("${KEY_LAST_DISCORD_PING_TIMESTAMP}_$warning", timestamp).apply()
     }
 }

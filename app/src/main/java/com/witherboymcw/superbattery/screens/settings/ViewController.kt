@@ -4,6 +4,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.CheckBox
+import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import com.witherboymcw.superbattery.MainActivity
@@ -16,6 +18,7 @@ import com.witherboymcw.superbattery.cards.SimpleCheckboxCard
 import com.witherboymcw.superbattery.cards.SimpleStringCard
 import com.witherboymcw.superbattery.cards.StringField
 import com.witherboymcw.superbattery.settings.AppPreferences
+import com.witherboymcw.superbattery.settings.BackgroundUpdateInterval
 import com.witherboymcw.superbattery.settings.HardwarePreferences
 import com.witherboymcw.superbattery.settings.Notch
 import com.witherboymcw.superbattery.settings.OptionCardSpec
@@ -26,8 +29,10 @@ import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
 import com.witherboymcw.superbattery.ui.OledThemeAllInOne
 import com.witherboymcw.superbattery.cards.OptionItem
+import com.witherboymcw.superbattery.cards.OptionCardHeader
 import com.witherboymcw.superbattery.ui.SettingsHost
 import com.witherboymcw.superbattery.cards.SimpleOptionCard
+import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
 
 internal class SettingsViewController : DrawerScreen(
     containerId = R.id.settings_container,
@@ -41,7 +46,10 @@ internal class SettingsViewController : DrawerScreen(
     var notchCard: Notch? = null
         private set
 
+    private var overvoltageSetup: OvervoltageSetupDialogs? = null
+
     override fun onPreClose() {
+        overvoltageSetup?.dismiss()
         thickChinCard?.flushCommit()
     }
 
@@ -61,6 +69,8 @@ internal class SettingsViewController : DrawerScreen(
     }
 
     override fun unbind() {
+        overvoltageSetup?.dismiss()
+        overvoltageSetup = null
         notchCard?.unbind()
         notchCard = null
         thickChinCard?.flushCommit()
@@ -69,6 +79,8 @@ internal class SettingsViewController : DrawerScreen(
     }
 
     fun bind(activity: ComponentActivity, savedInstanceState: Bundle? = null) {
+        overvoltageSetup?.dismiss()
+        overvoltageSetup = null
         this.activityRef = activity
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
 
@@ -144,18 +156,19 @@ internal class SettingsViewController : DrawerScreen(
             nCard.bind(savedInstanceState)
         }
 
-        // Setup 7 simple option cards data-driven
+        // Setup single-choice cards data-driven
         com.witherboymcw.superbattery.settings.optionCards.forEach { spec ->
             bindOptionCard(activity, savedInstanceState, spec)
         }
         
+        BackgroundUpdateInterval.bind(activity, savedInstanceState)
+
         // Setup Discord Ping Info String Card
         val isLandscapeTwoColumn = activity.findViewById<TextView>(R.id.settings_detail_title) != null
         val headerDiscordPingInfo = activity.findViewById<View>(R.id.header_discord_ping_info)
         if (headerDiscordPingInfo != null) {
             val dropdownDiscordPingInfo = activity.findViewById<View>(R.id.dropdown_discord_ping_info)
             val arrowDiscordPingInfo = activity.findViewById<ImageView>(R.id.arrow_discord_ping_info)
-            val subtitleDiscordPingInfo = activity.findViewById<TextView>(R.id.selected_discord_ping_info_text)
             val inputsDiscordPingInfo = activity.findViewById<android.widget.LinearLayout>(R.id.discord_ping_info_inputs_container)
 
             val discordFields = listOf(
@@ -169,7 +182,20 @@ internal class SettingsViewController : DrawerScreen(
                     id = 2,
                     hint = activity.getString(R.string.discord_user_id_hint),
                     initialValue = AppPreferences.getDiscordUserId(activity),
-                    isSecret = false
+                    isSecret = false,
+                    validationError = { value ->
+                        if (DiscordWebhookHelper.isValidUserId(value)) null
+                        else activity.getString(R.string.discord_user_id_required)
+                    }
+                ),
+                StringField(
+                    id = 3,
+                    hint = activity.getString(R.string.discord_device_name_hint),
+                    initialValue = AppPreferences.getDiscordDeviceName(activity),
+                    validationError = { value ->
+                        if (value.isNotBlank()) null
+                        else activity.getString(R.string.discord_device_name_required)
+                    }
                 )
             )
 
@@ -177,15 +203,16 @@ internal class SettingsViewController : DrawerScreen(
                 headerView = headerDiscordPingInfo,
                 dropdownView = dropdownDiscordPingInfo,
                 arrowView = arrowDiscordPingInfo,
-                subtitleView = subtitleDiscordPingInfo,
+                subtitleView = null, // Keep the localized explanatory subtitle from the layout.
                 inputsContainer = inputsDiscordPingInfo,
                 savedInstanceStateKey = "discord_ping_info_dropdown_open",
                 savedInstanceState = savedInstanceState,
                 fields = discordFields,
                 onHeaderClick = if (isLandscapeTwoColumn) { {} } else null,
                 onValuesChanged = { values ->
-                    values[1]?.let { com.witherboymcw.superbattery.settings.AppPreferences.setDiscordWebhookUrl(activity, it) }
-                    values[2]?.let { com.witherboymcw.superbattery.settings.AppPreferences.setDiscordUserId(activity, it) }
+                    values[1]?.let { AppPreferences.setDiscordWebhookUrl(activity, it) }
+                    values[2]?.let { AppPreferences.setDiscordUserId(activity, it) }
+                    values[3]?.let { AppPreferences.setDiscordDeviceName(activity, it) }
                 }
             )
         }
@@ -198,10 +225,24 @@ internal class SettingsViewController : DrawerScreen(
             val summaryDiscordWarnings = activity.findViewById<TextView>(R.id.selected_discord_warnings_text)
 
             val cbLowBattery = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_notify_low_battery)
-            val cbOption2 = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_option_2)
+            val cbFullBattery = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_notify_full_battery)
 
-            val isLowBatt = com.witherboymcw.superbattery.settings.AppPreferences.isDiscordNotifyLowBatteryEnabled(activity)
-            val isOpt2 = com.witherboymcw.superbattery.settings.AppPreferences.isDiscordOption2Enabled(activity)
+            val cbOverheatedBattery = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_notify_overheated_battery)
+            val cbOvervoltagedBattery = activity.findViewById<CheckBox>(R.id.cb_discord_notify_overvoltaged_battery)
+            // The preference, not a transient checked state during the wizard, is authoritative.
+            cbOvervoltagedBattery?.isSaveEnabled = false
+            val setup = OvervoltageSetupDialogs(activity) { option ->
+                AppPreferences.setBatteryType(activity, option.value)
+                // Keep the separate Battery Type card in sync, even in the two-column layout.
+                activity.findViewById<RadioGroup>(R.id.battery_type_radio_group)?.check(option.radioId)
+                activity.findViewById<TextView>(R.id.selected_battery_type_text)?.setText(option.labelRes)
+                AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, true)
+                syncOvervoltageWarning(activity)
+            }
+            overvoltageSetup = setup
+
+            val isLowBatt = AppPreferences.isDiscordNotifyLowBatteryEnabled(activity)
+            val isFullBatt = AppPreferences.isDiscordNotifyFullBatteryEnabled(activity)
 
             val discordCheckboxItems = listOf(
                 CheckboxItemSpec(
@@ -212,10 +253,30 @@ internal class SettingsViewController : DrawerScreen(
                     }
                 ),
                 CheckboxItemSpec(
-                    checkBox = cbOption2,
-                    initialChecked = isOpt2,
+                    checkBox = cbFullBattery,
+                    initialChecked = isFullBatt,
                     onCheckedChange = { isChecked ->
-                        AppPreferences.setDiscordOption2Enabled(activity, isChecked)
+                        AppPreferences.setDiscordNotifyFullBatteryEnabled(activity, isChecked)
+                    }
+                ),
+                CheckboxItemSpec(
+                    checkBox = cbOverheatedBattery,
+                    initialChecked = AppPreferences.isDiscordNotifyOverheatedBatteryEnabled(activity),
+                    onCheckedChange = { AppPreferences.setDiscordNotifyOverheatedBatteryEnabled(activity, it) }
+                ),
+                CheckboxItemSpec(
+                    checkBox = cbOvervoltagedBattery,
+                    initialChecked = AppPreferences.isDiscordNotifyOvervoltagedBatteryEnabled(activity),
+                    onCheckedChange = { enabled ->
+                        if (enabled && !AppPreferences.isKnownBatteryType(AppPreferences.getBatteryType(activity))) {
+                            // Leave it off throughout the wizard, including Back and outside-tap cancellation.
+                            AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, false)
+                            syncOvervoltageWarning(activity)
+                            setup.showBatteryTypePicker()
+                        } else {
+                            AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, enabled)
+                            syncOvervoltageWarning(activity)
+                        }
                     }
                 )
             )
@@ -305,6 +366,23 @@ internal class SettingsViewController : DrawerScreen(
         permissionsCard?.updateStatuses()
     }
 
+    private fun syncOvervoltageWarning(activity: ComponentActivity) {
+        val overvoltage = activity.findViewById<CheckBox>(R.id.cb_discord_notify_overvoltaged_battery)
+        SimpleCheckboxCard.setCheckedWithoutListener(
+            overvoltage,
+            AppPreferences.isDiscordNotifyOvervoltagedBatteryEnabled(activity)
+        )
+        SimpleCheckboxCard.updateSummary(
+            activity.findViewById<TextView>(R.id.selected_discord_warnings_text),
+            listOf(
+                activity.findViewById<CheckBox>(R.id.cb_discord_notify_low_battery),
+                activity.findViewById<CheckBox>(R.id.cb_discord_notify_full_battery),
+                activity.findViewById<CheckBox>(R.id.cb_discord_notify_overheated_battery),
+                overvoltage
+            )
+        )
+    }
+
     private fun <T> bindOptionCard(
         activity: ComponentActivity,
         savedInstanceState: Bundle?,
@@ -327,6 +405,11 @@ internal class SettingsViewController : DrawerScreen(
             arrowView = arrowView,
             selectedTextView = selectedTextView,
             radioGroup = radioGroup,
+            header = OptionCardHeader(
+                emoji = spec.emoji,
+                title = activity.getString(spec.section.titleRes),
+                subtitle = activity.getString(spec.subtitleRes)
+            ),
             savedInstanceStateKey = spec.section.stateKey,
             savedInstanceState = savedInstanceState,
             currentValue = currentValue,
@@ -335,6 +418,9 @@ internal class SettingsViewController : DrawerScreen(
             val activeValue = spec.read(activity)
             if (activeValue != newValue) {
                 spec.write(activity, newValue)
+            }
+            if (spec.section == SettingsSection.BATTERY_TYPE) {
+                syncOvervoltageWarning(activity)
             }
         }
     }

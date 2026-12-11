@@ -65,7 +65,7 @@
             android:autoSizeTextType="uniform"
             android:gravity="center"
             android:singleLine="true"
-            android:text="Mon, 24 - 10 - 2026"
+            android:text="Mon, 24 - 10"
             android:textColor="@color/metric_green"
             android:textSize="28sp"
             android:textStyle="bold" />

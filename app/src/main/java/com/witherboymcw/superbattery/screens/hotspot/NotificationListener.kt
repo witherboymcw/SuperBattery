@@ -20,6 +20,7 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.witherboymcw.superbattery.widgets.BatteryWidget
+import com.witherboymcw.superbattery.widgets.BackgroundWidgetUpdater
 import kotlinx.coroutines.*
 import org.json.JSONArray
 import java.lang.ref.WeakReference
@@ -104,6 +105,7 @@ class HotspotNotificationListener : NotificationListenerService() {
         connectedListenerRef = WeakReference(this)
         registerStateChangeReceiver()
         registerDateFormatObserver()
+        BackgroundWidgetUpdater.start(this, this)
         checkHotspotNotification()
     }
 
@@ -120,6 +122,7 @@ class HotspotNotificationListener : NotificationListenerService() {
     }
 
     private fun cleanup() {
+        BackgroundWidgetUpdater.stop(this)
         if (stateReceiverRegistered) {
             try {
                 unregisterReceiver(stateChangeReceiver)

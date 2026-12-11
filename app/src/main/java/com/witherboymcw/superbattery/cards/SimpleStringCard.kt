@@ -19,7 +19,8 @@ data class StringField(
     val id: Int,
     val hint: String,
     val initialValue: String,
-    val isSecret: Boolean = false
+    val isSecret: Boolean = false,
+    val validationError: ((String) -> String?)? = null
 ) {
     internal fun displayValue(value: String): String =
         if (isSecret && value.isNotEmpty()) "******" else value
@@ -170,9 +171,19 @@ class SimpleStringCard {
                         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
                         override fun afterTextChanged(s: Editable?) {
-                            updateValue(field, s?.toString().orEmpty())
+                            val value = s?.toString().orEmpty()
+                            updateValue(field, value)
+                            input.error = field.validationError?.invoke(value)
                         }
                     })
+                    if (field.validationError != null) {
+                        input.setOnFocusChangeListener { _, focused ->
+                            if (!focused) input.error = field.validationError.invoke(input.text.toString())
+                        }
+                        if (field.initialValue.isNotBlank()) {
+                            input.error = field.validationError.invoke(field.initialValue)
+                        }
+                    }
                     clearButton.setOnClickListener { input.text = "" }
                 }
 

@@ -15,6 +15,7 @@ import com.witherboymcw.superbattery.source.AudioRinger
 import com.witherboymcw.superbattery.source.BatteryMonitor
 import com.witherboymcw.superbattery.source.ConnectivityMonitor
 import com.witherboymcw.superbattery.source.NetworkTraffic
+import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -87,9 +88,22 @@ class SystemMonitorManager(context: Context) {
                 Intent.ACTION_BATTERY_CHANGED,
                 Intent.ACTION_POWER_CONNECTED,
                 Intent.ACTION_POWER_DISCONNECTED -> {
-                    val newInfo = batterySource.getBatteryInfo(appContext, intent)
-                    if (_batteryInfoState.value != newInfo) {
-                        _batteryInfoState.value = newInfo
+                    val batteryIntent = intent.takeIf { it.action == Intent.ACTION_BATTERY_CHANGED }
+                    if (AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)) {
+                        // Refresh the root snapshot on battery broadcasts even when continuous
+                        // polling is off. The cached snapshot can otherwise miss charging changes.
+                        scope.launch {
+                            val newInfo = batterySource.refreshBatteryInfo(appContext, batteryIntent)
+                            DiscordWebhookHelper.onBatteryInfo(appContext, newInfo)
+                            if (_batteryInfoState.value != newInfo) {
+                                _batteryInfoState.value = newInfo
+                            }
+                        }
+                    } else {
+                        val newInfo = batterySource.getBatteryInfo(appContext, batteryIntent)
+                        if (_batteryInfoState.value != newInfo) {
+                            _batteryInfoState.value = newInfo
+                        }
                     }
                 }
             }
@@ -157,6 +171,7 @@ class SystemMonitorManager(context: Context) {
                     val isScreenInteractive = powerManager?.isInteractive ?: true
                     if (isScreenInteractive && AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)) {
                         val newInfo = batterySource.refreshBatteryInfo(appContext)
+                        DiscordWebhookHelper.onBatteryInfo(appContext, newInfo)
                         if (_batteryInfoState.value != newInfo) {
                             _batteryInfoState.value = newInfo
                         }

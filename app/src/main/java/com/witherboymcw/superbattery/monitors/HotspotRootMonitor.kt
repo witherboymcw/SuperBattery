@@ -44,7 +44,7 @@ object HotspotRootMonitor {
 
     private fun updateNotificationListenerState(isEnabled: Boolean) {
         val ctx = appContext ?: return
-        if (!isEnabled) {
+        val changed = if (!isEnabled) {
             com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.setCurrentStatus(
                 ctx,
                 com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.OFF
@@ -58,10 +58,14 @@ object HotspotRootMonitor {
             }
             com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.setCurrentStatus(ctx, state)
         }
-        com.witherboymcw.superbattery.widgets.BatteryWidget.updateAllWidgets(
-            ctx,
-            android.appwidget.AppWidgetManager.getInstance(ctx)
-        )
+        // Scanning clients is independent of periodic widget refreshes.
+        // A real hotspot status/count change is still an event-driven refresh.
+        if (changed) {
+            com.witherboymcw.superbattery.widgets.BatteryWidget.updateAllWidgets(
+                ctx,
+                android.appwidget.AppWidgetManager.getInstance(ctx)
+            )
+        }
     }
 
     fun startMonitoring(context: Context) {

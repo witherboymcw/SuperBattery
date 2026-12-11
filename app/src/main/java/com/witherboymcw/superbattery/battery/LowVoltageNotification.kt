@@ -28,8 +28,6 @@ internal object LowVoltageNotification {
         
         preferences.edit().putBoolean(PREF_ALERT_ACTIVE, true).apply()
 
-        com.witherboymcw.superbattery.utils.DiscordWebhookHelper.sendLowBatteryAlert(context, voltageMv)
-
         if (!Permissions.isPostNotificationsEnabled(context)) return
 
         val manager = NotificationManagerCompat.from(context)
@@ -56,6 +54,15 @@ internal object LowVoltageNotification {
         } catch (_: SecurityException) {
             // Notification permission can be revoked while the app is running.
         }
+    }
+
+    fun suppressForDiscord(context: Context) {
+        val preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!preferences.getBoolean(PREF_ALERT_ACTIVE, false)) return
+        try {
+            NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        } catch (_: SecurityException) { }
+        clearAlertState(context)
     }
 
     fun clearAlertState(context: Context) {

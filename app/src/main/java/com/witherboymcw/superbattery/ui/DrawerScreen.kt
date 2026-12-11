@@ -35,7 +35,9 @@ open class DrawerScreen(
         private var initialSize = 0f
 
         override fun handleOnBackStarted(backEvent: BackEventCompat) {
-            val container = activityRef?.findViewById<View>(containerId) ?: return
+            val activity = activityRef ?: return
+            val container = activity.findViewById<View>(containerId) ?: return
+            onBackPreviewStarted(activity)
             if (slideDirection == SlideDirection.FROM_TOP) {
                 initialSize = container.height.toFloat().takeIf { it > 0f }
                     ?: activityRef?.resources?.displayMetrics?.heightPixels?.toFloat()
@@ -46,8 +48,10 @@ open class DrawerScreen(
         }
 
         override fun handleOnBackProgressed(backEvent: BackEventCompat) {
-            val container = activityRef?.findViewById<View>(containerId) ?: return
+            val activity = activityRef ?: return
+            val container = activity.findViewById<View>(containerId) ?: return
             val progress = backEvent.progress
+            onBackPreviewProgressed(activity)
             if (slideDirection == SlideDirection.FROM_TOP) {
                 container.translationY = -initialSize * progress
             } else {
@@ -56,7 +60,8 @@ open class DrawerScreen(
         }
 
         override fun handleOnBackCancelled() {
-            val container = activityRef?.findViewById<View>(containerId) ?: return
+            val activity = activityRef ?: return
+            val container = activity.findViewById<View>(containerId) ?: return
             container.animate().cancel()
             if (slideDirection == SlideDirection.FROM_TOP) {
                 val height = container.height.toFloat().takeIf { it > 0f }
@@ -69,6 +74,7 @@ open class DrawerScreen(
                     .translationY(0f)
                     .setDuration(duration)
                     .setInterpolator(Motion.interpolator)
+                    .withEndAction { onBackPreviewCancelled(activity) }
                     .start()
             } else {
                 val width = container.width.toFloat().takeIf { it > 0f } ?: Motion.FALLBACK_WIDTH
@@ -208,6 +214,9 @@ open class DrawerScreen(
         onPostOpen(activity)
     }
 
+    protected open fun onBackPreviewStarted(activity: ComponentActivity) {}
+    protected open fun onBackPreviewProgressed(activity: ComponentActivity) {}
+    protected open fun onBackPreviewCancelled(activity: ComponentActivity) {}
     protected open fun onPreOpen(activity: ComponentActivity) {}
     protected open fun onPreClose() {}
     protected open fun onPostOpen(activity: ComponentActivity) {}

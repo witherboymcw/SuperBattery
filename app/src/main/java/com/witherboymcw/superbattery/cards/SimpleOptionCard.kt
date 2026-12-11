@@ -5,12 +5,27 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.TextView
+import com.witherboymcw.superbattery.R
 
 data class OptionItem<T>(
     val id: Int,
     val value: T,
     val displayText: String
 )
+
+/** Mandatory heading metadata for a single-choice settings card. */
+data class OptionCardHeader(val emoji: String, val title: String, val subtitle: String) {
+    init {
+        require(emoji.isNotBlank() && title.isNotBlank() && subtitle.isNotBlank()) {
+            "Option cards require an emoji, title and subtitle"
+        }
+    }
+
+    // Existing localized title resources include their emoji for XML previews and
+    // landscape detail headings. Do not duplicate an already-present prefix.
+    val displayTitle: String
+        get() = "$emoji ${title.removePrefix("$emoji ")}"
+}
 
 class SimpleOptionCard {
 
@@ -45,6 +60,7 @@ class SimpleOptionCard {
             arrowView: ImageView?,
             selectedTextView: TextView?,
             radioGroup: RadioGroup?,
+            header: OptionCardHeader,
             savedInstanceStateKey: String? = null,
             savedInstanceState: Bundle? = null,
             currentValue: T,
@@ -52,6 +68,10 @@ class SimpleOptionCard {
             onHeaderClick: (() -> Unit)? = null,
             onSelectionChanged: (T) -> Unit
         ) {
+            headerView?.let { view ->
+                requireNotNull(view.findViewById<TextView>(R.id.card_simple_option_title)).text = header.displayTitle
+                requireNotNull(view.findViewById<TextView>(R.id.card_simple_option_subtitle)).text = header.subtitle
+            }
             setupExpandableHeader(headerView, dropdownView, arrowView, savedInstanceStateKey, savedInstanceState, onHeaderClick)
 
             radioGroup?.setOnCheckedChangeListener(null)

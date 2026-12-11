@@ -7,6 +7,10 @@ import com.witherboymcw.superbattery.monitors.SystemMonitorManager
 import com.witherboymcw.superbattery.monitors.HotspotRootMonitor
 import com.witherboymcw.superbattery.monitors.PersistentRootShell
 import com.witherboymcw.superbattery.widgets.BatteryWidget
+import com.witherboymcw.superbattery.widgets.BackgroundWidgetUpdater
+import com.witherboymcw.superbattery.settings.AppPreferences
+import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
+import com.witherboymcw.superbattery.utils.DiscordBatteryWarning
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,10 +27,21 @@ class BatteryMonitorService : Service() {
         systemMonitorManager = SystemMonitorManager(this)
         systemMonitorManager.startMonitoring(enableContinuousPolling = false)
         HotspotRootMonitor.startMonitoring(this)
+        BackgroundWidgetUpdater.start(this, this)
         serviceScope.launch {
             systemMonitorManager.batteryInfoState.collect { info ->
+                // Root readings are evaluated at the actual asynchronous refresh sites.
+                if (!AppPreferences.isRootOverrideSystemBatteryEnabled(this@BatteryMonitorService)) {
+                    DiscordWebhookHelper.onBatteryInfo(this@BatteryMonitorService, info)
+                }
                 if (info.voltageMv in 1..3400 && !info.isCharging) {
-                    LowVoltageNotification.send(this@BatteryMonitorService, info.voltageMv)
+                    if (DiscordWebhookHelper.handlesLocalAlert(
+                            this@BatteryMonitorService, info, DiscordBatteryWarning.CRITICAL
+                        )) {
+                        LowVoltageNotification.suppressForDiscord(this@BatteryMonitorService)
+                    } else {
+                        LowVoltageNotification.send(this@BatteryMonitorService, info.voltageMv)
+                    }
                 } else if (info.voltageMv >= 3500 || info.isCharging) {
                     LowVoltageNotification.clearAlertState(this@BatteryMonitorService)
                 }
@@ -40,6 +55,7 @@ class BatteryMonitorService : Service() {
     }
 
     override fun onDestroy() {
+        BackgroundWidgetUpdater.stop(this)
         HotspotRootMonitor.stopMonitoring()
         systemMonitorManager.stopMonitoring()
         PersistentRootShell.close()

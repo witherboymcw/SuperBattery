@@ -1,5 +1,7 @@
 <com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:viewBindingIgnore="true"
     android:id="@+id/settings_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -74,6 +76,8 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@id/card_simple_option_title"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="@string/language"
@@ -82,6 +86,8 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@id/card_simple_option_subtitle"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
@@ -196,6 +202,8 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@id/card_simple_option_title"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="@string/update_frequency"
@@ -204,6 +212,8 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@id/card_simple_option_subtitle"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
@@ -230,6 +240,21 @@
                                 android:src="@drawable/ic_expand_more"
                                 app:tint="?attr/colorControlNormal" />
                         </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Background Update Interval -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_background_update_interval"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        app:cardBackgroundColor="?attr/colorSurface"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="1dp"
+                        app:strokeColor="?attr/colorOutline"
+                        app:strokeWidth="0dp">
+
+                        <include layout="@layout/card_simple_seekbar_header" />
                     </com.google.android.material.card.MaterialCardView>
 
                     <!-- 5. Theme -->
@@ -266,6 +291,8 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@id/card_simple_option_title"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="@string/theme_header"
@@ -274,6 +301,8 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@id/card_simple_option_subtitle"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
@@ -338,6 +367,8 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@id/card_simple_option_title"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="@string/voltage_unit_header"
@@ -346,6 +377,8 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@id/card_simple_option_subtitle"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
@@ -408,6 +441,8 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@id/card_simple_option_title"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="@string/ram_unit_header"
@@ -416,6 +451,8 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@id/card_simple_option_subtitle"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
@@ -478,6 +515,8 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@id/card_simple_option_title"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="@string/temp_unit_header"
@@ -486,6 +525,8 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@id/card_simple_option_subtitle"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
@@ -509,6 +550,81 @@
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"
                                 android:contentDescription="@string/temp_unit_header"
+                                android:src="@drawable/ic_expand_more"
+                                app:tint="?attr/colorControlNormal" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Battery Type -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_battery_type"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        app:cardBackgroundColor="?attr/colorSurface"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="1dp"
+                        app:strokeColor="?attr/colorOutline"
+                        app:strokeWidth="0dp">
+
+                        <LinearLayout
+                            android:id="@+id/header_battery_type"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="56dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="16dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="16dp"
+                            android:paddingBottom="12dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@id/card_simple_option_title"
+                                    android:saveEnabled="false"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/battery_type_header"
+                                    android:textColor="?android:attr/textColorPrimary"
+                                    android:textSize="16sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@id/card_simple_option_subtitle"
+                                    android:saveEnabled="false"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="@string/battery_type_subtitle"
+                                    android:textColor="?android:attr/textColorSecondary"
+                                    android:textSize="12sp" />
+
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/selected_battery_type_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="14sp" />
+
+                            <ImageView
+                                android:id="@+id/arrow_battery_type"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:contentDescription="@string/battery_type_header"
                                 android:src="@drawable/ic_expand_more"
                                 app:tint="?attr/colorControlNormal" />
                         </LinearLayout>
@@ -561,10 +677,9 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
                                     android:textColor="@color/text_secondary"
-                                    android:textSize="14sp" />
+                                    android:textSize="13sp"
+                                    android:text="@string/discord_ping_info_subtitle" />
                             </LinearLayout>
 
                             <ImageView
@@ -860,6 +975,8 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@id/card_simple_option_title"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="@string/assume_oled_header"
@@ -868,6 +985,8 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@id/card_simple_option_subtitle"
+                                    android:saveEnabled="false"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
@@ -1160,6 +1279,9 @@
                                 </RadioGroup>
                             </LinearLayout>
 
+                            <!-- Background Update Interval Options -->
+                            <include layout="@layout/card_simple_seekbar_dropdown" />
+
                             <!-- 5. Theme Options -->
                             <LinearLayout
                                 android:id="@+id/dropdown_theme"
@@ -1335,6 +1457,61 @@
                                 </RadioGroup>
                             </LinearLayout>
 
+                            <!-- Battery Type Options -->
+                            <LinearLayout
+                                android:id="@+id/dropdown_battery_type"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingStart="16dp"
+                                android:paddingEnd="16dp"
+                                android:paddingBottom="12dp"
+                                android:visibility="gone">
+
+                                <RadioGroup
+                                    android:id="@+id/battery_type_radio_group"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical">
+
+                                    <RadioButton
+                                        android:id="@+id/battery_type_other"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="44dp"
+                                        android:paddingStart="8dp"
+                                        android:paddingEnd="8dp"
+                                        android:text="@string/battery_type_other"
+                                        android:textSize="14sp" />
+
+                                    <RadioButton
+                                        android:id="@+id/battery_type_32v"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="44dp"
+                                        android:paddingStart="8dp"
+                                        android:paddingEnd="8dp"
+                                        android:text="@string/battery_type_32v"
+                                        android:textSize="14sp" />
+
+                                    <RadioButton
+                                        android:id="@+id/battery_type_37v"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="44dp"
+                                        android:paddingStart="8dp"
+                                        android:paddingEnd="8dp"
+                                        android:text="@string/battery_type_37v"
+                                        android:textSize="14sp" />
+
+                                    <RadioButton
+                                        android:id="@+id/battery_type_385v"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="44dp"
+                                        android:paddingStart="8dp"
+                                        android:paddingEnd="8dp"
+                                        android:text="@string/battery_type_385v"
+                                        android:textSize="14sp" />
+                                </RadioGroup>
+                            </LinearLayout>
+
                             <!-- Discord Ping Info Options -->
                             <LinearLayout
                                 android:id="@+id/dropdown_discord_ping_info"
@@ -1375,12 +1552,32 @@
                                     android:textSize="14sp" />
 
                                 <CheckBox
-                                    android:id="@+id/cb_discord_option_2"
+                                    android:id="@+id/cb_discord_notify_full_battery"
                                     android:layout_width="match_parent"
                                     android:layout_height="44dp"
                                     android:paddingStart="8dp"
                                     android:paddingEnd="8dp"
-                                    android:text="@string/discord_option_2_title"
+                                    android:text="@string/discord_notify_full_battery"
+                                    android:textColor="?android:attr/textColorPrimary"
+                                    android:textSize="14sp" />
+
+                                <CheckBox
+                                    android:id="@+id/cb_discord_notify_overheated_battery"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="44dp"
+                                    android:paddingStart="8dp"
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/discord_notify_overheated_battery"
+                                    android:textColor="?android:attr/textColorPrimary"
+                                    android:textSize="14sp" />
+
+                                <CheckBox
+                                    android:id="@+id/cb_discord_notify_overvoltaged_battery"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="44dp"
+                                    android:paddingStart="8dp"
+                                    android:paddingEnd="8dp"
+                                    android:text="@string/discord_notify_overvoltaged_battery"
                                     android:textColor="?android:attr/textColorPrimary"
                                     android:textSize="14sp" />
                             </LinearLayout>

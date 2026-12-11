@@ -174,11 +174,25 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     override fun onPostOpen(activity: ComponentActivity) {
+        (activity as? MainActivity)?.updateDiscordScreenPresence()
         (activity as? MainActivity)?.hideSystemBars()
         registerSensors(activity)
     }
 
+    override fun onBackPreviewStarted(activity: ComponentActivity) {
+        (activity as? MainActivity)?.blockDiscordForInteractiveScreen()
+    }
+
+    override fun onBackPreviewProgressed(activity: ComponentActivity) {
+        (activity as? MainActivity)?.blockDiscordForInteractiveScreen()
+    }
+
+    override fun onBackPreviewCancelled(activity: ComponentActivity) {
+        (activity as? MainActivity)?.updateDiscordScreenPresence()
+    }
+
     override fun onPreClose() {
+        (activityRef as? MainActivity)?.blockDiscordForInteractiveScreen()
         // Keep views visible during the slide-up exit animation
     }
 
@@ -206,6 +220,7 @@ internal class StandbyViewController : DrawerScreen(
 
         swipeContainer?.swipeListener = object : SwipeBackFrameLayout.SwipeListener {
             override fun onSwipeProgress(translation: Float) {
+                if (translation != 0f) (activity as? MainActivity)?.blockDiscordForInteractiveScreen()
                 swipeContainer.translationY = translation
             }
 
@@ -225,6 +240,7 @@ internal class StandbyViewController : DrawerScreen(
                         .setDuration(duration)
                         .setInterpolator(Motion.interpolator)
                         .withLayer()
+                        .withEndAction { (activity as? MainActivity)?.updateDiscordScreenPresence() }
                         .start()
                 }
             }

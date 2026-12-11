@@ -3,6 +3,7 @@ package com.witherboymcw.superbattery.ui
 import android.widget.RadioGroup
 import android.widget.TextView
 import com.witherboymcw.superbattery.cards.OptionItem
+import com.witherboymcw.superbattery.cards.OptionCardHeader
 import com.witherboymcw.superbattery.cards.SimpleOptionCard
 import org.junit.Test
 import org.junit.Assert.*
@@ -29,6 +30,7 @@ class SimpleOptionCardTest {
             arrowView = null,
             selectedTextView = selectedTextView,
             radioGroup = radioGroup,
+            header = OptionCardHeader("🔋", "Battery Type", "Select nominal voltage"),
             currentValue = "opt1",
             options = options,
             onSelectionChanged = { value ->
@@ -95,6 +97,7 @@ class SimpleOptionCardTest {
             arrowView = null,
             selectedTextView = selectedTextView,
             radioGroup = radioGroup,
+            header = OptionCardHeader("🔋", "Battery Type", "Select nominal voltage"),
             currentValue = "opt1",
             options = options,
             onSelectionChanged = {
@@ -113,6 +116,7 @@ class SimpleOptionCardTest {
             arrowView = null,
             selectedTextView = selectedTextView,
             radioGroup = radioGroup,
+            header = OptionCardHeader("🔋", "Battery Type", "Select nominal voltage"),
             currentValue = "opt2",
             options = options,
             onSelectionChanged = {
