@@ -100,3 +100,58 @@ This application is strictly calibrated around specific hardware dynamics. Note 
 
 ## 🛠️ Build & Contribution
 Built with **Android Studio** using **Kotlin**. Contributions regarding alternative discharge curve lookup tables for different cell types or layout enhancements across diverse aspect ratios are welcome.
+
+### Portable builds and app updates
+
+Both `debug` and `release` use the same signing configuration and application ID
+(`com.witherboymcw.superbattery`). Android can update an already installed app
+without losing its data when the new APK has the same signing certificate and
+an acceptable version code (normally equal to or greater than the installed version).
+
+**Initial setup on each build computer:**
+
+1. Install Android Studio, the Android SDK (API 36), and a compatible JDK
+   (the Gradle wrapper is configured to use Java 21).
+2. Make a private backup of the **existing** keystore used to sign the app you
+   want to update. Do not generate a replacement key on another computer.
+3. Copy that keystore into `app/` and copy `signing.properties.example` to
+   `signing.properties` in the project root. Fill in the existing key's filename,
+   store password, alias and, if different, key password. Paths are relative to
+   `app/` unless absolute; use forward slashes on all operating systems.
+   Alternatively, set `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and
+   optionally `KEY_PASSWORD` as environment variables or Gradle properties.
+4. Open the project in Android Studio so it can configure the SDK for this computer.
+   For CLI builds, set `ANDROID_HOME` to the local SDK and remove or correct
+   any stale `local.properties` copied from another computer.
+
+The keystore and `signing.properties` are deliberately excluded from Git.
+Copy them privately once to a fresh clone; subsequent Git pulls preserve them.
+A full folder copy includes those files, so the same signing identity travels
+with the project. Back them up securely, and never commit them or their passwords.
+The build fails if signing credentials are missing rather than silently choosing
+a different key or producing an unsigned release.
+
+**Selecting the signing identity:** older debug builds used Android Studio's
+machine-specific debug key, while older release builds used `app/superbattery.jks`.
+Those are different identities. To update an existing debug installation, use the
+original debug keystore (alias `androiddebugkey`, standard debug credentials);
+to update an existing release installation, use the original release keystore
+and its credentials. Select one identity for all builds going forward. APKs
+signed with the debug key are for personal testing, not public distribution.
+An installation signed with a different certificate cannot be updated by this
+configuration without an appropriate signing-key migration.
+
+**Build commands:**
+
+```sh
+# macOS / Linux (if needed, restore execute permission: chmod +x gradlew)
+./gradlew :app:assembleDebug :app:assembleRelease :app:signingReport
+```
+
+```bat
+:: Windows
+gradlew.bat :app:assembleDebug :app:assembleRelease :app:signingReport
+```
+
+Confirm that both variants report the same SHA-256 signing certificate before
+installing. Keep the application ID unchanged and avoid lowering the version code.

@@ -1,0 +1,8 @@
+# Copy this file to signing.properties and fill in the credentials for YOUR existing key.
+# Paths relative to the app/ directory are portable; absolute paths are supported too.
+# Use forward slashes in paths, including on Windows.
+KEYSTORE_FILE=superbattery.jks
+KEYSTORE_PASSWORD=
+KEY_ALIAS=superbattery
+# Omit KEY_PASSWORD if it is the same as KEYSTORE_PASSWORD.
+# KEY_PASSWORD=

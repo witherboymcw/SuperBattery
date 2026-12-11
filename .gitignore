@@ -10,3 +10,9 @@
 .externalNativeBuild
 .cxx
 *.jks
+
+# Local signing identity and credentials (copy privately between build machines).
+/signing.properties
+*.keystore
+*.p12
+*.pfx

@@ -1,19 +1,31 @@
 import java.util.Properties
 
-val localProperties = Properties().apply {
-    val localFile = rootProject.file("local.properties")
-    if (localFile.exists()) {
-        localFile.inputStream().use { load(it) }
-    }
-}
-
-fun getSecret(key: String): String? =
-    System.getenv(key) ?: localProperties.getProperty(key)
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
 }
+
+fun readProperties(name: String) = Properties().apply {
+    val propertiesFile = rootProject.file(name)
+    if (propertiesFile.isFile) {
+        propertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val signingProperties = readProperties("signing.properties")
+val localProperties = readProperties("local.properties")
+
+// Keep signing independent of the Android SDK location and of the host OS.
+fun getSecret(key: String): String? =
+    System.getenv(key)
+        ?: providers.gradleProperty(key).orNull
+        ?: signingProperties.getProperty(key)
+        ?: localProperties.getProperty(key) // Compatibility with older setups.
+
+val sharedKeystore = file(getSecret("KEYSTORE_FILE") ?: "superbattery.jks")
+val sharedStorePassword = getSecret("KEYSTORE_PASSWORD")
+val sharedKeyAlias = getSecret("KEY_ALIAS") ?: "superbattery"
+val sharedKeyPassword = getSecret("KEY_PASSWORD") ?: sharedStorePassword
 
 android {
     namespace = "com.witherboymcw.superbattery"
@@ -36,25 +48,28 @@ android {
 
     testOptions { unitTests.isReturnDefaultValues = true }
     signingConfigs {
-        create("release") {
-            val keystoreFile = file(getSecret("KEYSTORE_FILE") ?: "superbattery.jks")
-            if (keystoreFile.exists()) {
-                storeFile = keystoreFile
-                storePassword = getSecret("KEYSTORE_PASSWORD") ?: ""
-                keyAlias = getSecret("KEY_ALIAS") ?: "superbattery"
-                keyPassword = getSecret("KEYSTORE_PASSWORD") ?: ""
-                enableV1Signing = true
-                enableV2Signing = true
-                enableV3Signing = true
+        create("shared") {
+            // Never fall back to a machine-generated debug key or an unsigned APK.
+            require(sharedKeystore.isFile && !sharedStorePassword.isNullOrEmpty()) {
+                "Super Battery signing is not configured. Restore the existing keystore " +
+                    "and signing.properties (see signing.properties.example and README.md), " +
+                    "or set KEYSTORE_FILE and the signing credentials in your environment."
             }
+            storeFile = sharedKeystore
+            storePassword = sharedStorePassword
+            keyAlias = sharedKeyAlias
+            keyPassword = sharedKeyPassword
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
     }
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("shared")
+        }
         release {
-            val releaseSigning = signingConfigs.getByName("release")
-            if (releaseSigning.storeFile?.exists() == true) {
-                signingConfig = releaseSigning
-            }
+            signingConfig = signingConfigs.getByName("shared")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
