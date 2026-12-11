@@ -1,7 +1,9 @@
 package com.witherboymcw.superbattery.cards
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.CheckBox
 import android.widget.CompoundButton
 import android.widget.ImageView
@@ -17,6 +19,18 @@ data class CheckboxItemSpec(
 class SimpleCheckboxCard {
 
     companion object {
+        /** Inflate every checkbox from the same row template. */
+        fun populateRows(container: LinearLayout?, items: List<Pair<Int, Int>>) {
+            if (container == null || container.childCount != 0) return
+            val inflater = LayoutInflater.from(container.context)
+            items.forEach { (id, label) ->
+                val row = inflater.inflate(R.layout.card_simple_checkbox_row, container, false) as CheckBox
+                row.id = id
+                row.setText(label)
+                container.addView(row)
+            }
+        }
+
         fun bind(
             headerView: View?,
             dropdownView: View?,

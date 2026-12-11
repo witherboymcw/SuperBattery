@@ -55,6 +55,8 @@
     <string name="update_frequency_subtitle">Tần suất cập nhật dữ liệu</string>
     <string name="background_update_interval">⏳ Khoảng thời gian cập nhật nền</string>
     <string name="background_update_interval_subtitle">Cập nhật widget định kỳ; 0 để tắt</string>
+    <string name="background_update_interval_off">Tắt</string>
+    <string name="background_update_interval_one_hour">1h</string>
     <string name="update_every_half_second">Mỗi 0,5 giây</string>
     <string name="update_every_second">Mỗi 1 giây</string>
     <string name="update_every_two_seconds">Mỗi 2 giây</string>

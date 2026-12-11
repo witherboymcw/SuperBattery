@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dropdown_notch"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/SettingsCardDropdown">
+    <RadioGroup
+        android:id="@+id/notch_mode_radio_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <RadioButton
+            android:id="@+id/notch_mode_system"
+            android:layout_width="match_parent"
+            android:text="@string/notch_mode_system"
+            style="@style/SettingsOptionRow" />
+        <RadioButton
+            android:id="@+id/notch_mode_force"
+            android:layout_width="match_parent"
+            android:text="@string/notch_mode_force"
+            style="@style/SettingsOptionRow" />
+        <LinearLayout
+            android:id="@+id/notch_position_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="32dp"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/notch_position"
+                android:textStyle="bold"
+                android:textSize="12sp"
+                android:layout_marginTop="8dp" />
+            <RadioGroup
+                android:id="@+id/notch_position_radio_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <RadioButton
+                    android:id="@+id/notch_pos_center"
+                    android:layout_width="match_parent"
+                    android:text="@string/notch_pos_center"
+                    style="@style/SettingsOptionRow" />
+                <RadioButton
+                    android:id="@+id/notch_pos_not_center"
+                    android:layout_width="match_parent"
+                    android:text="@string/notch_pos_not_center"
+                    style="@style/SettingsOptionRow" />
+            </RadioGroup>
+            <Button
+                android:id="@+id/btn_set_notch_position"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_set_notch_position"
+                android:textSize="12sp"
+                android:layout_marginTop="8dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/notch_size_title"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/selected_notch_size_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <include
+                layout="@layout/card_simple_seekbar_controls"
+                android:id="@+id/notch_size_controls" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/notch_pill_title"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/selected_notch_pill_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <include
+                layout="@layout/card_simple_seekbar_controls"
+                android:id="@+id/notch_pill_controls" />
+        </LinearLayout>
+        <RadioButton
+            android:id="@+id/notch_mode_ignore"
+            android:layout_width="match_parent"
+            android:text="@string/notch_mode_ignore"
+            style="@style/SettingsOptionRow" />
+    </RadioGroup>
+</LinearLayout>
+                    

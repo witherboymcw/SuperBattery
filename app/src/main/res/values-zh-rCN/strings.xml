@@ -46,6 +46,8 @@
     <string name="update_frequency_subtitle">设置遥测数据的刷新频率</string>
     <string name="background_update_interval">⏳ 后台更新间隔</string>
     <string name="background_update_interval_subtitle">定时刷新小组件；设为 0 时关闭</string>
+    <string name="background_update_interval_off">关闭</string>
+    <string name="background_update_interval_one_hour">1小时</string>
     <string name="update_every_half_second">每 0.5 秒</string>
     <string name="update_every_second">每 1 秒</string>
     <string name="update_every_two_seconds">每 2 秒</string>

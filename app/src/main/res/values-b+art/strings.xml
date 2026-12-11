@@ -59,6 +59,8 @@
     <string name="update_frequency_subtitle">How fast lore drops</string>
     <string name="background_update_interval">⏳ Background Ping Interval</string>
     <string name="background_update_interval_subtitle">Widget lore drop timer; 0 turns it off</string>
+    <string name="background_update_interval_off">Off</string>
+    <string name="background_update_interval_one_hour">1h</string>
     <string name="update_every_half_second">Sweaty mode (0.5s)</string>
     <string name="update_every_second">Locked in (1s)</string>
     <string name="update_every_two_seconds">Chilling in Ohio (2s)</string>

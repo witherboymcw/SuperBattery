@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:id="@+id/seekbar_controls">
+    <SeekBar
+        android:id="@+id/card_simple_seekbar_seekbar"
+        android:saveEnabled="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+        <Button
+            android:id="@+id/seekbar_quick_min"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:saveEnabled="false" />
+        <Button
+            android:id="@+id/btn_seekbar_minus_10"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:saveEnabled="false"
+            android:text="@string/seekbar_minus_10" />
+        <Button
+            android:id="@+id/btn_seekbar_minus_1"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:saveEnabled="false"
+            android:text="@string/seekbar_minus_1" />
+        <Button
+            android:id="@+id/btn_seekbar_plus_1"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:saveEnabled="false"
+            android:text="@string/seekbar_plus_1" />
+        <Button
+            android:id="@+id/btn_seekbar_plus_10"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:saveEnabled="false"
+            android:text="@string/seekbar_plus_10" />
+        <Button
+            android:id="@+id/seekbar_quick_max"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:saveEnabled="false" />
+    </LinearLayout>
+</LinearLayout>

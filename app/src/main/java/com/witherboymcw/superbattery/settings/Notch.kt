@@ -15,6 +15,7 @@ import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.NotchAwareness
 import com.witherboymcw.superbattery.cards.SimpleSeekbarCard
+import com.witherboymcw.superbattery.cards.SimpleOptionCard
 
 class Notch(private val activity: MainActivity) {
 
@@ -42,21 +43,13 @@ class Notch(private val activity: MainActivity) {
         val notchPosGroup = activity.findViewById<RadioGroup>(R.id.notch_position_radio_group)
         val btnSetNotchPos = activity.findViewById<Button>(R.id.btn_set_notch_position)
 
-        // Size Seekbar & Buttons
+        // Each nested slider reuses the same seekbar controls as standalone cards.
         val selectedNotchSizeText = activity.findViewById<TextView>(R.id.selected_notch_size_text)
-        val notchSizeSeekBar = activity.findViewById<SeekBar>(R.id.notch_size_seekbar)
-        val btnSizeMinus10 = activity.findViewById<View>(R.id.btn_notch_size_minus_10)
-        val btnSizeMinus1 = activity.findViewById<View>(R.id.btn_notch_size_minus_1)
-        val btnSizePlus1 = activity.findViewById<View>(R.id.btn_notch_size_plus_1)
-        val btnSizePlus10 = activity.findViewById<View>(R.id.btn_notch_size_plus_10)
-
-        // Pill Seekbar & Buttons
+        val sizeControls = activity.findViewById<View>(R.id.notch_size_controls)
+        val notchSizeSeekBar = sizeControls?.findViewById<SeekBar>(R.id.card_simple_seekbar_seekbar)
         val selectedNotchPillText = activity.findViewById<TextView>(R.id.selected_notch_pill_text)
-        val notchPillSeekBar = activity.findViewById<SeekBar>(R.id.notch_pill_seekbar)
-        val btnPillMinus10 = activity.findViewById<View>(R.id.btn_notch_pill_minus_10)
-        val btnPillMinus1 = activity.findViewById<View>(R.id.btn_notch_pill_minus_1)
-        val btnPillPlus1 = activity.findViewById<View>(R.id.btn_notch_pill_plus_1)
-        val btnPillPlus10 = activity.findViewById<View>(R.id.btn_notch_pill_plus_10)
+        val pillControls = activity.findViewById<View>(R.id.notch_pill_controls)
+        val notchPillSeekBar = pillControls?.findViewById<SeekBar>(R.id.card_simple_seekbar_seekbar)
 
         val prefs = AppPreferences.getPreferences(activity)
 
@@ -91,6 +84,12 @@ class Notch(private val activity: MainActivity) {
                 }
             }
 
+            notchModeGroup?.setOnCheckedChangeListener(null)
+            notchModeGroup?.check(when (AppPreferences.getNotchCustomMode(activity, NotchAwareness.MODE_SYSTEM)) {
+                NotchAwareness.MODE_FORCE -> R.id.notch_mode_force
+                NotchAwareness.MODE_IGNORE -> R.id.notch_mode_ignore
+                else -> R.id.notch_mode_system
+            })
             syncSeekBars()
 
             prefListener?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
@@ -120,121 +119,47 @@ class Notch(private val activity: MainActivity) {
                 NotchAwareness.updateAllHeaders(activity)
             }
 
-            fun updateSize(newValDp: Float, updateSeekBar: Boolean = true) {
-                val clamped = newValDp.coerceIn(NotchAwareness.MIN_NOTCH_RADIUS, NotchAwareness.MAX_NOTCH_RADIUS)
-                AppPreferences.setNotchRadius(activity, clamped)
-                selectedNotchSizeText?.text = "${clamped.toInt()} dp"
-                if (updateSeekBar && notchSizeSeekBar?.progress != clamped.toInt()) {
-                    notchSizeSeekBar?.progress = clamped.toInt()
-                }
-                NotchAwareness.updateAllHeaders(activity)
+            sizeControls?.let {
+                SimpleSeekbarCard.bindControls(
+                    controls = it,
+                    valueTextView = selectedNotchSizeText,
+                    currentValue = AppPreferences.getNotchRadius(activity, NotchAwareness.DEFAULT_NOTCH_RADIUS).toInt(),
+                    min = NotchAwareness.MIN_NOTCH_RADIUS.toInt(),
+                    max = NotchAwareness.MAX_NOTCH_RADIUS.toInt(),
+                    valueFormatter = { value -> "$value dp" },
+                    onProgressUpdate = {},
+                    onCommit = { value ->
+                        AppPreferences.setNotchRadius(activity, value.toFloat())
+                        syncSeekBars()
+                        NotchAwareness.updateAllHeaders(activity)
+                    }
+                )
             }
 
-            SimpleSeekbarCard.setupRepeatButton(
-                btnSizeMinus10,
-                -10,
-                { updateSize(it.toFloat()) },
-                { AppPreferences.getNotchRadius(activity, NotchAwareness.DEFAULT_NOTCH_RADIUS).toInt() }
-            )
-            SimpleSeekbarCard.setupRepeatButton(
-                btnSizeMinus1,
-                -1,
-                { updateSize(it.toFloat()) },
-                { AppPreferences.getNotchRadius(activity, NotchAwareness.DEFAULT_NOTCH_RADIUS).toInt() }
-            )
-            SimpleSeekbarCard.setupRepeatButton(
-                btnSizePlus1,
-                1,
-                { updateSize(it.toFloat()) },
-                { AppPreferences.getNotchRadius(activity, NotchAwareness.DEFAULT_NOTCH_RADIUS).toInt() }
-            )
-            SimpleSeekbarCard.setupRepeatButton(
-                btnSizePlus10,
-                10,
-                { updateSize(it.toFloat()) },
-                { AppPreferences.getNotchRadius(activity, NotchAwareness.DEFAULT_NOTCH_RADIUS).toInt() }
-            )
-
-            notchSizeSeekBar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) {
-                        selectedNotchSizeText?.text = "$progress dp"
+            pillControls?.let {
+                SimpleSeekbarCard.bindControls(
+                    controls = it,
+                    valueTextView = selectedNotchPillText,
+                    currentValue = AppPreferences.getNotchPillWidth(activity, NotchAwareness.DEFAULT_NOTCH_PILL_WIDTH).toInt(),
+                    min = NotchAwareness.MIN_NOTCH_PILL_WIDTH.toInt(),
+                    max = NotchAwareness.MAX_NOTCH_PILL_WIDTH.toInt(),
+                    valueFormatter = { value -> "$value dp" },
+                    onProgressUpdate = {},
+                    onCommit = { value ->
+                        AppPreferences.setNotchPillWidth(activity, value.toFloat())
+                        syncSeekBars()
+                        NotchAwareness.updateAllHeaders(activity)
                     }
-                }
-                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                    val progress = seekBar?.progress ?: return
-                    updateSize(progress.toFloat(), updateSeekBar = false)
-                }
-            })
-
-            fun updatePill(newValDp: Float, updateSeekBar: Boolean = true) {
-                val clamped = newValDp.coerceIn(NotchAwareness.MIN_NOTCH_PILL_WIDTH, NotchAwareness.MAX_NOTCH_PILL_WIDTH)
-                AppPreferences.setNotchPillWidth(activity, clamped)
-                selectedNotchPillText?.text = "${clamped.toInt()} dp"
-                if (updateSeekBar && notchPillSeekBar?.progress != clamped.toInt()) {
-                    notchPillSeekBar?.progress = clamped.toInt()
-                }
-                NotchAwareness.updateAllHeaders(activity)
+                )
             }
-
-            SimpleSeekbarCard.setupRepeatButton(
-                btnPillMinus10,
-                -10,
-                { updatePill(it.toFloat()) },
-                { AppPreferences.getNotchPillWidth(activity, NotchAwareness.DEFAULT_NOTCH_PILL_WIDTH).toInt() }
-            )
-            SimpleSeekbarCard.setupRepeatButton(
-                btnPillMinus1,
-                -1,
-                { updatePill(it.toFloat()) },
-                { AppPreferences.getNotchPillWidth(activity, NotchAwareness.DEFAULT_NOTCH_PILL_WIDTH).toInt() }
-            )
-            SimpleSeekbarCard.setupRepeatButton(
-                btnPillPlus1,
-                1,
-                { updatePill(it.toFloat()) },
-                { AppPreferences.getNotchPillWidth(activity, NotchAwareness.DEFAULT_NOTCH_PILL_WIDTH).toInt() }
-            )
-            SimpleSeekbarCard.setupRepeatButton(
-                btnPillPlus10,
-                10,
-                { updatePill(it.toFloat()) },
-                { AppPreferences.getNotchPillWidth(activity, NotchAwareness.DEFAULT_NOTCH_PILL_WIDTH).toInt() }
-            )
-
-            notchPillSeekBar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) {
-                        selectedNotchPillText?.text = "$progress dp"
-                    }
-                }
-                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                    val progress = seekBar?.progress ?: return
-                    updatePill(progress.toFloat(), updateSeekBar = false)
-                }
-            })
 
             btnSetNotchPos?.setOnClickListener {
                 NotchAwareness.showNotchPositionOverlay(activity)
             }
 
-            val isNotchOpen = savedInstanceState?.getBoolean(KEY_NOTCH_DROPDOWN_OPEN, false) ?: false
-            if (isNotchOpen) {
-                dropdownNotch?.visibility = View.VISIBLE
-                arrowNotch?.rotation = 180f
-            }
-
-            headerNotch?.setOnClickListener {
-                if (dropdownNotch?.visibility == View.VISIBLE) {
-                    dropdownNotch?.visibility = View.GONE
-                    arrowNotch?.animate()?.rotation(0f)?.setDuration(200)?.start()
-                } else {
-                    dropdownNotch?.visibility = View.VISIBLE
-                    arrowNotch?.animate()?.rotation(180f)?.setDuration(200)?.start()
-                }
-            }
+            SimpleOptionCard.setupExpandableHeader(
+                headerNotch, dropdownNotch, arrowNotch, KEY_NOTCH_DROPDOWN_OPEN, savedInstanceState
+            )
         }
     }
 

@@ -46,6 +46,8 @@
     <string name="update_frequency_subtitle">How often data is refreshed</string>
     <string name="background_update_interval">⏳ Background Update Interval</string>
     <string name="background_update_interval_subtitle">Periodic widget updates; 0 disables them</string>
+    <string name="background_update_interval_off">Off</string>
+    <string name="background_update_interval_one_hour">1h</string>
     <string name="update_every_half_second">Every 0.5 seconds</string>
     <string name="update_every_second">Every 1 second</string>
     <string name="update_every_two_seconds">Every 2 seconds</string>

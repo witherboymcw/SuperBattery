@@ -24,6 +24,7 @@ import com.witherboymcw.superbattery.settings.Notch
 import com.witherboymcw.superbattery.settings.OptionCardSpec
 import com.witherboymcw.superbattery.settings.Permissions
 import com.witherboymcw.superbattery.settings.SettingsSection
+import com.witherboymcw.superbattery.settings.SettingsCardLayouts
 import com.witherboymcw.superbattery.settings.ThickChin
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
@@ -84,6 +85,7 @@ internal class SettingsViewController : DrawerScreen(
         this.activityRef = activity
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
 
+        SettingsCardLayouts.prepare(activity)
         val settingsContainer = activity.findViewById<View>(R.id.settings_container)
         if (settingsContainer != null) {
             OledThemeAllInOne.applyThemeToAllCards(settingsContainer, activity)
@@ -391,7 +393,7 @@ internal class SettingsViewController : DrawerScreen(
         val headerView = activity.findViewById<View>(spec.section.headerId)
         val dropdownView = activity.findViewById<View>(spec.section.dropdownId)
         val arrowView = activity.findViewById<ImageView>(spec.section.arrowId)
-        val selectedTextView = activity.findViewById<TextView>(spec.selectedTextId)
+        val selectedTextView = spec.section.summaryId?.let { activity.findViewById<TextView>(it) }
         val radioGroup = activity.findViewById<android.widget.RadioGroup>(spec.radioGroupId)
 
         val currentValue = spec.read(activity)
@@ -399,6 +401,7 @@ internal class SettingsViewController : DrawerScreen(
             OptionItem(option.radioId, option.value, activity.getString(option.labelRes))
         }
 
+        SimpleOptionCard.populateRows(radioGroup, options)
         SimpleOptionCard.bind(
             headerView = headerView,
             dropdownView = dropdownView,
@@ -408,7 +411,7 @@ internal class SettingsViewController : DrawerScreen(
             header = OptionCardHeader(
                 emoji = spec.emoji,
                 title = activity.getString(spec.section.titleRes),
-                subtitle = activity.getString(spec.subtitleRes)
+                subtitle = activity.getString(spec.section.subtitleRes)
             ),
             savedInstanceStateKey = spec.section.stateKey,
             savedInstanceState = savedInstanceState,

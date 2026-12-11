@@ -1,8 +1,10 @@
 package com.witherboymcw.superbattery.cards
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
+import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import com.witherboymcw.superbattery.R
@@ -30,6 +32,19 @@ data class OptionCardHeader(val emoji: String, val title: String, val subtitle: 
 class SimpleOptionCard {
 
     companion object {
+        /** The option list defines both displayed rows and selection values. */
+        fun <T> populateRows(group: RadioGroup?, options: List<OptionItem<T>>) {
+            if (group == null || group.childCount != 0) return
+            group.isSaveEnabled = false
+            val inflater = LayoutInflater.from(group.context)
+            options.forEach { option ->
+                val row = inflater.inflate(R.layout.card_simple_option_row, group, false) as RadioButton
+                row.id = option.id
+                row.text = option.displayText
+                group.addView(row)
+            }
+        }
+
         fun setupExpandableHeader(
             headerView: View?,
             dropdownView: View?,
@@ -69,8 +84,8 @@ class SimpleOptionCard {
             onSelectionChanged: (T) -> Unit
         ) {
             headerView?.let { view ->
-                requireNotNull(view.findViewById<TextView>(R.id.card_simple_option_title)).text = header.displayTitle
-                requireNotNull(view.findViewById<TextView>(R.id.card_simple_option_subtitle)).text = header.subtitle
+                requireNotNull(view.findViewById<TextView>(R.id.settings_card_title)).text = header.displayTitle
+                requireNotNull(view.findViewById<TextView>(R.id.settings_card_subtitle)).text = header.subtitle
             }
             setupExpandableHeader(headerView, dropdownView, arrowView, savedInstanceStateKey, savedInstanceState, onHeaderClick)
 

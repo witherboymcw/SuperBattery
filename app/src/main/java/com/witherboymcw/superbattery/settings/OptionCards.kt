@@ -18,9 +18,7 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     OptionCardSpec(
         section = SettingsSection.LANGUAGE,
         emoji = "🌐",
-        subtitleRes = R.string.language_subtitle,
         radioGroupId = R.id.language_radio_group,
-        selectedTextId = R.id.selected_language_text,
         options = listOf(
             OptionSpec(R.id.lang_system, SupportedLanguage.SYSTEM.tag, R.string.at_system),
             OptionSpec(R.id.lang_vietnamese, SupportedLanguage.VIETNAMESE.tag, R.string.language_vietnamese),
@@ -39,9 +37,7 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     OptionCardSpec(
         section = SettingsSection.FREQUENCY,
         emoji = "⏱️",
-        subtitleRes = R.string.update_frequency_subtitle,
         radioGroupId = R.id.frequency_radio_group,
-        selectedTextId = R.id.selected_frequency_text,
         options = listOf(
             OptionSpec(R.id.freq_500, 500L, R.string.update_every_half_second),
             OptionSpec(R.id.freq_1000, 1_000L, R.string.update_every_second),
@@ -58,9 +54,7 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     OptionCardSpec(
         section = SettingsSection.THEME,
         emoji = "🎨",
-        subtitleRes = R.string.theme_subtitle,
         radioGroupId = R.id.theme_radio_group,
-        selectedTextId = R.id.selected_theme_text,
         options = listOf(
             OptionSpec(R.id.theme_system, "system", R.string.at_system),
             OptionSpec(R.id.theme_light, "light", R.string.theme_light),
@@ -82,12 +76,10 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     OptionCardSpec(
         section = SettingsSection.VOLTAGE_UNIT,
         emoji = "⚡",
-        subtitleRes = R.string.voltage_unit_subtitle,
         radioGroupId = R.id.voltage_unit_radio_group,
-        selectedTextId = R.id.selected_voltage_unit_text,
         options = listOf(
-            OptionSpec(R.id.voltage_unit_v, "v", R.string.voltage_unit_v),
-            OptionSpec(R.id.voltage_unit_mv, "mv", R.string.voltage_unit_mv)
+            OptionSpec(R.id.voltage_unit_mv, "mv", R.string.voltage_unit_mv),
+            OptionSpec(R.id.voltage_unit_v, "v", R.string.voltage_unit_v)
         ),
         read = { context -> AppPreferences.getVoltageUnitCode(context) },
         write = { context, value ->
@@ -101,9 +93,7 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     OptionCardSpec(
         section = SettingsSection.RAM_UNIT,
         emoji = "💾",
-        subtitleRes = R.string.ram_unit_subtitle,
         radioGroupId = R.id.ram_unit_radio_group,
-        selectedTextId = R.id.selected_ram_unit_text,
         options = listOf(
             OptionSpec(R.id.ram_unit_mb, "mb", R.string.ram_unit_mb),
             OptionSpec(R.id.ram_unit_gb, "gb", R.string.ram_unit_gb)
@@ -120,9 +110,7 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     OptionCardSpec(
         section = SettingsSection.TEMP_UNIT,
         emoji = "🌡️",
-        subtitleRes = R.string.temp_unit_subtitle,
         radioGroupId = R.id.temp_unit_radio_group,
-        selectedTextId = R.id.selected_temp_unit_text,
         options = listOf(
             OptionSpec(R.id.temp_unit_celsius, "celsius", R.string.temp_unit_celsius),
             OptionSpec(R.id.temp_unit_fahrenheit, "fahrenheit", R.string.temp_unit_fahrenheit),
@@ -140,9 +128,7 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     OptionCardSpec(
         section = SettingsSection.BATTERY_TYPE,
         emoji = "🔋",
-        subtitleRes = R.string.battery_type_subtitle,
         radioGroupId = R.id.battery_type_radio_group,
-        selectedTextId = R.id.selected_battery_type_text,
         options = batteryTypeOptions,
         read = { context -> AppPreferences.getBatteryType(context) },
         write = { context, value -> AppPreferences.setBatteryType(context, value as String) }
@@ -150,9 +136,7 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
     OptionCardSpec(
         section = SettingsSection.ASSUME_OLED,
         emoji = "🖥️",
-        subtitleRes = R.string.assume_oled_subtitle,
         radioGroupId = R.id.assume_oled_radio_group,
-        selectedTextId = R.id.selected_assume_oled_text,
         options = listOf(
             OptionSpec(R.id.assume_oled_none, OledThemeAllInOne.OPTION_NONE, R.string.assume_oled_opt_none),
             OptionSpec(R.id.assume_oled_force_oled, OledThemeAllInOne.OPTION_OLED, R.string.assume_oled_opt_oled),

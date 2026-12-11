@@ -55,6 +55,8 @@
     <string name="update_frequency_subtitle">How often data is refreshed</string>
     <string name="background_update_interval">⏳ Background Update Interval</string>
     <string name="background_update_interval_subtitle">Periodic widget updates; 0 disables them</string>
+    <string name="background_update_interval_off">Off</string>
+    <string name="background_update_interval_one_hour">1h</string>
     <string name="update_every_half_second">Every 0.5 seconds</string>
     <string name="update_every_second">Every 1 second</string>
     <string name="update_every_two_seconds">Every 2 seconds</string>
@@ -152,6 +154,10 @@
     <string name="unit_fahrenheit" translatable="false">°F</string>
     <string name="unit_kelvin" translatable="false">K</string>
     <string name="unit_seconds_suffix" translatable="false">s</string>
+    <string name="seekbar_minus_10" translatable="false">-10</string>
+    <string name="seekbar_minus_1" translatable="false">-1</string>
+    <string name="seekbar_plus_1" translatable="false">+1</string>
+    <string name="seekbar_plus_10" translatable="false">+10</string>
     <string name="placeholder_dash" translatable="false">—</string>
 
     <string name="thick_chin_header">📱 Thick Chin Fix</string>
@@ -162,10 +168,6 @@
     <string name="thick_chin_summary">Level %1$d/256 (Reduced: %2$s | Bottom: %3$s)</string>
     <string name="thick_chin_summary_edge">Level %1$d/256 (Reduced: %2$s | Bottom: 0 dp - touching edge)</string>
     <string name="thick_chin_edge">-%1$s (Edge)</string>
-    <string name="thick_chin_minus_10" translatable="false">≪</string>
-    <string name="thick_chin_minus_1" translatable="false">&lt;</string>
-    <string name="thick_chin_plus_1" translatable="false">&gt;</string>
-    <string name="thick_chin_plus_10" translatable="false">≫</string>
     <string name="thick_chin_val_min" translatable="false">0</string>
     <string name="thick_chin_val_max" translatable="false">256</string>
     <string name="assume_oled_header">🖥️ Assume OLED</string>
