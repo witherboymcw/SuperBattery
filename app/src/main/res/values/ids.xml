@@ -56,6 +56,7 @@
     <item name="ram_unit_radio_group" type="id" />
     <item name="selected_assume_oled_text" type="id" />
     <item name="selected_battery_type_text" type="id" />
+    <item name="selected_discord_ping_info_text" type="id" />
     <item name="selected_discord_warnings_text" type="id" />
     <item name="selected_frequency_text" type="id" />
     <item name="selected_hardware_preferences_text" type="id" />

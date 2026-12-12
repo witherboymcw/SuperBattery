@@ -1,45 +1,71 @@
 package com.witherboymcw.superbattery.monitors
 
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.BatteryManager
 import android.util.Log
-import androidx.core.content.ContextCompat
-import com.witherboymcw.superbattery.awareness.BatteryMath
 import com.witherboymcw.superbattery.settings.AppPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 object RootBatteryOverrideManager {
     private const val TAG = "RootBatteryOverride"
+    private const val RESET = "dumpsys battery reset -f"
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val operationMutex = Mutex()
+    private var powerJob: Job? = null
+    private var lastInput: PowerInput? = null
 
     @Volatile
     private var lastOverriddenPercentage: Int = -1
 
     fun getLastOverriddenPercentageForTesting(): Int = lastOverriddenPercentage
 
-    private fun getCurrentSystemBatteryLevel(context: Context): Int {
-        return try {
-            val batteryIntent = ContextCompat.registerReceiver(
-                context,
-                null,
-                IntentFilter(Intent.ACTION_BATTERY_CHANGED),
-                ContextCompat.RECEIVER_EXPORTED
-            )
-            val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-            BatteryMath.getSystemBatteryPercentage(level, scale)
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to read system battery level", e)
-            -1
+    // Called under operationMutex. The monitor must run even when the dashboard is paused
+    // and widget updates are disabled, since Android no longer announces physical changes.
+    private fun startPowerMonitor(context: Context) {
+        if (powerJob?.isActive == true) return
+        val app = context.applicationContext
+        powerJob = scope.launch {
+            while (isActive) {
+                val success = operationMutex.withLock {
+                    if (!AppPreferences.isRootOverrideSystemBatteryEnabled(app)) return@launch
+                    syncPowerInput()
+                }
+                delay(if (success) AppPreferences.getRefreshIntervalMs(app).coerceIn(500L, 2000L) else 5000L)
+            }
         }
+    }
+
+    fun resumeIfEnabled(context: Context) {
+        val app = context.applicationContext
+        scope.launch {
+            operationMutex.withLock {
+                if (AppPreferences.isRootOverrideSystemBatteryEnabled(app)) startPowerMonitor(app)
+            }
+        }
+    }
+
+    private suspend fun syncPowerInput(): Boolean {
+        val input = PowerInput.read() ?: return false
+        val commands = input.commandsAfter(lastInput)
+        if (commands.isEmpty()) return true
+        val result = PersistentRootShell.exec(commands.joinToString(" && "))
+        if (!result.isSuccess) {
+            Log.w(TAG, "Failed to update power input: ${result.output}")
+            lastInput = null
+            return false
+        }
+        lastInput = input
+        Log.d(TAG, "Applied power input: $input")
+        return true
     }
 
     suspend fun updateSystemBattery(
@@ -47,83 +73,61 @@ object RootBatteryOverrideManager {
         percentage: Int,
         forceEnable: Boolean = false
     ): Boolean = withContext(Dispatchers.IO) {
-        operationMutex.lock()
-        try {
+        operationMutex.withLock {
             if (!forceEnable && !AppPreferences.isRootOverrideSystemBatteryEnabled(context)) {
-                return@withContext false
+                return@withLock false
+            }
+            if (percentage !in 1..100) return@withLock false
+            if (!forceEnable) {
+                startPowerMonitor(context)
+                if (lastOverriddenPercentage == percentage) return@withLock true
             }
 
-            if (percentage !in 1..100) {
-                Log.w(TAG, "Refusing to override system battery with invalid percentage: $percentage")
-                return@withContext false
-            }
-
-            val clamped = percentage.coerceIn(1, 100)
-
-            if (forceEnable) {
-                // When enabling from Settings, ALWAYS verify root access even if target percentage matches system level
-                val rootCheck = PersistentRootShell.exec("id")
-                if (!rootCheck.isSuccess) {
-                    Log.w(TAG, "Root verification failed when enabling override: ${rootCheck.output}")
-                    return@withContext false
+            // Complete a toggle even if the settings activity is recreated mid-command.
+            withContext(NonCancellable) writeLevel@ {
+                val result = PersistentRootShell.exec("dumpsys battery set level $percentage")
+                if (!result.isSuccess) {
+                    Log.w(TAG, "Failed to override battery level: ${result.output}")
+                    return@writeLevel false
                 }
-            }
-
-            if (lastOverriddenPercentage == clamped) return@withContext true
-
-            if (lastOverriddenPercentage == -1) {
-                val systemLevel = getCurrentSystemBatteryLevel(context)
-                if (systemLevel == clamped) {
-                    Log.d(TAG, "Target $clamped% matches current system level $systemLevel%. Skipping initial dumpsys override.")
-                    lastOverriddenPercentage = clamped
-                    return@withContext true
+                lastOverriddenPercentage = percentage
+                if (forceEnable) {
+                    AppPreferences.setUseSuperBatteryCounter(context, true)
+                    AppPreferences.setRootOverrideSystemBatteryEnabled(context, true)
+                    startPowerMonitor(context)
                 }
-            }
-
-            Log.d(TAG, "Executing: dumpsys battery set level $clamped")
-            val result = PersistentRootShell.exec("dumpsys battery set level $clamped")
-            if (result.isSuccess) {
-                lastOverriddenPercentage = clamped
                 true
-            } else {
-                Log.w(TAG, "Failed to override system battery level: ${result.output}")
-                false
             }
-        } finally {
-            operationMutex.unlock()
         }
     }
 
-    suspend fun resetSystemBattery(context: Context): Boolean = withContext(Dispatchers.IO) {
-        operationMutex.lock()
-        try {
-            Log.d(TAG, "Executing: dumpsys battery reset")
-            val result = PersistentRootShell.exec("dumpsys battery reset")
-            if (result.isSuccess) {
-                lastOverriddenPercentage = -1
-                true
-            } else {
-                Log.w(TAG, "Failed to reset system battery: ${result.output}")
-                false
+    suspend fun resetSystemBattery(context: Context): Boolean = withContext(Dispatchers.IO + NonCancellable) {
+        operationMutex.withLock {
+            val result = PersistentRootShell.exec(RESET)
+            if (!result.isSuccess) {
+                Log.w(TAG, "Failed to reset battery: ${result.output}")
+                return@withLock false
             }
-        } finally {
-            operationMutex.unlock()
+            // Publish the disabled state before queued dashboard, widget or power writes can run.
+            AppPreferences.setRootOverrideSystemBatteryEnabled(context, false)
+            powerJob?.cancel()
+            powerJob = null
+            lastInput = null
+            lastOverriddenPercentage = -1
+            Log.d(TAG, "Restored Android battery management")
+            true
         }
     }
 
-    /** Fire-and-forget background update call. */
     fun updateSystemBatteryAsync(context: Context, percentage: Int) {
-        val appContext = context.applicationContext
-        scope.launch { updateSystemBattery(appContext, percentage) }
-    }
-
-    /** Fire-and-forget background reset call. */
-    fun resetSystemBatteryAsync(context: Context) {
-        val appContext = context.applicationContext
-        scope.launch { resetSystemBattery(appContext) }
+        val app = context.applicationContext
+        if (AppPreferences.isRootOverrideSystemBatteryEnabled(app)) {
+            scope.launch { updateSystemBattery(app, percentage) }
+        }
     }
 
     internal fun resetInternalStateForTesting() {
         lastOverriddenPercentage = -1
+        lastInput = null
     }
 }

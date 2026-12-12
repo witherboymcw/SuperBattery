@@ -85,6 +85,8 @@
     <string name="battery_type_385v" translatable="false">3.85V (LiHV)</string>
     <string name="discord_ping_info_header">💬 Discord Ping Info</string>
     <string name="discord_ping_info_subtitle">Set the webhook, recipient and device name</string>
+    <string name="discord_ping_info_setup">Setup</string>
+    <string name="discord_ping_info_saved">Saved</string>
     <string name="discord_warnings_header">🎮 Discord Warnings</string>
     <string name="discord_warnings_subtitle">Choose which warnings to send to Discord</string>
     <string name="discord_alert_notification_channel">Discord battery alerts</string>

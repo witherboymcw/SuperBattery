@@ -225,7 +225,9 @@ class SystemMonitorManager(context: Context) {
 
     fun getBatteryIntent(): Intent? = batterySource.getBatteryIntent(appContext)
 
-    fun getBatteryInfo(): BatteryInfo = batterySource.getBatteryInfo(appContext)
+    private fun getBatteryInfo(): BatteryInfo = batterySource.getBatteryInfo(appContext)
+
+    suspend fun getDashboardBatteryInfo(): BatteryInfo = batterySource.getDashboardBatteryInfo(appContext)
 
     companion object {
         private const val TAG = "SystemMonitorManager"
