@@ -6,6 +6,7 @@ import android.os.IBinder
 import com.witherboymcw.superbattery.monitors.SystemMonitorManager
 import com.witherboymcw.superbattery.monitors.HotspotRootMonitor
 import com.witherboymcw.superbattery.monitors.PersistentRootShell
+import com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager
 import com.witherboymcw.superbattery.widgets.BatteryWidget
 import com.witherboymcw.superbattery.widgets.BackgroundWidgetUpdater
 import com.witherboymcw.superbattery.settings.AppPreferences
@@ -24,6 +25,7 @@ class BatteryMonitorService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        RootBatteryOverrideManager.resumeIfEnabled(this)
         systemMonitorManager = SystemMonitorManager(this)
         systemMonitorManager.startMonitoring(enableContinuousPolling = false)
         HotspotRootMonitor.startMonitoring(this)
@@ -58,7 +60,7 @@ class BatteryMonitorService : Service() {
         BackgroundWidgetUpdater.stop(this)
         HotspotRootMonitor.stopMonitoring()
         systemMonitorManager.stopMonitoring()
-        PersistentRootShell.close()
+        if (!AppPreferences.isRootOverrideSystemBatteryEnabled(this)) PersistentRootShell.close()
         serviceScope.cancel()
         super.onDestroy()
     }

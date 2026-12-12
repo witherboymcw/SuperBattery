@@ -1,3 +1,4 @@
+import java.io.IOException
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.util.HexFormat
@@ -15,15 +16,19 @@ fun readProperties(name: String) = Properties().apply {
     }
 }
 
+val signingFile = rootProject.file("signing.properties")
 val signingProperties = readProperties("signing.properties")
 val localProperties = readProperties("local.properties")
 
-// Keep signing independent of the Android SDK location and of the host OS.
-fun getSecret(key: String): String? =
-    System.getenv(key)
+// A copied signing file is a complete configuration. Host settings must not mix with it.
+fun getSecret(key: String): String? {
+    if (signingFile.isFile) {
+        return signingProperties.getProperty(key)
+    }
+    return providers.environmentVariable(key).orNull
         ?: providers.gradleProperty(key).orNull
-        ?: signingProperties.getProperty(key)
         ?: localProperties.getProperty(key) // Compatibility with older setups.
+}
 
 val sharedKeystore = file(getSecret("KEYSTORE_FILE") ?: "superbattery.jks")
 val sharedStorePassword = getSecret("KEYSTORE_PASSWORD")
@@ -66,7 +71,17 @@ android {
                 require(expectedCertificate.matches(Regex("[0-9a-f]{64}"))) {
                     "KEY_CERT_SHA256 must be a SHA-256 certificate fingerprint."
                 }
-                val keystore = KeyStore.getInstance(sharedKeystore, sharedStorePassword.toCharArray())
+                val keystore = try {
+                    KeyStore.getInstance(sharedKeystore, sharedStorePassword.toCharArray())
+                } catch (exception: IOException) {
+                    val source = if (signingFile.isFile) "signing.properties" else "host signing settings"
+                    throw GradleException(
+                        "Cannot open the Super Battery keystore '${sharedKeystore.name}'. " +
+                            "Check KEYSTORE_FILE and KEYSTORE_PASSWORD in $source and verify " +
+                            "that the keystore was copied intact.",
+                        exception
+                    )
+                }
                 val certificate = keystore.getCertificate(sharedKeyAlias)
                     ?: error("The configured Super Battery key alias is missing from the keystore.")
                 val digest = MessageDigest.getInstance("SHA-256").digest(certificate.encoded)

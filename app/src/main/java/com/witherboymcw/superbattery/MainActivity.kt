@@ -819,7 +819,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
                 dashboardUpdateRequested = false
                 val telemetry = try {
                     withContext(Dispatchers.IO) {
-                        val batteryInfo = systemMonitorManager.getBatteryInfo()
+                        val batteryInfo = systemMonitorManager.getDashboardBatteryInfo()
                         val networkSpeed = systemMonitorManager.updateNetworkSpeed()
                         val powerInfo = getBatteryPowerInfo(
                             applicationContext,

@@ -24,7 +24,7 @@ enum class SettingsSection(
     RAM_UNIT(R.id.header_ram_unit, R.id.dropdown_ram_unit, R.id.arrow_ram_unit, R.string.ram_unit_header, R.string.ram_unit_subtitle, R.id.selected_ram_unit_text, "ram_unit_dropdown_open"),
     TEMP_UNIT(R.id.header_temp_unit, R.id.dropdown_temp_unit, R.id.arrow_temp_unit, R.string.temp_unit_header, R.string.temp_unit_subtitle, R.id.selected_temp_unit_text, "temp_unit_dropdown_open"),
     BATTERY_TYPE(R.id.header_battery_type, R.id.dropdown_battery_type, R.id.arrow_battery_type, R.string.battery_type_header, R.string.battery_type_subtitle, R.id.selected_battery_type_text, "battery_type_dropdown_open"),
-    DISCORD_PING_INFO(R.id.header_discord_ping_info, R.id.dropdown_discord_ping_info, R.id.arrow_discord_ping_info, R.string.discord_ping_info_header, R.string.discord_ping_info_subtitle, null, "discord_ping_info_dropdown_open"),
+    DISCORD_PING_INFO(R.id.header_discord_ping_info, R.id.dropdown_discord_ping_info, R.id.arrow_discord_ping_info, R.string.discord_ping_info_header, R.string.discord_ping_info_subtitle, R.id.selected_discord_ping_info_text, "discord_ping_info_dropdown_open"),
     DISCORD_WARNINGS(R.id.header_discord_warnings, R.id.dropdown_discord_warnings, R.id.arrow_discord_warnings, R.string.discord_warnings_header, R.string.discord_warnings_subtitle, R.id.selected_discord_warnings_text, "discord_warnings_dropdown_open"),
     THICK_CHIN(R.id.header_thick_chin, R.id.dropdown_thick_chin, R.id.arrow_thick_chin, R.string.thick_chin_header, R.string.thick_chin_subtitle, R.id.selected_thick_chin_text, "key_thick_chin_dropdown_open"),
     NOTCH(R.id.header_notch, R.id.dropdown_notch, R.id.arrow_notch, R.string.notch_header, R.string.notch_subtitle, R.id.selected_notch_text, "key_notch_dropdown_open"),

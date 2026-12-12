@@ -201,6 +201,15 @@ internal class SettingsViewController : DrawerScreen(
                 )
             )
 
+            val summary = headerDiscordPingInfo.findViewById<TextView>(R.id.selected_discord_ping_info_text)
+            fun updateDiscordStatus(values: Collection<String>) {
+                summary.setText(
+                    if (values.any { it.isBlank() }) R.string.discord_ping_info_setup
+                    else R.string.discord_ping_info_saved
+                )
+            }
+
+            updateDiscordStatus(discordFields.map { it.initialValue })
             SimpleStringCard.bind(
                 headerView = headerDiscordPingInfo,
                 dropdownView = dropdownDiscordPingInfo,
@@ -215,6 +224,7 @@ internal class SettingsViewController : DrawerScreen(
                     values[1]?.let { AppPreferences.setDiscordWebhookUrl(activity, it) }
                     values[2]?.let { AppPreferences.setDiscordUserId(activity, it) }
                     values[3]?.let { AppPreferences.setDiscordDeviceName(activity, it) }
+                    updateDiscordStatus(values.values)
                 }
             )
         }
