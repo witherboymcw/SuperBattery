@@ -1,3 +1,6 @@
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.Properties
 
 plugins {
@@ -26,6 +29,10 @@ val sharedKeystore = file(getSecret("KEYSTORE_FILE") ?: "superbattery.jks")
 val sharedStorePassword = getSecret("KEYSTORE_PASSWORD")
 val sharedKeyAlias = getSecret("KEY_ALIAS") ?: "superbattery"
 val sharedKeyPassword = getSecret("KEY_PASSWORD") ?: sharedStorePassword
+val expectedCertificate = getSecret("KEY_CERT_SHA256")
+    ?.replace(":", "")
+    ?.trim()
+    ?.lowercase()
 
 android {
     namespace = "com.witherboymcw.superbattery"
@@ -54,6 +61,20 @@ android {
                 "Super Battery signing is not configured. Restore the existing keystore " +
                     "and signing.properties (see signing.properties.example and README.md), " +
                     "or set KEYSTORE_FILE and the signing credentials in your environment."
+            }
+            if (!expectedCertificate.isNullOrEmpty()) {
+                require(expectedCertificate.matches(Regex("[0-9a-f]{64}"))) {
+                    "KEY_CERT_SHA256 must be a SHA-256 certificate fingerprint."
+                }
+                val keystore = KeyStore.getInstance(sharedKeystore, sharedStorePassword.toCharArray())
+                val certificate = keystore.getCertificate(sharedKeyAlias)
+                    ?: error("The configured Super Battery key alias is missing from the keystore.")
+                val digest = MessageDigest.getInstance("SHA-256").digest(certificate.encoded)
+                val actualCertificate = HexFormat.of().formatHex(digest)
+                require(actualCertificate == expectedCertificate) {
+                    "Super Battery signing certificate mismatch. Restore the keystore and alias " +
+                        "used by the installed app. Configured key fingerprint: $actualCertificate"
+                }
             }
             storeFile = sharedKeystore
             storePassword = sharedStorePassword

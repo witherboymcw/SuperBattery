@@ -56,3 +56,13 @@ gradlew.bat :app:assembleDebug :app:assembleRelease :app:signingReport
 
 Confirm that both variants report the same SHA-256 signing certificate before
 installing. Keep the application ID unchanged and avoid lowering the version code.
+
+To verify future builds against a known-good APK, run
+`apksigner verify --print-certs path/to/known-good.apk` using Android SDK Build
+Tools and copy its certificate SHA-256 digest to `KEY_CERT_SHA256` in
+`signing.properties`. Builds then fail if the configured key has a different
+certificate. Copy that property with your other signing settings to each machine.
+
+To update the installed app, use Android Studio's Run action for debug or run
+`adb install -r path/to/app-debug.apk` or
+`adb install -r path/to/app-release.apk` for either built APK.
