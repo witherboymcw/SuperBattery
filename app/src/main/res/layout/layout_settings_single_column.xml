@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:viewBindingIgnore="true"
+    android:id="@+id/settings_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:clickable="true"
+    android:clipChildren="false"
+    android:focusable="true"
+    android:visibility="gone">
+    <ScrollView
+        android:id="@+id/settings_scroll_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:orientation="vertical">
+            <!-- Settings Title inside ScrollView so it scrolls away -->
+            <TextView
+                android:id="@+id/tv_settings_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:gravity="center"
+                android:text="@string/settings"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+            <!-- 1. Language Selector (🌐) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_language"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_language" />
+                    <include
+                        layout="@layout/card_simple_option_dropdown"
+                        android:id="@+id/dropdown_language" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- 2. Super Permissions Dropdown Card (🛡️) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_super_permissions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_super_permissions" />
+                    <include
+                        layout="@layout/card_simple_checkbox_dropdown"
+                        android:id="@+id/dropdown_super_permissions" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- 4. Update Frequency -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_update_frequency"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_update_frequency" />
+                    <include
+                        layout="@layout/card_simple_option_dropdown"
+                        android:id="@+id/dropdown_update_frequency" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- Background Update Interval -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_background_update_interval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/card_simple_seekbar_header" />
+                    <include
+                        layout="@layout/card_simple_seekbar_dropdown"
+                        android:id="@+id/card_simple_seekbar_dropdown" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- 5. Theme -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_theme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_theme" />
+                    <include
+                        layout="@layout/card_simple_option_dropdown"
+                        android:id="@+id/dropdown_theme" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- 7. Voltage Unit -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_voltage_unit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_voltage_unit" />
+                    <include
+                        layout="@layout/card_simple_option_dropdown"
+                        android:id="@+id/dropdown_voltage_unit" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- 8. RAM Unit -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_ram_unit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_ram_unit" />
+                    <include
+                        layout="@layout/card_simple_option_dropdown"
+                        android:id="@+id/dropdown_ram_unit" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- 9. Temperature Unit -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_temp_unit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_temp_unit" />
+                    <include
+                        layout="@layout/card_simple_option_dropdown"
+                        android:id="@+id/dropdown_temp_unit" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- Battery Type -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_battery_type"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_battery_type" />
+                    <include
+                        layout="@layout/card_simple_option_dropdown"
+                        android:id="@+id/dropdown_battery_type" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- Discord Ping Info Card (String Card) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_discord_ping_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_discord_ping_info" />
+                    <include
+                        layout="@layout/card_simple_string_dropdown"
+                        android:id="@+id/dropdown_discord_ping_info" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- Discord Warnings Card (Checkbox Card) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_discord_warnings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_discord_warnings" />
+                    <include
+                        layout="@layout/card_simple_checkbox_dropdown"
+                        android:id="@+id/dropdown_discord_warnings" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- Hardware Preferences Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_hardware_preferences"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_hardware_preferences" />
+                    <include
+                        layout="@layout/card_simple_checkbox_dropdown"
+                        android:id="@+id/dropdown_hardware_preferences" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- 10. Thick Chin Mode -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_thick_chin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_thick_chin" />
+                    <include
+                        layout="@layout/card_simple_seekbar_dropdown"
+                        android:id="@+id/dropdown_thick_chin" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- 11. Customize Notch -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_notch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_notch" />
+                    <include
+                        layout="@layout/card_notch_dropdown"
+                        android:id="@+id/dropdown_notch" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- 12. Assume OLED Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_assume_oled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/SettingsCardShell">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <include
+                        layout="@layout/settings_card_header"
+                        android:id="@+id/header_assume_oled" />
+                    <include
+                        layout="@layout/card_simple_option_dropdown"
+                        android:id="@+id/dropdown_assume_oled" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+    <!-- Persistent Circular Back Button -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_settings_back"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        app:cardBackgroundColor="?attr/colorSurface"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="4dp"
+        app:strokeColor="?attr/colorOutline"
+        app:strokeWidth="0dp">
+        <ImageButton
+            android:id="@+id/settings_back_button"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/settings"
+            android:padding="10dp"
+            android:src="@drawable/ic_arrow_forward"
+            app:tint="?attr/colorControlNormal" />
+    </com.google.android.material.card.MaterialCardView>
+</com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.witherboymcw.superbattery.ui.SwipeBackFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/standby_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black"
+    android:clickable="true"
+    android:focusable="true"
+    android:visibility="gone">
+
+    <FrameLayout
+        android:id="@+id/standby_content_holder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center">
+
+        <include layout="@layout/layout_standby_content" />
+
+    </FrameLayout>
+
+</com.witherboymcw.superbattery.ui.SwipeBackFrameLayout>
