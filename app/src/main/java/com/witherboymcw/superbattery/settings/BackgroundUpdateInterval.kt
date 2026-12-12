@@ -17,6 +17,33 @@ object BackgroundUpdateInterval {
         return String.format(Locale.ROOT, "%d:%02d:%02d", value / 3600, value / 60 % 60, value % 60)
     }
 
+    fun updateVisibility(activity: Activity) {
+        val card = activity.findViewById<View>(R.id.card_background_update_interval) ?: return
+        val section = SettingsSection.BACKGROUND_UPDATE
+        val dropdown = activity.findViewById<View>(section.dropdownId)
+        val valueText = activity.findViewById<TextView>(R.id.card_simple_seekbar_value)
+        val isUseSuper = AppPreferences.isUseSuperBatteryCounter(activity)
+
+        if (!isUseSuper) {
+            AppPreferences.setBackgroundUpdateIntervalSeconds(activity, 0)
+            card.visibility = View.GONE
+            dropdown?.visibility = View.GONE
+            val controls = dropdown?.findViewById<View>(R.id.seekbar_controls)
+            if (controls != null) {
+                val seekBar = controls.findViewById<android.widget.SeekBar>(R.id.card_simple_seekbar_seekbar)
+                seekBar?.progress = 0
+            }
+            valueText?.text = format(0)
+
+            val settingsDetailTitle = activity.findViewById<TextView>(R.id.settings_detail_title)
+            if (settingsDetailTitle != null && settingsDetailTitle.text == activity.getString(section.titleRes)) {
+                activity.findViewById<View>(SettingsSection.LANGUAGE.headerId)?.performClick()
+            }
+        } else {
+            card.visibility = View.VISIBLE
+        }
+    }
+
     fun bind(activity: Activity, savedInstanceState: Bundle?) {
         val section = SettingsSection.BACKGROUND_UPDATE
         val header = activity.findViewById<View>(section.headerId) ?: return
@@ -42,5 +69,7 @@ object BackgroundUpdateInterval {
             onProgressUpdate = ::update,
             onCommit = ::update
         )
+
+        updateVisibility(activity)
     }
 }

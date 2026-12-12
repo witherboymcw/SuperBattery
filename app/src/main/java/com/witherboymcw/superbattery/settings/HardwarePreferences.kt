@@ -53,6 +53,7 @@ class HardwarePreferences(private val activity: MainActivity) {
                 initialChecked = isRootOverrideSystemBattery || isUseSuperBatt,
                 onCheckedChange = { isChecked ->
                     AppPreferences.setUseSuperBatteryCounter(activity, isChecked)
+                    BackgroundUpdateInterval.updateVisibility(activity)
                     onHardwarePrefChanged()
                 }
             ),
@@ -91,6 +92,7 @@ class HardwarePreferences(private val activity: MainActivity) {
                                 cbUseSuperBatt?.isEnabled = true
                             }
                             AppPreferences.setRootOverrideSystemBatteryEnabled(activity, isChecked)
+                            BackgroundUpdateInterval.updateVisibility(activity)
                             onHardwarePrefChanged()
                         } else {
                             SimpleCheckboxCard.setCheckedWithoutListener(cbRootOverrideSystemBattery, !isChecked)

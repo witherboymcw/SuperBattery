@@ -26,6 +26,7 @@ class BackgroundUpdateIntervalTest {
         var stored = 0
 
         `when`(context.getSharedPreferences(AppPreferences.PREFS_NAME, Context.MODE_PRIVATE)).thenReturn(preferences)
+        `when`(preferences.getBoolean(eq(AppPreferences.KEY_USE_SUPER_BATTERY_COUNTER), anyBoolean())).thenReturn(true)
         `when`(preferences.getInt(key, 0)).thenAnswer { stored }
         `when`(preferences.edit()).thenReturn(editor)
         `when`(editor.putInt(eq(key), anyInt())).thenAnswer {
@@ -40,5 +41,24 @@ class BackgroundUpdateIntervalTest {
         assertEquals(3600, AppPreferences.getBackgroundUpdateIntervalSeconds(context))
         AppPreferences.setBackgroundUpdateIntervalSeconds(context, -1)
         assertEquals(0, AppPreferences.getBackgroundUpdateIntervalSeconds(context))
+    }
+
+    @Test
+    fun intervalIsZeroAndResetsWhenSuperBatteryCounterIsOff() {
+        val context = mock(Context::class.java)
+        val preferences = mock(SharedPreferences::class.java)
+        val editor = mock(SharedPreferences.Editor::class.java)
+
+        `when`(context.getSharedPreferences(AppPreferences.PREFS_NAME, Context.MODE_PRIVATE)).thenReturn(preferences)
+        `when`(preferences.getBoolean(eq(AppPreferences.KEY_USE_SUPER_BATTERY_COUNTER), anyBoolean())).thenReturn(false)
+        `when`(preferences.getInt(eq(AppPreferences.KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS), anyInt())).thenReturn(300)
+        `when`(preferences.edit()).thenReturn(editor)
+        `when`(editor.putBoolean(anyString(), anyBoolean())).thenReturn(editor)
+        `when`(editor.putInt(anyString(), anyInt())).thenReturn(editor)
+
+        assertEquals(0, AppPreferences.getBackgroundUpdateIntervalSeconds(context))
+
+        AppPreferences.setUseSuperBatteryCounter(context, false)
+        verify(editor).putInt(AppPreferences.KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, 0)
     }
 }

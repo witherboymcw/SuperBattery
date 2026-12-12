@@ -324,6 +324,9 @@ internal class SettingsViewController : DrawerScreen(
             val sections = SettingsSection.entries
 
             fun selectSection(section: SettingsSection) {
+                if (section == SettingsSection.BACKGROUND_UPDATE && !AppPreferences.isUseSuperBatteryCounter(activity)) {
+                    return
+                }
                 thickChinCard?.flushCommit()
                 sections.forEach { s ->
                     activity.findViewById<View>(s.dropdownId)?.visibility = View.GONE
@@ -341,7 +344,11 @@ internal class SettingsViewController : DrawerScreen(
             }
 
             val restoredSection = sections.firstOrNull { section ->
-                savedInstanceState?.getBoolean(section.stateKey) == true
+                if (section == SettingsSection.BACKGROUND_UPDATE && !AppPreferences.isUseSuperBatteryCounter(activity)) {
+                    false
+                } else {
+                    savedInstanceState?.getBoolean(section.stateKey) == true
+                }
             } ?: SettingsSection.LANGUAGE
 
             selectSection(restoredSection)

@@ -121,13 +121,15 @@ object AppPreferences {
         getPreferences(context).edit().putLong(KEY_REFRESH_INTERVAL_MS, intervalMs).apply()
     }
 
-    fun getBackgroundUpdateIntervalSeconds(context: Context): Int =
-        getPreferences(context).getInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, 0)
+    fun getBackgroundUpdateIntervalSeconds(context: Context): Int {
+        if (!isUseSuperBatteryCounter(context)) return 0
+        return getPreferences(context).getInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, 0)
             .coerceIn(0, BackgroundUpdateInterval.MAX_SECONDS)
+    }
 
     fun setBackgroundUpdateIntervalSeconds(context: Context, seconds: Int) {
         val interval = seconds.coerceIn(0, BackgroundUpdateInterval.MAX_SECONDS)
-        if (getBackgroundUpdateIntervalSeconds(context) != interval) {
+        if (getPreferences(context).getInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, 0) != interval) {
             getPreferences(context).edit().putInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, interval).apply()
         }
     }
@@ -220,6 +222,9 @@ object AppPreferences {
 
     fun setUseSuperBatteryCounter(context: Context, useSuper: Boolean) {
         getPreferences(context).edit().putBoolean(KEY_USE_SUPER_BATTERY_COUNTER, useSuper).apply()
+        if (!useSuper) {
+            setBackgroundUpdateIntervalSeconds(context, 0)
+        }
     }
 
     fun isUpdateDashboardFasterEnabled(context: Context): Boolean {
