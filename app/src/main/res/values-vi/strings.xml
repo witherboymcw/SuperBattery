@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <string name="app_name">Super Battery</string>
     <string name="battery_widget_name">Trạng thái pin</string>
     <string name="battery_details_widget_name">Chi tiết pin</string>
     <string name="calendar_widget_name">Lịch</string>
 
+    <string name="super_widget_name">Super Widget</string>
     <string name="appwidget_text">VÍ DỤ</string>
     <string name="add_widget">Thêm tiện ích</string>
     <string name="app_widget_description">Trạng thái pin (% và điện áp)</string>
@@ -51,15 +53,15 @@
     <string name="waiting_for_samples">Đang thu thập dữ liệu…</string>
     <string name="settings">Cài đặt</string>
     <string name="language_subtitle">Chọn ngôn ngữ hiển thị</string>
-    <string name="update_frequency">⏱️ Tần suất cập nhật</string>
-    <string name="update_frequency_subtitle">Tần suất cập nhật dữ liệu</string>
+    <string name="update_frequency">⏱️ Chu kì cập nhật</string>
+    <string name="update_frequency_subtitle">Chu kì cập nhật dữ liệu</string>
     <string name="background_update_interval">⏳ Khoảng thời gian cập nhật nền</string>
     <string name="background_update_interval_subtitle">Cập nhật widget định kỳ; 0 để tắt</string>
     <string name="background_update_interval_off">Tắt</string>
     <string name="background_update_interval_one_hour">1h</string>
-    <string name="update_every_half_second">Mỗi 0,5 giây</string>
-    <string name="update_every_second">Mỗi 1 giây</string>
-    <string name="update_every_two_seconds">Mỗi 2 giây</string>
+    <string name="update_every_half_second">0,5 giây</string>
+    <string name="update_every_second">1 giây</string>
+    <string name="update_every_two_seconds">2 giây</string>
     <string name="use_super_battery_counter">Sử dụng bộ đếm Super Battery</string>
     <string name="use_super_battery_counter_subtitle">Tính % pin từ điện áp thực tế thay vì dùng % từ HĐH</string>
     <string name="hardware_preferences">⚙️ Cấu hình sâu</string>
@@ -184,4 +186,6 @@
     <string name="btn_save">Lưu</string>
     <string name="btn_cancel">Hủy</string>
     <string name="hotspot_root_required">Yêu cầu quyền Root để thực thi lệnh iptables</string>
+    <string name="mini_square">Mini Square</string>
+    <string name="author_name">WitherBoyMCW</string>
 </resources>

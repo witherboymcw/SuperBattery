@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <string name="app_name">Super Battery</string>
     <string name="battery_widget_name">Juice Aura Check</string>
     <string name="battery_details_widget_name">Battery &amp; Heat Check</string>
 
 
     <string name="calendar_widget_name">Calendar</string>
+    <string name="super_widget_name">Super Widget</string>
     <string name="appwidget_text">SKIBIDI</string>
     <string name="add_widget">Drop! Hot brotato!</string>
     <string name="app_widget_description">Juice level and raw voltage flexing</string>
@@ -55,15 +57,15 @@
     <string name="update_dashboard_faster">Spam update dashboard (drains juicer)</string>
     <string name="settings">Tweaks</string>
     <string name="language_subtitle">Pick yo mama tongue</string>
-    <string name="update_frequency">⏱️ Ping Speed</string>
+    <string name="update_frequency">⏱️ Ping Interval</string>
     <string name="update_frequency_subtitle">How fast lore drops</string>
     <string name="background_update_interval">⏳ Background Ping Interval</string>
     <string name="background_update_interval_subtitle">Widget lore drop timer; 0 turns it off</string>
     <string name="background_update_interval_off">Off</string>
     <string name="background_update_interval_one_hour">1h</string>
-    <string name="update_every_half_second">Sweaty mode (0.5s)</string>
-    <string name="update_every_second">Locked in (1s)</string>
-    <string name="update_every_two_seconds">Chilling in Ohio (2s)</string>
+    <string name="update_every_half_second">Sweaty mode</string>
+    <string name="update_every_second">Locked in</string>
+    <string name="update_every_two_seconds">Chilling in Ohio</string>
     <string name="use_super_battery_counter">Use Super Battery raw juice</string>
     <string name="use_super_battery_counter_subtitle">Trust raw juice voltage over phone NPC math</string>
     <string name="hardware_preferences">⚙️ Skibidi Tweak</string>
@@ -189,4 +191,6 @@
     <string name="btn_save">Save</string>
     <string name="btn_cancel">Nah</string>
     <string name="hotspot_root_required">Root power needed to block bros</string>
+    <string name="mini_square">Mini Square</string>
+    <string name="author_name">WitherBoyMCW</string>
 </resources>

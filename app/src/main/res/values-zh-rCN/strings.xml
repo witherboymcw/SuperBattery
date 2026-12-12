@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">大电池</string>
     <string name="battery_widget_name">电池状态</string>
     <string name="battery_details_widget_name">电池详情</string>
     <string name="calendar_widget_name">日历</string>
+    <string name="super_widget_name">大组件</string>
     <string name="appwidget_text">示例</string>
     <string name="add_widget">添加小组件</string>
     <string name="app_widget_description">电池电量百分比与电压</string>
@@ -25,7 +27,7 @@
     <string name="grant_notification_access">开启通知读取权限</string>
     <string name="manage_notification_access">🔑 通知读取权限</string>
     <string name="notification_access_settings_unavailable">无法在此设备上打开通知读取权限设置。</string>
-    <string name="notification_listener_label">Super Battery 客户端计数器</string>
+    <string name="notification_listener_label">大电池客户端计数器</string>
     <string name="dashboard_title">仪表盘</string>
     <string name="metric_battery">电池</string>
     <string name="network_stats">网络</string>
@@ -51,7 +53,7 @@
     <string name="update_every_half_second">每 0.5 秒</string>
     <string name="update_every_second">每 1 秒</string>
     <string name="update_every_two_seconds">每 2 秒</string>
-    <string name="use_super_battery_counter">使用 Super Battery 计数器</string>
+    <string name="use_super_battery_counter">使用大电池计数器</string>
     <string name="use_super_battery_counter_subtitle">使用原始电压计算百分比而非系统报告</string>
     <string name="hardware_preferences">⚙️ 高级偏好设置</string>
     <string name="hardware_preferences_subtitle">仅在明确了解操作后果时修改</string>
@@ -173,4 +175,6 @@
     <string name="btn_save">保存</string>
     <string name="btn_cancel">取消</string>
     <string name="hotspot_root_required">需要 Root 权限以修改防火墙规则</string>
+    <string name="mini_square">小口</string>
+    <string name="author_name">小黑子</string>
 </resources>
