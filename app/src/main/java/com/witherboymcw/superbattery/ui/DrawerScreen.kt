@@ -224,7 +224,7 @@ open class DrawerScreen(
 
     private fun resolveActionButton(activity: ComponentActivity): View? {
         actionButtonId ?: return null
-        return activity.findViewById<View>(actionButtonId)
+        return activity.findViewById(actionButtonId)
             ?: (activity as? SettingsHost)?.settingsActionButton
     }
 

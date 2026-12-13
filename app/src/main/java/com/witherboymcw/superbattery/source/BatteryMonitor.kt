@@ -55,7 +55,7 @@ class BatteryMonitor(
 
         private fun normalizeMv(raw: Int): Int? {
             val mv = if (raw > 100_000) raw / 1000 else raw
-            return mv.takeIf { it in 1..20_000 }
+            return mv.takeIf { it in (1..20_000) }
         }
 
         private const val ROOT_CACHE_TTL_MS = 5_000L
@@ -64,9 +64,9 @@ class BatteryMonitor(
         @Volatile private var rootSnapshot: RootSnapshot? = null
 
         private fun cachedReading(maxAgeMs: Long): BatteryInfo? {
-            val cached = rootSnapshot ?: return null
-            val age = SystemClock.elapsedRealtime() - cached.timestamp
-            return cached.info.takeIf { it.voltageMv > 0 && it.level >= 0 && age in 0 until maxAgeMs }
+            val (info, timestamp) = rootSnapshot ?: return null
+            val age = SystemClock.elapsedRealtime() - timestamp
+            return info.takeIf { (it.voltageMv > 0) && (it.level >= 0) && (age in 0 until maxAgeMs) }
         }
     }
 
@@ -127,7 +127,7 @@ class BatteryMonitor(
                 val sysfs = PersistentRootShell.readSysfsBattery() ?: return@withLock
                 val batteryIntent = intent ?: getBatteryIntent(context)
                 val rawMv = sysfs.voltageMv
-                val systemLevel = if (sysfs.capacityInt in 0..100) sysfs.capacityInt else (batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1)
+                val systemLevel = if (sysfs.capacityInt in (0..100)) sysfs.capacityInt else (batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1)
                 val isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(context)
                 val finalLevel = BatteryMath.getBatteryPercentage(isUseSuperBattery, systemLevel, 100, rawMv)
 
@@ -164,13 +164,13 @@ class BatteryMonitor(
         liveMv: Int? = null,
     ): BatteryInfo {
         val systemMv = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-        val rawVoltageMv = liveMv ?: if (readHardware && canReadVoltage) readVoltageMv(voltageFile, systemMv) else systemMv
+        val rawVoltageMv = liveMv ?: if ((readHardware) && canReadVoltage) readVoltageMv(voltageFile, systemMv) else systemMv
         val tempRaw = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
         val temperatureC = tempRaw / 10f
         val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
         val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+        val isCharging = (status == BatteryManager.BATTERY_STATUS_CHARGING) ||
                 status == BatteryManager.BATTERY_STATUS_FULL
 
         val isUseSuper = SettingsHelper.isUseSuperBatteryCounter(context)

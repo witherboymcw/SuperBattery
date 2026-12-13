@@ -127,8 +127,8 @@ class HistoryGraphView @JvmOverloads constructor(
         val numPoints = points.size
         var idx = 0
         while (idx < numPoints) {
-            val s = points[idx]
-            val transformed = valueTransform?.apply(s.value) ?: s.value
+            val (_, value) = points[idx]
+            val transformed = valueTransform?.apply(value) ?: value
             transformedValues[idx] = transformed
             if (valueColor != null) {
                 sampleColors[idx] = valueColor.color(transformed)
@@ -204,7 +204,7 @@ class HistoryGraphView @JvmOverloads constructor(
         val strokeInset = linePaint.strokeWidth / 2f + 2f * density
         val top = paddingTop + labelHeight / 2f + strokeInset
         val bottom = height - paddingBottom - labelHeight * 0.75f - strokeInset - 4f * density
-        if (right <= left || bottom <= top) return
+        if ((right <= left) || (bottom <= top)) return
 
         val plotWidth = right - left
 
@@ -238,7 +238,7 @@ class HistoryGraphView @JvmOverloads constructor(
         // X-axis ruler ticks and grid lines
         var secondsAgo = 0L
         while (secondsAgo <= TIME_WINDOW_SECONDS) {
-            val x = right - (secondsAgo.toFloat() / TIME_WINDOW_SECONDS) * plotWidth
+            val x = right - ((secondsAgo.toFloat() / TIME_WINDOW_SECONDS) * plotWidth)
             val isMajor = secondsAgo % MAJOR_TICK_SECONDS == 0L
             if (isMajor) {
                 canvas.drawLine(x, top, x, bottom, majorGridPaint)
@@ -266,11 +266,11 @@ class HistoryGraphView @JvmOverloads constructor(
             for (i in 1..3) {
                 val fraction = i / 4f
                 val y = top + (bottom - top) * fraction
-                val baseline = y - (fontMetrics.ascent + fontMetrics.descent) / 2f
+                val baseline = y - ((fontMetrics.ascent + fontMetrics.descent) / 2f)
                 canvas.drawText(axis.labels[i], labelX, baseline, textPaint)
             }
-            val maxLabelBaseline = top - (fontMetrics.ascent + fontMetrics.descent) / 2f
-            val minLabelBaseline = bottom - (fontMetrics.ascent + fontMetrics.descent) / 2f
+            val maxLabelBaseline = top - ((fontMetrics.ascent + fontMetrics.descent) / 2f)
+            val minLabelBaseline = bottom - ((fontMetrics.ascent + fontMetrics.descent) / 2f)
             canvas.drawText(axis.labels[0], labelX, maxLabelBaseline, textPaint)
             if (!suppressMinYLabel) {
                 canvas.drawText(axis.labels[4], labelX, minLabelBaseline, textPaint)
@@ -303,7 +303,7 @@ class HistoryGraphView @JvmOverloads constructor(
 
         if (visibleCount == 0) {
             val textX = left + (plotWidth - waitingForSamplesTextWidth) / 2f
-            val textY = top + plotHeight / 2f - (fontMetrics.ascent + fontMetrics.descent) / 2f
+            val textY = top + (plotHeight / 2f) - ((fontMetrics.ascent + fontMetrics.descent) / 2f)
             canvas.drawText(waitingForSamplesText, textX, textY, textPaint)
             return
         }
@@ -312,9 +312,9 @@ class HistoryGraphView @JvmOverloads constructor(
         val boundDiff = axis.upper - lowerBound
 
         if (visibleCount == 1) {
-            val sample = points[startIndex]
+            val (timestampMs, _) = points[startIndex]
             val transformedValue = transformedValues[startIndex]
-            val x = left + ((sample.timestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth
+            val x = left + (((timestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth)
             val norm = ((transformedValue - lowerBound) / boundDiff).coerceIn(0f, 1f)
             val y = bottom - norm * plotHeight
             pointPaint.color = if (hasCustomColors) sampleColors[startIndex] else linePaint.color
@@ -324,9 +324,9 @@ class HistoryGraphView @JvmOverloads constructor(
                 renderPath.reset()
                 var i = startIndex
                 while (i <= endIndex) {
-                    val sample = points[i]
+                    val (timestampMs, _) = points[i]
                     val transformedValue = transformedValues[i]
-                    val x = left + ((sample.timestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth
+                    val x = left + (((timestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth)
                     val norm = ((transformedValue - lowerBound) / boundDiff).coerceIn(0f, 1f)
                     val y = bottom - norm * plotHeight
                     if (i == startIndex) {
@@ -340,13 +340,13 @@ class HistoryGraphView @JvmOverloads constructor(
             } else {
                 var i = startIndex + 1
                 while (i <= endIndex) {
-                    val prevS = points[i - 1]
-                    val currS = points[i]
+                    val (prevTimestampMs, _) = points[i - 1]
+                    val (currTimestampMs, _) = points[i]
                     val prevTransformed = transformedValues[i - 1]
                     val currTransformed = transformedValues[i]
-                    val prevX = left + ((prevS.timestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth
+                    val prevX = left + (((prevTimestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth)
                     val prevY = bottom - (((prevTransformed - lowerBound) / boundDiff).coerceIn(0f, 1f)) * plotHeight
-                    val currX = left + ((currS.timestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth
+                    val currX = left + (((currTimestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth)
                     val currY = bottom - (((currTransformed - lowerBound) / boundDiff).coerceIn(0f, 1f)) * plotHeight
 
                     linePaint.color = sampleColors[i]
@@ -356,9 +356,9 @@ class HistoryGraphView @JvmOverloads constructor(
             }
 
             // Single dot on newest sample
-            val lastSample = points[endIndex]
+            val (lastTimestampMs, _) = points[endIndex]
             val lastTransformed = transformedValues[endIndex]
-            val lastX = left + ((lastSample.timestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth
+            val lastX = left + (((lastTimestampMs - windowStart).toFloat() / TIME_WINDOW_MS) * plotWidth)
             val lastY = bottom - (((lastTransformed - lowerBound) / boundDiff).coerceIn(0f, 1f)) * plotHeight
             pointPaint.color = if (hasCustomColors) sampleColors[endIndex] else linePaint.color
             canvas.drawCircle(lastX, lastY, linePaint.strokeWidth * 1.5f, pointPaint)
@@ -369,7 +369,7 @@ class HistoryGraphView @JvmOverloads constructor(
         private const val TIME_WINDOW_MS = MetricHistoryManager.VISIBLE_WINDOW_MS
         private const val TIME_WINDOW_SECONDS = TIME_WINDOW_MS / 1_000L
         private const val MAJOR_TICK_SECONDS = 20
-        private const val TIME_LABEL_COUNT = (TIME_WINDOW_MS / 1_000 / MAJOR_TICK_SECONDS).toInt()
+        private const val TIME_LABEL_COUNT = ((TIME_WINDOW_MS / 1_000) / MAJOR_TICK_SECONDS).toInt()
     }
 }
 
@@ -397,7 +397,7 @@ internal class GraphAxisLabels {
         locale = language
         val format = "%.${precision.coerceAtLeast(0)}f"
         for (i in labels.indices) {
-            val value = if (i == labels.lastIndex) lower else upper - (upper - lower) * (i / 4f)
+            val value = if (i == labels.lastIndex) lower else upper - ((upper - lower) * (i / 4f))
             labels[i] = String.format(language, format, value) + unit
         }
         return true
@@ -418,24 +418,24 @@ internal fun selectGraphPoints(
     val start = nowMs - window
     var first = 0
     while (first < ordered.size && ordered[first].timestampMs < start) first++
-    if (first == ordered.size || ordered[first].timestampMs > nowMs) return
+    if ((first == ordered.size) || (ordered[first].timestampMs > nowMs)) return
 
     // Keep the nearest offscreen point separate from the first visible pixel column.
-    if (first > 0 && ordered[first].timestampMs > start) output.add(ordered[first - 1])
-    if (width <= 0 || ordered.size - first <= width) {
+    if ((first > 0) && (ordered[first].timestampMs > start)) output.add(ordered[first - 1])
+    if ((width <= 0) || (ordered.size - first <= width)) {
         while (first < ordered.size && ordered[first].timestampMs <= nowMs) {
             output.add(ordered[first++])
         }
         return
     }
     while (first < ordered.size && ordered[first].timestampMs <= nowMs) {
-        val column = (ordered[first].timestampMs - start) * width / window
+        val column = ((ordered[first].timestampMs - start) * width) / window
         var low = first
         var high = first
         var next = first + 1
         while (next < ordered.size) {
             val point = ordered[next]
-            if (point.timestampMs > nowMs || (point.timestampMs - start) * width / window != column) break
+            if ((point.timestampMs > nowMs) || (((point.timestampMs - start) * width) / window != column)) break
             if (point.value < ordered[low].value) low = next
             if (point.value > ordered[high].value) high = next
             next++

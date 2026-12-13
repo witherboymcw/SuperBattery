@@ -18,8 +18,6 @@ fun Context.dp(value: Float): Float {
     )
 }
 
-fun Context.dp(value: Int): Float = dp(value.toFloat())
-
 fun View.dp(value: Float): Float {
     return TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP,
@@ -41,7 +39,7 @@ fun Context.getDisplayRotationCompat(): Int {
 
 fun View.getDisplayRotationCompat(): Int {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        display?.rotation ?: context.getDisplayRotationCompat()
+        display.rotation
     } else {
         context.getDisplayRotationCompat()
     }

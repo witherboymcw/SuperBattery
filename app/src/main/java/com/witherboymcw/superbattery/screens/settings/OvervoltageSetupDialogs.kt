@@ -26,7 +26,8 @@ internal class OvervoltageSetupDialogs(
                 .setItems(labels) { dialog, index ->
                     dialog.dismiss()
                     val option = batteryTypeOptions[index]
-                    if (AppPreferences.isKnownBatteryType(option.value)) {
+                    val (_, value, _, _) = option
+                    if (AppPreferences.isKnownBatteryType(value)) {
                         onBatteryTypeSelected(option)
                     } else {
                         showModdedBatteryQuestion()

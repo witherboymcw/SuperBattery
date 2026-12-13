@@ -78,7 +78,7 @@ class ConnectivityMonitor {
         return try {
             val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
             val adapter = bm?.adapter ?: @Suppress("DEPRECATION") BluetoothAdapter.getDefaultAdapter()
-            adapter != null && adapter.isEnabled
+            (adapter != null) && adapter.isEnabled
         } catch (e: Exception) {
             Log.w(TAG, "Failed to query Bluetooth state", e)
             false
@@ -90,7 +90,7 @@ class ConnectivityMonitor {
             val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
             val hasPermission = Permissions.isPhoneStateEnabled(context)
 
-            if (tm != null && hasPermission) {
+            if ((tm != null) && hasPermission) {
                 tm.simState == TelephonyManager.SIM_STATE_READY
             } else {
                 false

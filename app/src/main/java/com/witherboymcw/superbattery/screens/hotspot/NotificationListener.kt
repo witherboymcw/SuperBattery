@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Context.MODE_PRIVATE
 import androidx.core.content.edit
 import android.content.Intent
 import android.content.IntentFilter
@@ -199,8 +200,8 @@ class HotspotNotificationListener : NotificationListenerService() {
 
             val newStatus = statuses.maxByOrNull { status ->
                 when (status) {
-                    is HotspotState.ON_CONNECTED -> 2
-                    is HotspotState.ON_EMPTY -> 1
+                    is HotspotState.OnConnected -> 2
+                    is HotspotState.OnEmpty -> 1
                     is HotspotState.OFF -> 0
                 }
             } ?: HotspotState.OFF
@@ -221,6 +222,7 @@ class HotspotNotificationListener : NotificationListenerService() {
         val titleCharSeq = try { extras.getCharSequence(Notification.EXTRA_TITLE) } catch (e: Exception) { Log.w(TAG, "Failed to read notification title", e); null }
         val bigTitleCharSeq = try { extras.getCharSequence(Notification.EXTRA_TITLE_BIG) } catch (e: Exception) { Log.w(TAG, "Failed to read expanded notification title", e); null }
         val notificationTitle = listOfNotNull(titleCharSeq, bigTitleCharSeq)
+            .asSequence()
             .filter { it.isNotBlank() }
             .joinToString(" ")
 
@@ -333,8 +335,8 @@ class HotspotNotificationListener : NotificationListenerService() {
 
         sealed class HotspotState {
             data object OFF : HotspotState()
-            data object ON_EMPTY : HotspotState()
-            data class ON_CONNECTED(val clients: Int) : HotspotState()
+            data object OnEmpty : HotspotState()
+            data class OnConnected(val clients: Int) : HotspotState()
         }
 
         var currentStatus: HotspotState = HotspotState.OFF
@@ -352,23 +354,23 @@ class HotspotNotificationListener : NotificationListenerService() {
             val changed = loadCurrentStatus(context) != status
             if (!changed) return false
             currentStatus = status
-            context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).edit {
+            context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE).edit {
                 putString(KEY_STATE, when (status) {
                     HotspotState.OFF -> "off"
-                    HotspotState.ON_EMPTY -> "on_empty"
-                    is HotspotState.ON_CONNECTED -> "on_connected"
+                    HotspotState.OnEmpty -> "on_empty"
+                    is HotspotState.OnConnected -> "on_connected"
                 },)
-                putInt(KEY_CLIENTS, (status as? HotspotState.ON_CONNECTED)?.clients ?: 0)
+                putInt(KEY_CLIENTS, (status as? HotspotState.OnConnected)?.clients ?: 0)
             }
             return true
         }
 
         @Synchronized
         internal fun loadCurrentStatus(context: Context): HotspotState {
-            val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+            val preferences = context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
             val status = when (preferences.getString(KEY_STATE, "off")) {
-                "on_empty" -> HotspotState.ON_EMPTY
-                "on_connected" -> HotspotState.ON_CONNECTED(preferences.getInt(KEY_CLIENTS, 0).coerceAtLeast(0))
+                "on_empty" -> HotspotState.OnEmpty
+                "on_connected" -> HotspotState.OnConnected(preferences.getInt(KEY_CLIENTS, 0).coerceAtLeast(0))
                 else -> HotspotState.OFF
             }
             currentStatus = status

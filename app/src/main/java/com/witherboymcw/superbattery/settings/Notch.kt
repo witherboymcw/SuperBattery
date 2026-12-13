@@ -128,12 +128,11 @@ class Notch(private val activity: MainActivity) {
                     max = NotchAwareness.MAX_NOTCH_RADIUS.toInt(),
                     valueFormatter = { value -> activity.getString(R.string.summary_notch_size, value) },
                     onProgressUpdate = {},
-                    onCommit = { value ->
-                        AppPreferences.setNotchRadius(activity, value.toFloat())
-                        syncSeekBars()
-                        NotchAwareness.updateAllHeaders(activity)
-                    },
-                )
+                ) { value ->
+                    AppPreferences.setNotchRadius(activity, value.toFloat())
+                    syncSeekBars()
+                    NotchAwareness.updateAllHeaders(activity)
+                }
             }
 
             pillControls?.let {
@@ -145,12 +144,11 @@ class Notch(private val activity: MainActivity) {
                     max = NotchAwareness.MAX_NOTCH_PILL_WIDTH.toInt(),
                     valueFormatter = { value -> activity.getString(R.string.summary_notch_pill, value) },
                     onProgressUpdate = {},
-                    onCommit = { value ->
-                        AppPreferences.setNotchPillWidth(activity, value.toFloat())
-                        syncSeekBars()
-                        NotchAwareness.updateAllHeaders(activity)
-                    },
-                )
+                ) { value ->
+                    AppPreferences.setNotchPillWidth(activity, value.toFloat())
+                    syncSeekBars()
+                    NotchAwareness.updateAllHeaders(activity)
+                }
             }
 
             btnSetNotchPos?.setOnClickListener {

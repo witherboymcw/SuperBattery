@@ -34,13 +34,11 @@ internal fun checkGuaranteedOledConditions(
     supportedHdrTypesCount: Int,
     isAodSupported: Boolean,
 ): Boolean {
-    if (hasFingerprint && hasUdfps) {
-        return true
-    }
-    return isWideColorGamut &&
-            desiredMinLuminance == 0.0f &&
-            supportedHdrTypesCount >= 2 &&
-            isAodSupported
+    return (hasFingerprint && hasUdfps) ||
+            (isWideColorGamut &&
+                    (desiredMinLuminance == 0.0f) &&
+                    (supportedHdrTypesCount >= 2) &&
+                    isAodSupported)
 }
 
 /**
@@ -85,7 +83,7 @@ object OledDetector {
             wide,
             hdrCapabilities?.desiredMinLuminance,
             supportedHdrTypes?.size ?: 0,
-            doze || configDoze,
+            (doze || configDoze),
         )
     }
 }

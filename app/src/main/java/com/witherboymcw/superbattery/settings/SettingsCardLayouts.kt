@@ -40,21 +40,21 @@ internal object SettingsCardLayouts {
             ?.findViewById<LinearLayout>(R.id.card_simple_string_inputs_container)
             ?.id = R.id.discord_ping_info_inputs_container
 
-        SimpleCheckboxCard.populateRows(activity.findViewById(R.id.dropdown_super_permissions), listOf(
+        SimpleCheckboxCard.populateRows(activity.findViewById<LinearLayout>(R.id.dropdown_super_permissions), listOf(
             R.id.cb_permission_post_notifications to R.string.perm_post_notifications,
             R.id.cb_permission_notification_access to R.string.perm_notification_access,
             R.id.cb_permission_phone_state to R.string.perm_phone_state,
             R.id.cb_permission_overlay to R.string.perm_overlay,
         ),)
 
-        SimpleCheckboxCard.populateRows(activity.findViewById(R.id.dropdown_discord_warnings), listOf(
+        SimpleCheckboxCard.populateRows(activity.findViewById<LinearLayout>(R.id.dropdown_discord_warnings), listOf(
             R.id.cb_discord_notify_low_battery to R.string.discord_notify_low_battery,
             R.id.cb_discord_notify_full_battery to R.string.discord_notify_full_battery,
             R.id.cb_discord_notify_overheated_battery to R.string.discord_notify_overheated_battery,
             R.id.cb_discord_notify_overvoltaged_battery to R.string.discord_notify_overvoltaged_battery,
         ),)
 
-        SimpleCheckboxCard.populateRows(activity.findViewById(R.id.dropdown_hardware_preferences), listOf(
+        SimpleCheckboxCard.populateRows(activity.findViewById<LinearLayout>(R.id.dropdown_hardware_preferences), listOf(
             R.id.cb_use_super_battery to R.string.use_super_battery_counter,
             R.id.cb_root_override_system_battery to R.string.root_override_system_battery,
             R.id.cb_dual_cell_battery to R.string.dual_serial_cell_battery,

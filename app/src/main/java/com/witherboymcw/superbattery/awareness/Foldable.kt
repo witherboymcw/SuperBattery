@@ -32,8 +32,8 @@ object FoldableAwareness {
                 pm.hasSystemFeature("android.hardware.type.foldable")
 
         val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
-        val hasHingeSensor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                sm?.getDefaultSensor(Sensor.TYPE_HINGE_ANGLE) != null
+        val hasHingeSensor = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) &&
+                (sm?.getDefaultSensor(Sensor.TYPE_HINGE_ANGLE) != null)
 
         return hasHingeFeature || hasHingeSensor
     }

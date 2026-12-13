@@ -258,37 +258,35 @@ internal class SettingsViewController : DrawerScreen(
                 CheckboxItemSpec(
                     checkBox = cbLowBattery,
                     initialChecked = isLowBatt,
-                    onCheckedChange = { isChecked ->
-                        AppPreferences.setDiscordNotifyLowBatteryEnabled(activity, isChecked)
-                    },
-                ),
+                ) { isChecked ->
+                    AppPreferences.setDiscordNotifyLowBatteryEnabled(activity, isChecked)
+                },
                 CheckboxItemSpec(
                     checkBox = cbFullBattery,
                     initialChecked = isFullBatt,
-                    onCheckedChange = { isChecked ->
-                        AppPreferences.setDiscordNotifyFullBatteryEnabled(activity, isChecked)
-                    },
-                ),
+                ) { isChecked ->
+                    AppPreferences.setDiscordNotifyFullBatteryEnabled(activity, isChecked)
+                },
                 CheckboxItemSpec(
                     checkBox = cbOverheatedBattery,
                     initialChecked = AppPreferences.isDiscordNotifyOverheatedBatteryEnabled(activity),
-                    onCheckedChange = { AppPreferences.setDiscordNotifyOverheatedBatteryEnabled(activity, it) },
-                ),
+                ) {
+                    AppPreferences.setDiscordNotifyOverheatedBatteryEnabled(activity, it)
+                },
                 CheckboxItemSpec(
                     checkBox = cbOvervoltagedBattery,
                     initialChecked = AppPreferences.isDiscordNotifyOvervoltagedBatteryEnabled(activity),
-                    onCheckedChange = { enabled ->
-                        if (enabled && !AppPreferences.isKnownBatteryType(AppPreferences.getBatteryType(activity))) {
-                            // Leave it off throughout the wizard, including Back and outside-tap cancellation.
-                            AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, enabled = false)
-                            syncOvervoltageWarning(activity)
-                            setup.showBatteryTypePicker()
-                        } else {
-                            AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, enabled)
-                            syncOvervoltageWarning(activity)
-                        }
-                    },
-                ),
+                ) { enabled ->
+                    if (enabled && !AppPreferences.isKnownBatteryType(AppPreferences.getBatteryType(activity))) {
+                        // Leave it off throughout the wizard, including Back and outside-tap cancellation.
+                        AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, enabled = false)
+                        syncOvervoltageWarning(activity)
+                        setup.showBatteryTypePicker()
+                    } else {
+                        AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, enabled)
+                        syncOvervoltageWarning(activity)
+                    }
+                },
             )
 
             SimpleCheckboxCard.bind(

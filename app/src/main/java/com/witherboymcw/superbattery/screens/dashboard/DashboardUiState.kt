@@ -50,5 +50,5 @@ data class DashboardUiState(
     val batteryScale: Int = -1,
 ) {
     val ramPercent: Int
-        get() = if (totalRamMb > 0) (usedRamMb * 100 / totalRamMb).toInt().coerceIn(0, 100) else 0
+        get() = if (totalRamMb > 0) ((usedRamMb * 100) / totalRamMb).toInt().coerceIn(0, 100) else 0
 }

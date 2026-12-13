@@ -11,31 +11,13 @@ import java.util.Locale
 /**
  * Metadata representation for supported application languages.
  */
-enum class SupportedLanguage(
-    val tag: String,
-    val languageCode: String,
-    val batteryRingMaxSweep: Float,
-) {
-    SYSTEM(AppPreferences.DEFAULT_LANGUAGE, "system", 270f),
-    VIETNAMESE("vi", "vi", 360f),
-    CHINESE_SIMPLIFIED("zh-CN", "zh", 360f),
-    ENGLISH_US("en-US", "en", 270f),
-    ENGLISH_UK("en-GB", "en", 270f),
-    BRAINROT("art", "art", 360f);
-
-    companion object {
-        fun fromLanguageCode(code: String?): SupportedLanguage {
-            if (code.isNullOrEmpty()) return SYSTEM
-            val lower = code.lowercase()
-            return when {
-                lower == "vi" -> VIETNAMESE
-                lower.startsWith("zh") -> CHINESE_SIMPLIFIED
-                lower == "art" -> BRAINROT
-                lower.startsWith("en") -> ENGLISH_US
-                else -> SYSTEM
-            }
-        }
-    }
+enum class SupportedLanguage(val tag: String) {
+    SYSTEM(AppPreferences.DEFAULT_LANGUAGE),
+    VIETNAMESE("vi"),
+    CHINESE_SIMPLIFIED("zh-CN"),
+    ENGLISH_US("en-US"),
+    ENGLISH_UK("en-GB"),
+    BRAINROT("art"),
 }
 
 /**
@@ -67,7 +49,9 @@ object LocaleManager {
     fun ensureInitialLanguage(context: Context) {
         val savedLang = AppPreferences.getAppLanguage(context)
         val normalizedLang = normalizeLanguageTag(savedLang)
-        if (normalizedLang == SupportedLanguage.SYSTEM.tag && savedLang != SupportedLanguage.SYSTEM.tag) {
+        if ((normalizedLang == SupportedLanguage.SYSTEM.tag) &&
+            (savedLang != SupportedLanguage.SYSTEM.tag)
+        ) {
             AppPreferences.setAppLanguage(context, SupportedLanguage.SYSTEM.tag)
         }
 

@@ -47,9 +47,9 @@ class DashboardViewModel(
         
         val size = voltageHistory.size
         for (i in 0 until size) {
-            val sample = voltageHistory[i]
-            if (sample.timestampMs < visibleStart) continue
-            val v = sample.value
+            val (timestampMs, value) = voltageHistory[i]
+            if (timestampMs < visibleStart) continue
+            val v = value
             when {
                 v > 4250f -> {
                     hasPointAbove4250 = true
@@ -90,7 +90,7 @@ class DashboardViewModel(
         val voltageMv = batteryInfo.voltageMv
         val temperatureC = batteryInfo.temperatureC
 
-        val batteryPercent = if (voltageMv > 0 || !isUseSuperBattery) {
+        val batteryPercent = if ((voltageMv > 0) || !isUseSuperBattery) {
             batteryInfo.level
         } else null
 
@@ -105,7 +105,7 @@ class DashboardViewModel(
 
         val voltageTitleRes = when {
             isWattsPositive -> R.string.charging_true
-            batteryInfo.isPluggedIn && hasPowerInfo && signedWatts <= 0f -> R.string.not_charging
+            batteryInfo.isPluggedIn && hasPowerInfo && (signedWatts <= 0f) -> R.string.not_charging
             else -> R.string.voltage_title
         }
 

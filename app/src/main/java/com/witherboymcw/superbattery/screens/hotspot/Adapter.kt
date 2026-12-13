@@ -87,7 +87,7 @@ class HotspotClientAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return if (hasHeader && position == 0) VIEW_TYPE_HEADER else VIEW_TYPE_CLIENT
+        return if ((hasHeader) && (position == 0)) VIEW_TYPE_HEADER else VIEW_TYPE_CLIENT
     }
 
     override fun getItemCount(): Int {

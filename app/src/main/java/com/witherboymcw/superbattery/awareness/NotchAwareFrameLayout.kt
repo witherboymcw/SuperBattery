@@ -175,7 +175,9 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
                     ensureRecyclerViewScrollListener(child)
                     for (j in 0 until child.childCount) {
                         val card = child.getChildAt(j)
-                        if (card.id == R.id.tv_hotspot_title || card.findViewById<View>(R.id.tv_hotspot_title) != null) continue
+                        if (card.id == R.id.tv_hotspot_title) continue
+                        val hotspotTitle: View? = card.findViewById(R.id.tv_hotspot_title)
+                        if (hotspotTitle != null) continue
                         val lp = card.layoutParams as? MarginLayoutParams
                         if (lp != null && lp.rightMargin != reductionPx) {
                             lp.rightMargin = reductionPx
@@ -218,7 +220,9 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
                 is RecyclerView -> {
                     for (j in 0 until child.childCount) {
                         val card = child.getChildAt(j)
-                        if (card.id == R.id.tv_settings_title || card.id == R.id.tv_hotspot_title || card.findViewById<View>(R.id.tv_hotspot_title) != null) continue
+                        if (card.id == R.id.tv_settings_title || card.id == R.id.tv_hotspot_title) continue
+                        val hotspotTitle: View? = card.findViewById(R.id.tv_hotspot_title)
+                        if (hotspotTitle != null) continue
                         card.translationX = 0f
                         val lp = card.layoutParams as? MarginLayoutParams
                         if (lp != null && lp.rightMargin != 0) {

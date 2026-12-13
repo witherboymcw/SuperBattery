@@ -10,7 +10,6 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -205,7 +204,7 @@ internal class StandbyViewController : DrawerScreen(
         (activity as? MainActivity)?.systemBarController?.hideSystemBars()
     }
 
-    fun bind(activity: ComponentActivity, savedInstanceState: Bundle? = null) {
+    fun bind(activity: ComponentActivity) {
         this.activityRef = activity
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
 
@@ -253,7 +252,7 @@ internal class StandbyViewController : DrawerScreen(
         val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
 
         if (!isOpening) {
-            vb?.visibility = View.GONE
+            vb.visibility = View.GONE
             return
         }
 
@@ -265,7 +264,7 @@ internal class StandbyViewController : DrawerScreen(
             unregisterSensors()
             cancelIndicatorAnimations()
 
-            vb?.visibility = View.VISIBLE
+            vb.visibility = View.VISIBLE
             dateContainer?.visibility = View.GONE
             homeIndicatorView?.visibility = View.GONE
             homeIndicatorView?.alpha = 0f
@@ -285,7 +284,7 @@ internal class StandbyViewController : DrawerScreen(
             }
         } else {
             // Normal Standby (Portrait or Landscape)
-            vb?.visibility = View.VISIBLE
+            vb.visibility = View.VISIBLE
             dateContainer?.visibility = View.VISIBLE
 
             val isLandscape = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -326,13 +325,14 @@ internal class StandbyViewController : DrawerScreen(
             }
         }
 
-        val lunar = VietnameseLunarCalendar.fromSolar(dayOfMonth, month, year)
-        val leap = if (lunar.isLeapMonth) localized.getString(R.string.standby_leap_month) else ""
+        val (lunarDay, lunarMonth, lunarYear, isLeapMonth) =
+            VietnameseLunarCalendar.fromSolar(dayOfMonth, month, year)
+        val leap = if (isLeapMonth) localized.getString(R.string.standby_leap_month) else ""
         tvLunarDate?.text = when (lang) {
-            "vi" -> localized.getString(R.string.standby_lunar_format, lunar.day.toString(), lunar.month.toString(),
-                if (leap.isEmpty()) "" else " $leap", VietnameseLunarCalendar.canChiYear(lunar.year),)
-            "zh" -> lunarDateStringChinese(localized, lunar.day, lunar.month, lunar.year, leap)
-            else -> lunarDateStringEnglish(localized, lunar.day, lunar.month, lunar.year, leap)
+            "vi" -> localized.getString(R.string.standby_lunar_format, lunarDay.toString(), lunarMonth.toString(),
+                if (leap.isEmpty()) "" else " $leap", VietnameseLunarCalendar.canChiYear(lunarYear),)
+            "zh" -> lunarDateStringChinese(localized, lunarDay, lunarMonth, lunarYear, leap)
+            else -> lunarDateStringEnglish(localized, lunarDay, lunarMonth, lunarYear, leap)
         }
         updateLunarTextColor()
     }

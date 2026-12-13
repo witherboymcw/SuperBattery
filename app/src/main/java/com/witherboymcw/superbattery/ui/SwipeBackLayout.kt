@@ -144,13 +144,11 @@ open class SwipeBackFrameLayout @JvmOverloads constructor(
                             val clampedDy = (-dragDy * swipeSensitivity).coerceAtLeast(0f)
                             val heightVal = height.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                             val activity = context as? Activity
-                            val isMiniSquare = activity != null && FoldableAwareness.isMiniSquareMode(activity)
+                            val isMiniSquare = (activity != null) && FoldableAwareness.isMiniSquareMode(activity)
                             val threshold = gestureHelper.getSwipeThreshold(context, isMiniSquare)
 
-                            val isFling = if (ev.action == MotionEvent.ACTION_UP) {
-                                val yVelocity = gestureHelper.computeYVelocity(1000)
-                                gestureHelper.isFlingUp(yVelocity)
-                            } else false
+                            val isFling = (ev.action == MotionEvent.ACTION_UP) &&
+                                    gestureHelper.isFlingUp(gestureHelper.computeYVelocity(1000))
 
                             val shouldClose = isFling || clampedDy > heightVal * threshold
                             swipeListener?.onSwipeEnd(shouldClose)
@@ -160,17 +158,15 @@ open class SwipeBackFrameLayout @JvmOverloads constructor(
                             val clampedDx = (rawClampedDx * swipeSensitivity).coerceAtLeast(0f)
                             val widthVal = width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                             val activity = context as? Activity
-                            val isMiniSquare = activity != null && FoldableAwareness.isMiniSquareMode(activity)
+                            val isMiniSquare = (activity != null) && FoldableAwareness.isMiniSquareMode(activity)
                             val threshold = gestureHelper.getSwipeThreshold(context, isMiniSquare)
 
-                            val isFling = if (ev.action == MotionEvent.ACTION_UP) {
-                                val xVelocity = gestureHelper.computeXVelocity(1000)
-                                if (swipeDirection == SWIPE_DIRECTION_LEFT) {
-                                    gestureHelper.isFlingLeft(xVelocity)
-                                } else {
-                                    gestureHelper.isFlingRight(xVelocity)
-                                }
-                            } else false
+                            val isFling = (ev.action == MotionEvent.ACTION_UP) &&
+                                    (if (swipeDirection == SWIPE_DIRECTION_LEFT) {
+                                        gestureHelper.isFlingLeft(gestureHelper.computeXVelocity(1000))
+                                    } else {
+                                        gestureHelper.isFlingRight(gestureHelper.computeXVelocity(1000))
+                                    })
 
                             val shouldClose = isFling || clampedDx > widthVal * threshold
                             swipeListener?.onSwipeEnd(shouldClose)

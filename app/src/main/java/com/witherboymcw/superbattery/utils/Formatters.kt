@@ -15,7 +15,7 @@ object Formatters {
         if (bytes <= 0L) return "0 B"
         var size = bytes.toDouble()
         var unit = 0
-        while (size >= 1024.0 && unit < byteUnits.lastIndex) {
+        while ((size >= 1024.0) && (unit < byteUnits.lastIndex)) {
             size /= 1024.0
             unit++
         }

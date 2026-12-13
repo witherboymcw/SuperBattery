@@ -33,8 +33,8 @@ class AudioRinger {
                 AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
                 else -> AudioManager.RINGER_MODE_NORMAL
             }
-            val needsAccess = target == AudioManager.RINGER_MODE_SILENT &&
-                context.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == false
+            val needsAccess = (target == AudioManager.RINGER_MODE_SILENT) &&
+                (context.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == false)
             audio.ringerMode = if (needsAccess) AudioManager.RINGER_MODE_NORMAL else target
             ToggleResult(audio.ringerMode, needsAccess)
         } catch (e: SecurityException) {

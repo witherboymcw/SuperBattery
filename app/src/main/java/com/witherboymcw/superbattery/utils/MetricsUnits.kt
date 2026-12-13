@@ -2,15 +2,15 @@ package com.witherboymcw.superbattery.utils
 
 import java.util.Locale
 
-enum class TempUnit(val code: String, val symbol: String) {
-    CELSIUS("celsius", "ºC"),
-    FAHRENHEIT("fahrenheit", "ºF"),
-    KELVIN("kelvin", "K");
+enum class TempUnit(val symbol: String) {
+    CELSIUS("ºC"),
+    FAHRENHEIT("ºF"),
+    KELVIN("K");
 
     /** Converts a Celsius value to this unit. */
     fun fromCelsius(tempCelsius: Float): Float = when (this) {
         CELSIUS -> tempCelsius
-        FAHRENHEIT -> tempCelsius * 1.8f + 32f
+        FAHRENHEIT -> (tempCelsius * 1.8f) + 32f
         KELVIN -> tempCelsius + 273.15f
     }
 

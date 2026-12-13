@@ -39,10 +39,10 @@ internal enum class PowerInput(val key: String?) {
                 "wireless/online=1" in lines -> WIRELESS
                 "dock/online=1" in lines -> DOCK
                 "ac/online=1" in lines -> AC
-                "usb/online=1" in lines || "pc_port/online=1" in lines || "usb/present=1" in lines -> USB
-                "battery/status=charging" in lines || "battery/status=full" in lines -> USB
-                "battery/status=discharging" in lines || "battery/status=not charging" in lines -> NONE
-                "usb/present=0" in lines || "usb/online=0" in lines -> NONE
+                ("usb/online=1" in lines) || ("pc_port/online=1" in lines) || ("usb/present=1" in lines) -> USB
+                ("battery/status=charging" in lines) || ("battery/status=full" in lines) -> USB
+                ("battery/status=discharging" in lines) || ("battery/status=not charging" in lines) -> NONE
+                ("usb/present=0" in lines) || ("usb/online=0" in lines) -> NONE
                 else -> null // Never turn a failed read into an unplug event.
             }
         }

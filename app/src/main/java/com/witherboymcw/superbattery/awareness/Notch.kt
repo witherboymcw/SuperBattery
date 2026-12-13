@@ -61,7 +61,7 @@ object NotchAwareness {
 
     fun updateHomeHeaderLayout(activity: MainActivity) {
         if (activity.isFinishing || activity.isDestroyed) return
-        val root = activity.findViewById<View>(R.id.main) ?: return
+        val root: View = activity.findViewById(R.id.main) ?: return
         val homeHeader = activity.findViewById<ViewGroup>(R.id.home_header_container) ?: return
         val leftControls = activity.findViewById<View>(R.id.left_controls_container) ?: return
         val btnSettings = activity.findViewById<View>(R.id.settings_button) ?: return
@@ -97,7 +97,7 @@ object NotchAwareness {
 
     fun updateSettingsHeaderLayout(activity: MainActivity) {
         if (activity.isFinishing || activity.isDestroyed) return
-        val root = activity.findViewById<View>(R.id.main) ?: return
+        val root: View = activity.findViewById(R.id.main) ?: return
         val cardBack = activity.findViewById<View>(R.id.card_settings_back)
             ?: activity.findViewById<View>(R.id.settings_back_button) ?: return
         val tvSettingsTitle = activity.findViewById<TextView>(R.id.tv_settings_title) ?: return
@@ -129,7 +129,7 @@ object NotchAwareness {
 
     fun updateHotspotHeaderLayout(activity: MainActivity) {
         if (activity.isFinishing || activity.isDestroyed) return
-        val root = activity.findViewById<View>(R.id.main) ?: return
+        val root: View = activity.findViewById(R.id.main) ?: return
         val cardBack = activity.findViewById<View>(R.id.card_hotspot_back)
             ?: activity.findViewById<View>(R.id.hotspot_back_button) ?: return
         val tvHotspotTitle = activity.findViewById<TextView>(R.id.tv_hotspot_title) ?: return

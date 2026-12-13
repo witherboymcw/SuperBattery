@@ -61,7 +61,7 @@ class DashboardLayout @JvmOverloads constructor(
         val leftMargin = if (systemGestureInsetLeft > 0) systemGestureInsetLeft.toFloat() else defaultMargin
         val rightMargin = if (systemGestureInsetRight > 0) systemGestureInsetRight.toFloat() else defaultMargin
         val screenW = width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-        return x < leftMargin || x > (screenW - rightMargin)
+        return (x < leftMargin) || (x > (screenW - rightMargin))
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
@@ -210,7 +210,7 @@ class DashboardLayout @JvmOverloads constructor(
                                 val xVelocity = gestureHelper.computeXVelocity(1000)
                                 val currentX = (screenWidth + dragDx).coerceIn(0f, screenWidth)
                                 val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingLeft(xVelocity)
-                                val shouldOpen = isFling || currentX < screenWidth * (1f - threshold)
+                                val shouldOpen = isFling || (currentX < (screenWidth * (1f - threshold)))
                                 dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
                                 swipeListener?.onSwipeEnd(shouldOpen)
                             }
@@ -219,7 +219,7 @@ class DashboardLayout @JvmOverloads constructor(
                                 val xVelocity = gestureHelper.computeXVelocity(1000)
                                 val currentX = (-screenWidth + dragDx).coerceIn(-screenWidth, 0f)
                                 val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingRight(xVelocity)
-                                val shouldOpen = isFling || currentX > -screenWidth * (1f - threshold)
+                                val shouldOpen = isFling || (currentX > (-screenWidth * (1f - threshold)))
                                 dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
                             }
                             SwipeDirection.TOP_TO_STANDBY -> {
@@ -227,7 +227,7 @@ class DashboardLayout @JvmOverloads constructor(
                                 val yVelocity = gestureHelper.computeYVelocity(1000)
                                 val currentY = (-screenHeight + dragDy).coerceIn(-screenHeight, 0f)
                                 val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingDown(yVelocity)
-                                val shouldOpen = isFling || currentY > -screenHeight * (1f - threshold)
+                                val shouldOpen = isFling || (currentY > (-screenHeight * (1f - threshold)))
                                 dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
                             }
                             SwipeDirection.NONE -> Unit

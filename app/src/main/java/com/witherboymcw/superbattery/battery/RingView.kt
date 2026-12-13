@@ -105,8 +105,9 @@ class BatteryRingView @JvmOverloads constructor(
         val hSize = MeasureSpec.getSize(heightMeasureSpec)
 
         val squareSize = when {
-            hMode != MeasureSpec.UNSPECIFIED && hSize > 0 && (wMode == MeasureSpec.UNSPECIFIED || hSize <= wSize) -> hSize
-            wMode != MeasureSpec.UNSPECIFIED && wSize > 0 -> wSize
+            (hMode != MeasureSpec.UNSPECIFIED) && (hSize > 0) &&
+                ((wMode == MeasureSpec.UNSPECIFIED) || (hSize <= wSize)) -> hSize
+            (wMode != MeasureSpec.UNSPECIFIED) && (wSize > 0) -> wSize
             else -> 0
         }
 

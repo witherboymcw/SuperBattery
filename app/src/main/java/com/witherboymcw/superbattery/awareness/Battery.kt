@@ -106,12 +106,6 @@ object BatteryMath {
         } else 0
     }
 
-    fun getSystemBatteryPercentage(batteryIntent: android.content.Intent?): Int {
-        val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: return 0
-        val scale = batteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-        return getSystemBatteryPercentage(level, scale)
-    }
-
     fun getBatteryPercentage(isUseSuperBattery: Boolean, level: Int, scale: Int, voltageMv: Int): Int {
         return if (isUseSuperBattery) {
             if (voltageMv > 0) {

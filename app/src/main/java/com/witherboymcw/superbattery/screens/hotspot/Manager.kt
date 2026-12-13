@@ -18,7 +18,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.util.concurrent.TimeUnit
 
-@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 object HotspotManager {
     private const val TAG = "HotspotManager"
     private const val PREFS_HOTSPOT = "hotspot_manager_prefs"
@@ -120,7 +119,7 @@ object HotspotManager {
                 existingClient to cmds
             }
 
-            if (client == null || commands.isNullOrEmpty()) return@launch
+            if ((client == null) || commands.isNullOrEmpty()) return@launch
 
             val success = executeRootCommands(commands)
             if (success) {
@@ -177,7 +176,7 @@ object HotspotManager {
             if (existing == null) {
                 val newClient = HotspotClient(
                     mac = macLower,
-                    deviceName = if (hostname != "Unknown" && hostname != "Unknown Device") hostname else "Unknown Device",
+                    deviceName = if ((hostname != "Unknown") && (hostname != "Unknown Device")) hostname else "Unknown Device",
                     customAlias = null,
                     ipAddress = ip,
                     isDenied = false,
@@ -193,11 +192,11 @@ object HotspotManager {
                     updated = updated.copy(isCurrentlyOnline = true, lastConnectedTimeMs = now)
                     hasChanges = true
                 }
-                if (ip != "—" && ip != existing.ipAddress) {
+                if ((ip != "—") && (ip != existing.ipAddress)) {
                     updated = updated.copy(ipAddress = ip)
                     hasChanges = true
                 }
-                if (hostname != "Unknown" && hostname != "Unknown Device" && hostname != existing.deviceName) {
+                if ((hostname != "Unknown") && (hostname != "Unknown Device") && (hostname != existing.deviceName)) {
                     updated = updated.copy(deviceName = hostname)
                     hasChanges = true
                 }
@@ -208,7 +207,7 @@ object HotspotManager {
         }
 
         clientMap.values.forEach { client ->
-            if (client.isCurrentlyOnline && !discoveredClients.containsKey(client.mac.lowercase())) {
+            if (client.isCurrentlyOnline && (!discoveredClients.containsKey(client.mac.lowercase()))) {
                 clientMap[client.mac.lowercase()] = client.copy(isCurrentlyOnline = false)
                 hasChanges = true
             }

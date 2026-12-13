@@ -29,15 +29,15 @@ object HotspotParser {
 
     fun parseIpNeighLine(line: String): Pair<String, String>? {
         val parts = line.trim().split("\\s+".toRegex())
-        if (parts.size >= 4 && parts.contains("lladdr")) {
+        if ((parts.size >= 4) && parts.contains("lladdr")) {
             val ip = parts[0]
-            if (!ip.contains(".") || ip.contains(":")) return null
+            if ((!ip.contains(".")) || ip.contains(":")) return null
             val macIndex = parts.indexOf("lladdr") + 1
             if (macIndex < parts.size) {
                 val mac = parts[macIndex]
                 val state = parts.last().uppercase()
                 val validStates = setOf("REACHABLE", "DELAY", "PROBE", "PERMANENT")
-                if (validStates.contains(state) && mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) {
+                if ((validStates.contains(state)) && mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) {
                     return Pair(mac, ip)
                 }
             }
@@ -53,8 +53,8 @@ object HotspotParser {
             val (ip, _, flags, mac) = parts
             val device = parts[5]
 
-            if (flags != "0x0" && mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) {
-                if (targetIface == null || device.equals(targetIface, ignoreCase = true)) {
+            if ((flags != "0x0") && mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) {
+                if ((targetIface == null) || device.equals(targetIface, ignoreCase = true)) {
                     return Pair(mac, ip)
                 }
             }
@@ -84,7 +84,7 @@ object HotspotParser {
         val match = NETWORK_STACK_DHCP_REGEX.find(line) ?: return null
         val (mac, ip, hostnameField) = match.destructured
         val rawHostname = hostnameField.trim().replace("-", " ")
-        val hostname = if (rawHostname.equals("null", ignoreCase = true) || rawHostname.isBlank()) {
+        val hostname = if ((rawHostname.equals("null", ignoreCase = true)) || rawHostname.isBlank()) {
             "Unknown Device"
         } else {
             rawHostname

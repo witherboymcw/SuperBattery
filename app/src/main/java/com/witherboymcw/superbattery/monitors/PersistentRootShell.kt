@@ -24,7 +24,7 @@ data class ShellResult(
     val exitCode: Int,
     val output: String,
 ) {
-    val isSuccess: Boolean get() = exitCode == 0 && !output.contains("Permission denied", ignoreCase = true)
+    val isSuccess: Boolean get() = (exitCode == 0) && !output.contains("Permission denied", ignoreCase = true)
 }
 
 data class SysfsBatteryData(
@@ -48,7 +48,7 @@ object PersistentRootShell {
 
     private fun ensureShellAlive(): Boolean {
         return try {
-            if (process == null || !isProcessAlive(process)) {
+            if ((process == null) || !isProcessAlive(process)) {
                 cleanupInternal()
                 val procBuilder = ProcessBuilder("su")
                 procBuilder.redirectErrorStream(true)
@@ -143,7 +143,7 @@ object PersistentRootShell {
                     ShellResult(exitCode, outputLines.joinToString("\n"))
                 }
 
-                if (result == null || !isFinished.compareAndSet(false, true)) {
+                if ((result == null) || !isFinished.compareAndSet(false, true)) {
                     Log.w(TAG, "Command timed out ($timeoutMs ms): $command")
                     cleanupInternal()
                     ShellResult(-1, "Command timed out")
@@ -179,8 +179,8 @@ object PersistentRootShell {
         val rawTemp = temperature.toFloatOrNull() ?: return@withContext null
         val tempC = rawTemp / 10f
 
-        val isCharging = statusStr.equals("Charging", ignoreCase = true) ||
-                statusStr.equals("Full", ignoreCase = true)
+        val isCharging = (statusStr.equals("Charging", ignoreCase = true)) ||
+                (statusStr.equals("Full", ignoreCase = true))
 
         val statusInt = when {
             statusStr.equals("Charging", ignoreCase = true) -> BatteryManager.BATTERY_STATUS_CHARGING

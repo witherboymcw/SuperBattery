@@ -9,7 +9,7 @@ import android.widget.EditText
 
 object InputMethodUtils {
     fun clearFocusOnTouchOutside(activity: Activity, ev: MotionEvent): Boolean {
-        val focusedView = activity.currentFocus as? EditText ?: return false
+        val focusedView = (activity.currentFocus as? EditText) ?: return false
         val visibleBounds = Rect()
         focusedView.getGlobalVisibleRect(visibleBounds)
         if (visibleBounds.contains(ev.rawX.toInt(), ev.rawY.toInt())) return false

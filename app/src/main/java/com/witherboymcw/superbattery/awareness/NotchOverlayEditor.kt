@@ -109,7 +109,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
 
         fun start() {
             val radiusPxInitial = context.dp(currentRadiusDp)
-            if (isLandscape || rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
+            if (isLandscape || (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270)) {
                 if (currentY < 0f || isCenter) currentY = screenHeight / 2f
                 val isRight = rotation == Surface.ROTATION_270
                 if (currentX < 0f) currentX = if (isRight) screenWidth - radiusPxInitial else radiusPxInitial
@@ -178,7 +178,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
             val halfW: Float
             val halfH: Float
 
-            if (isLandscape || rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
+            if (isLandscape || (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270)) {
                 halfW = radiusPx
                 halfH = radiusPx + pillPx / 2f
                 if (isCenter) currentY = screenHeight / 2f
@@ -298,48 +298,46 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
 
             overlayView.setOnTouchListener { v, event ->
                 scaleDetector.onTouchEvent(event)
-                if (event.pointerCount == 1) {
-                    when (event.action) {
-                        MotionEvent.ACTION_DOWN -> {
-                            touchStartX = event.rawX
-                            touchStartY = event.rawY
-                            initialX = currentX
-                            initialY = currentY
-                            true
-                        }
-                        MotionEvent.ACTION_MOVE -> {
-                            val dx = event.rawX - touchStartX
-                            val dy = event.rawY - touchStartY
-                            if (isLandscape || rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
-                                if (isCenter && abs(dy) > 10f) {
-                                    isCenter = false
-                                    radioManual.isChecked = true
-                                }
-                                if (!isCenter) currentY = initialY + dy
-                                currentX = initialX + dx
-                            } else {
-                                if (isCenter && abs(dx) > 10f) {
-                                    isCenter = false
-                                    radioManual.isChecked = true
-                                }
-                                if (!isCenter) currentX = initialX + dx
-                                currentY = initialY + dy
-                            }
-                            refreshPreview()
-                            true
-                        }
-                        MotionEvent.ACTION_UP -> {
-                            v.performClick()
-                            commitToPrefs()
-                            true
-                        }
-                        MotionEvent.ACTION_CANCEL -> {
-                            commitToPrefs()
-                            true
-                        }
-                        else -> true
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        touchStartX = event.rawX
+                        touchStartY = event.rawY
+                        initialX = currentX
+                        initialY = currentY
+                        true
                     }
-                } else true
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = event.rawX - touchStartX
+                        val dy = event.rawY - touchStartY
+                        if (isLandscape || (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270)) {
+                            if (isCenter && abs(dy) > 10f) {
+                                isCenter = false
+                                radioManual.isChecked = true
+                            }
+                            if (!isCenter) currentY = initialY + dy
+                            currentX = initialX + dx
+                        } else {
+                            if (isCenter && abs(dx) > 10f) {
+                                isCenter = false
+                                radioManual.isChecked = true
+                            }
+                            if (!isCenter) currentX = initialX + dx
+                            currentY = initialY + dy
+                        }
+                        refreshPreview()
+                        true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        v.performClick()
+                        commitToPrefs()
+                        true
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        commitToPrefs()
+                        true
+                    }
+                    else -> true
+                }
             }
         }
     }

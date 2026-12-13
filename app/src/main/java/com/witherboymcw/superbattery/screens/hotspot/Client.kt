@@ -36,7 +36,9 @@ data class HotspotClient(
             return HotspotClient(
                 mac = json.optString("mac"),
                 deviceName = json.optString("deviceName", "Unknown Device"),
-                customAlias = if (json.isNull("customAlias")) null else json.optString("customAlias").takeIf { it.isNotBlank() && it != "null" },
+                customAlias = if (json.isNull("customAlias")) null else json.optString("customAlias").takeIf {
+                    (it.isNotBlank()) && (it != "null")
+                },
                 ipAddress = json.optString("ipAddress", "—"),
                 isDenied = json.optBoolean("isDenied", false),
                 totalDataBytes = json.optLong("totalDataBytes", 0L),

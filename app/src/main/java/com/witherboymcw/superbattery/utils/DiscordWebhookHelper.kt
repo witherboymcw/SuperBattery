@@ -399,7 +399,7 @@ object DiscordWebhookHelper {
             else BatteryMonitor().refreshBatteryInfo(context, bypassThrottle = true)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             return@withContext TestResult.INVALID_BATTERY
         }
         if (warnings.any {

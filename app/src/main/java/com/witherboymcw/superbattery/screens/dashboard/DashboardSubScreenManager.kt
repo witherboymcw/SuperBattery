@@ -315,7 +315,7 @@ internal class DashboardSubScreenManager(
             view.visibility = View.VISIBLE
             OledThemeAllInOne.applyThemeToAllCards(view, activity)
             ViewCompat.requestApplyInsets(view)
-            setupStandbyScreen(savedInstanceState)
+            setupStandbyScreen()
             standbyViewController.restoreOpenState(activity)
         } else {
             activity.window.decorView.post {
@@ -326,7 +326,7 @@ internal class DashboardSubScreenManager(
                                 rootContainer.addView(view)
                                 OledThemeAllInOne.applyThemeToAllCards(view, activity)
                                 ViewCompat.requestApplyInsets(view)
-                                setupStandbyScreen(savedInstanceState)
+                                setupStandbyScreen()
                             }
                         }
                 }
@@ -360,9 +360,7 @@ internal class DashboardSubScreenManager(
         }
         val scrollView = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_view)
             ?: activity.findViewById(R.id.settings_scroll_left)
-        scrollView?.let {
-            outState.putInt(SettingsViewController.KEY_SETTINGS_SCROLL_Y, it.scrollY)
-        }
+        outState.putInt(SettingsViewController.KEY_SETTINGS_SCROLL_Y, scrollView.scrollY)
         val rightScrollView = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_right)
         rightScrollView?.let {
             outState.putInt(SettingsViewController.KEY_SETTINGS_SCROLL_RIGHT_Y, it.scrollY)
@@ -404,8 +402,8 @@ internal class DashboardSubScreenManager(
         hotspotViewController.bind(activity, savedInstanceState)
     }
 
-    fun setupStandbyScreen(savedInstanceState: Bundle? = null) {
-        standbyViewController.bind(activity, savedInstanceState)
+    fun setupStandbyScreen() {
+        standbyViewController.bind(activity)
     }
 
     private fun initializeMetricCards() {

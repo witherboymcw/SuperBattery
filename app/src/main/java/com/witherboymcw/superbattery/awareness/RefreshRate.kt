@@ -5,7 +5,6 @@ import android.hardware.display.DisplayManager
 import android.os.Build
 import android.util.Log
 import android.view.Display
-import android.view.View
 import android.view.WindowManager
 import kotlin.math.roundToInt
 
@@ -41,7 +40,7 @@ object RefreshRateAwareness {
         return (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay
     }
 
-    private fun Float?.isValidRefreshRate(): Boolean = this != null && isFinite() && this > 0f
+    private fun Float?.isValidRefreshRate(): Boolean = (this != null) && isFinite() && (this > 0f)
 
     fun resolveRefreshRateHz(displayRefreshRate: Float?, modeRefreshRate: Float?): Float? {
         return when {
@@ -92,19 +91,6 @@ object RefreshRateAwareness {
             getCurrentRefreshRateHz(resolveDisplay(context))
         } catch (e: Exception) {
             Log.w(TAG, "Failed to resolve display for refresh rate", e)
-            DEFAULT_REFRESH_RATE_HZ.toFloat()
-        }
-    }
-
-    /**
-     * Returns the active mode refresh rate in Hz as a float for the display hosting [view].
-     */
-    fun getCurrentRefreshRateHz(view: View): Float {
-        return try {
-            val display = view.display ?: resolveDisplay(view.context)
-            getCurrentRefreshRateHz(display)
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to read view display refresh rate", e)
             DEFAULT_REFRESH_RATE_HZ.toFloat()
         }
     }

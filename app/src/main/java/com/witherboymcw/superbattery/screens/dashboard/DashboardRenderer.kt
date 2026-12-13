@@ -152,7 +152,7 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
             valueTransform = { rawMb -> SettingsHelper.convertRam(rawMb, state.ramUnit) },
         ) { ramVal ->
             val ramMb = SettingsHelper.convertToRamMb(ramVal, state.ramUnit)
-            val ramUsedPercent = if (state.totalRamMb > 0) ramMb * 100f / state.totalRamMb else 0f
+            val ramUsedPercent = if (state.totalRamMb > 0) (ramMb * 100f) / state.totalRamMb else 0f
             MetricColors.getRamColor(ramUsedPercent)
         }
 

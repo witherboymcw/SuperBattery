@@ -47,73 +47,70 @@ class HardwarePreferences(private val activity: MainActivity) {
             CheckboxItemSpec(
                 checkBox = cbUseSuperBatt,
                 initialChecked = isRootOverrideSystemBattery || isUseSuperBatt,
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setUseSuperBatteryCounter(activity, isChecked)
-                    BackgroundUpdateInterval.updateVisibility(activity)
-                    onHardwarePrefChanged()
-                },
-            ),
+            ) { isChecked ->
+                AppPreferences.setUseSuperBatteryCounter(activity, isChecked)
+                BackgroundUpdateInterval.updateVisibility(activity)
+                onHardwarePrefChanged()
+            },
             CheckboxItemSpec(
                 checkBox = cbRootOverrideSystemBattery,
                 initialChecked = isRootOverrideSystemBattery,
-                onCheckedChange = { isChecked ->
-                    cbRootOverrideSystemBattery?.isEnabled = false
-                    activity.lifecycleScope.launch {
-                        val success = if (isChecked) {
-                            val source = BatteryMonitor()
-                            val rawInfo = source.refreshBatteryInfo(activity, bypassThrottle = true)
-                            val superPercent = BatteryMath.getBatteryPercentage(
-                                isUseSuperBattery = true,
-                                level = rawInfo.level,
-                                scale = rawInfo.scale,
-                                voltageMv = rawInfo.voltageMv,
-                            )
-                            if (superPercent in 1..100) {
-                                RootBatteryOverrideManager.updateSystemBattery(activity, superPercent, forceEnable = true)
-                            } else false
-                        } else {
-                            RootBatteryOverrideManager.resetSystemBattery(activity)
-                        }
-
-                        if (activity.isDestroyed || activity.isFinishing) return@launch
-
-                        cbRootOverrideSystemBattery?.isEnabled = true
-
-                        if (success) {
-                            if (isChecked) {
-                                SimpleCheckboxCard.setCheckedWithoutListener(cbUseSuperBatt, checked = true)
-                            }
-                            cbUseSuperBatt?.isEnabled = !isChecked
-                            BackgroundUpdateInterval.updateVisibility(activity)
-                            onHardwarePrefChanged()
-                        } else {
-                            SimpleCheckboxCard.setCheckedWithoutListener(cbRootOverrideSystemBattery, !isChecked)
-                        }
-                        SimpleCheckboxCard.updateSummary(
-                            summaryText,
-                            listOf(cbUseSuperBatt, cbRootOverrideSystemBattery, cbDualCell, cbRootHotspot),
-                            R.string.summary_hardware_preferences,
+            ) { isChecked ->
+                cbRootOverrideSystemBattery?.isEnabled = false
+                activity.lifecycleScope.launch {
+                    val success = if (isChecked) {
+                        val source = BatteryMonitor()
+                        val (voltageMv, _, level, scale) =
+                            source.refreshBatteryInfo(activity, bypassThrottle = true)
+                        val superPercent = BatteryMath.getBatteryPercentage(
+                            isUseSuperBattery = true,
+                            level = level,
+                            scale = scale,
+                            voltageMv = voltageMv,
                         )
+                        if (superPercent in 1..100) {
+                            RootBatteryOverrideManager.updateSystemBattery(activity, superPercent, forceEnable = true)
+                        } else false
+                    } else {
+                        RootBatteryOverrideManager.resetSystemBattery(activity)
                     }
-                },
-            ),
+
+                    if (activity.isDestroyed || activity.isFinishing) return@launch
+
+                    cbRootOverrideSystemBattery?.isEnabled = true
+
+                    if (success) {
+                        if (isChecked) {
+                            SimpleCheckboxCard.setCheckedWithoutListener(cbUseSuperBatt, checked = true)
+                        }
+                        cbUseSuperBatt?.isEnabled = !isChecked
+                        BackgroundUpdateInterval.updateVisibility(activity)
+                        onHardwarePrefChanged()
+                    } else {
+                        SimpleCheckboxCard.setCheckedWithoutListener(cbRootOverrideSystemBattery, !isChecked)
+                    }
+                    SimpleCheckboxCard.updateSummary(
+                        summaryText,
+                        listOf(cbUseSuperBatt, cbRootOverrideSystemBattery, cbDualCell, cbRootHotspot),
+                        R.string.summary_hardware_preferences,
+                    )
+                }
+            },
             CheckboxItemSpec(
                 checkBox = cbDualCell,
                 initialChecked = isDualCell,
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setDualCellBattery(activity, isChecked)
-                    onHardwarePrefChanged()
-                },
-            ),
+            ) { isChecked ->
+                AppPreferences.setDualCellBattery(activity, isChecked)
+                onHardwarePrefChanged()
+            },
             CheckboxItemSpec(
                 checkBox = cbRootHotspot,
                 initialChecked = isRootHotspot,
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setRootHotspotMonitorEnabled(activity, isChecked)
-                    HotspotRootMonitor.evaluateSettings()
-                    onHardwarePrefChanged()
-                },
-            ),
+            ) { isChecked ->
+                AppPreferences.setRootHotspotMonitorEnabled(activity, isChecked)
+                HotspotRootMonitor.evaluateSettings()
+                onHardwarePrefChanged()
+            },
         )
 
         SimpleCheckboxCard.bind(

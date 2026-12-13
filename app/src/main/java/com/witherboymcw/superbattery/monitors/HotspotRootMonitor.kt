@@ -53,9 +53,9 @@ object HotspotRootMonitor {
         } else {
             val count = HotspotManager.getActiveClientCount()
             val state = if (count > 0) {
-                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.ON_CONNECTED(count)
+                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.OnConnected(count)
             } else {
-                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.ON_EMPTY
+                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.OnEmpty
             }
             com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.setCurrentStatus(ctx, state)
         }
@@ -129,7 +129,7 @@ object HotspotRootMonitor {
 
                     delay(2500L.milliseconds)
                 }
-            } catch (e: CancellationException) {
+            } catch (_: CancellationException) {
                 Log.d(TAG, "Monitor job cancelled")
             } catch (e: Exception) {
                 Log.e(TAG, "Error in monitoring process", e)
@@ -190,7 +190,7 @@ object HotspotRootMonitor {
         for (cmd in cmds) {
             val lines = runShellCommand(cmd)
             val iface = lines.firstOrNull()?.trim()
-            if (!iface.isNullOrEmpty() && iface.length > 1) {
+            if ((!iface.isNullOrEmpty()) && (iface.length > 1)) {
                 return@withContext iface
             }
         }
@@ -209,7 +209,7 @@ object HotspotRootMonitor {
             val statusHeader = if (markerIndex != -1) lines.subList(0, markerIndex) else lines
             val isHotspotActive = statusHeader.any { it.trim() == "HOTSPOT_ON" }
 
-            if (!isHotspotActive || iface.isNullOrEmpty()) {
+            if ((!isHotspotActive) || iface.isNullOrEmpty()) {
                 appContext?.let { ctx ->
                     HotspotManager.syncClients(ctx, emptyMap())
                     updateNotificationListenerState(isEnabled = false)
@@ -217,7 +217,7 @@ object HotspotRootMonitor {
                 return@withContext false
             }
 
-            val dataLines = if (markerIndex != -1 && markerIndex + 1 < lines.size) {
+            val dataLines = if ((markerIndex != -1) && (markerIndex + 1 < lines.size)) {
                 lines.subList(markerIndex + 1, lines.size)
             } else {
                 emptyList()
@@ -227,7 +227,7 @@ object HotspotRootMonitor {
             val hostnameMap = mutableMapOf<String, String>()
             val onlineMacs = mutableSetOf<String>()
 
-            fun isIpv4(addr: String?): Boolean = addr != null && addr.contains(".") && !addr.contains(":")
+            fun isIpv4(addr: String?): Boolean = (addr != null) && addr.contains(".") && !addr.contains(":")
 
             for (line in dataLines) {
                 // 1. Dumpsys Tethering allocated IP leases: client: /IP (MAC)
@@ -260,7 +260,7 @@ object HotspotRootMonitor {
                     val mac = rawMac.lowercase()
                     onlineMacs.add(mac)
                     activeClients[mac] = Pair(ip, hostname)
-                    if (hostname != "Unknown Device" && hostname != "Unknown") {
+                    if ((hostname != "Unknown Device") && (hostname != "Unknown")) {
                         hostnameMap[mac] = hostname
                     }
                 }
@@ -268,7 +268,7 @@ object HotspotRootMonitor {
                 // 5. NetworkStack DHCP logs: used for hostname resolution!
                 HotspotParser.parseNetworkStackDhcpLine(line)?.let { (rawMac, _, hostname) ->
                     val mac = rawMac.lowercase()
-                    if (hostname != "Unknown Device" && hostname != "Unknown") {
+                    if ((hostname != "Unknown Device") && (hostname != "Unknown")) {
                         hostnameMap[mac] = hostname
                     }
                 }
@@ -280,7 +280,7 @@ object HotspotRootMonitor {
                 val ipAndHost = activeClients[mac]
                 val ip = ipAndHost?.first ?: "—"
                 val currentHost = ipAndHost?.second ?: "Unknown Device"
-                val resolvedHost = if (currentHost != "Unknown Device" && currentHost != "Unknown") {
+                val resolvedHost = if ((currentHost != "Unknown Device") && (currentHost != "Unknown")) {
                     currentHost
                 } else {
                     hostnameMap[mac] ?: "Unknown Device"

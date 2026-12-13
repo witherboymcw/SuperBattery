@@ -49,7 +49,7 @@ android {
     defaultConfig {
         applicationId = "com.witherboymcw.superbattery"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 37
         versionCode = 7
         versionName = "26.11.28"
 

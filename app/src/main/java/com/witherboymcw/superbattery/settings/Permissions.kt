@@ -76,68 +76,64 @@ class Permissions(private val activity: MainActivity) {
             CheckboxItemSpec(
                 checkBox = cbPostNotifications,
                 initialChecked = isPostNotificationsEnabled(activity),
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setPostNotificationsEnabled(activity, isChecked)
-                    if (isChecked) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            activity.requestPermissions(
-                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                                MainActivity.NOTIFICATION_PERMISSION_REQUEST,
-                            )
-                        }
+            ) { isChecked ->
+                AppPreferences.setPostNotificationsEnabled(activity, isChecked)
+                if (isChecked) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        activity.requestPermissions(
+                            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                            MainActivity.NOTIFICATION_PERMISSION_REQUEST,
+                        )
                     }
-                    updateStatuses()
-                },
-            ),
+                }
+                updateStatuses()
+            },
             CheckboxItemSpec(
                 checkBox = cbNotificationAccess,
                 initialChecked = isNotificationAccessEnabled(activity),
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setNotificationAccessEnabled(activity, isChecked)
-                    if (isChecked && !hasNotificationAccess(activity)) {
-                        try {
-                            activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                        } catch (e: Exception) {
-                            Log.w(TAG, "Failed to open notification listener settings", e)
-                        }
+            ) { isChecked ->
+                AppPreferences.setNotificationAccessEnabled(activity, isChecked)
+                if (isChecked && !hasNotificationAccess(activity)) {
+                    try {
+                        activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to open notification listener settings", e)
                     }
-                    updateStatuses()
-                },
-            ),
+                }
+                updateStatuses()
+            },
             CheckboxItemSpec(
                 checkBox = cbPhoneState,
                 initialChecked = isPhoneStateEnabled(activity),
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setPhoneStateEnabled(activity, isChecked)
-                    if (isChecked && activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
-                        activity.requestPermissions(
-                            arrayOf(Manifest.permission.READ_PHONE_STATE),
-                            MainActivity.PHONE_STATE_PERMISSION_REQUEST,
-                        )
-                    }
-                    updateStatuses()
-                },
-            ),
+            ) { isChecked ->
+                AppPreferences.setPhoneStateEnabled(activity, isChecked)
+                if (isChecked && activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+                    activity.requestPermissions(
+                        arrayOf(Manifest.permission.READ_PHONE_STATE),
+                        MainActivity.PHONE_STATE_PERMISSION_REQUEST,
+                    )
+                }
+                updateStatuses()
+            },
             CheckboxItemSpec(
                 checkBox = cbOverlay,
                 initialChecked = isOverlayEnabled(activity),
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setOverlayEnabled(activity, isChecked)
-                    if (isChecked && !Settings.canDrawOverlays(activity)) {
-                        try {
-                            activity.startActivity(Intent(
-                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                "package:${activity.packageName}".toUri(),
-                            ),)
-                        } catch (e: Exception) {
-                            Log.w(TAG, "Failed to open overlay settings", e)
-                        }
+            ) { isChecked ->
+                AppPreferences.setOverlayEnabled(activity, isChecked)
+                if (isChecked && !Settings.canDrawOverlays(activity)) {
+                    try {
+                        activity.startActivity(Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            "package:${activity.packageName}".toUri(),
+                        ),)
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to open overlay settings", e)
                     }
-                    updateStatuses()
-                },
-            ),
+                }
+                updateStatuses()
+            },
         )
 
         SimpleCheckboxCard.bind(

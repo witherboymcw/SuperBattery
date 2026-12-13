@@ -48,7 +48,7 @@ class DashboardTelemetryPoller(
                         pollDashboard()
                         val now = SystemClock.elapsedRealtimeNanos()
                         deadline = DashboardPolling.nextDeadline(deadline, period, now)
-                        delay(((deadline - now + 999_999L) / 1_000_000L).milliseconds)
+                        delay((((deadline - now) + 999_999L) / 1_000_000L).milliseconds)
                     }
                 }
             }
@@ -90,16 +90,24 @@ class DashboardTelemetryPoller(
 
         if (activity.isFinishing || activity.isDestroyed) return
 
+        val (
+            batteryInfo,
+            powerInfo,
+            networkSpeed,
+            totalMemBytes,
+            availMemBytes,
+        ) = telemetry
+
         dashboardRenderer.updateRingerModeIcon(systemMonitorManager.ringerModeState.value)
         dashboardRenderer.updateWifiStatus(systemMonitorManager.wifiState.value)
         dashboardRenderer.updateBluetoothStatus(systemMonitorManager.bluetoothState.value)
         dashboardRenderer.updateSimSignalStatus(systemMonitorManager.simState.value)
         val uiState = dashboardViewModel.buildUiState(
-            batteryInfo = telemetry.batteryInfo,
-            powerInfo = telemetry.powerInfo,
-            networkSpeed = telemetry.networkSpeed,
-            totalMemBytes = telemetry.totalMemBytes,
-            availMemBytes = telemetry.availMemBytes,
+            batteryInfo = batteryInfo,
+            powerInfo = powerInfo,
+            networkSpeed = networkSpeed,
+            totalMemBytes = totalMemBytes,
+            availMemBytes = availMemBytes,
             voltageUnit = SettingsHelper.getVoltageUnit(activity),
             ramUnit = SettingsHelper.getRamUnit(activity),
             tempUnit = SettingsHelper.getTemperatureUnit(activity),

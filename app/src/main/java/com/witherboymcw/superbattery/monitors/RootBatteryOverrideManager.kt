@@ -75,10 +75,10 @@ object RootBatteryOverrideManager {
         forceEnable: Boolean = false,
     ): Boolean = withContext(Dispatchers.IO) {
         operationMutex.withLock {
-            if (!forceEnable && !AppPreferences.isRootOverrideSystemBatteryEnabled(context)) {
+            if ((!forceEnable) && (!AppPreferences.isRootOverrideSystemBatteryEnabled(context))) {
                 return@withLock false
             }
-            if (percentage !in 1..100) return@withLock false
+            if (percentage !in (1..100)) return@withLock false
             if (!forceEnable) {
                 startPowerMonitor(context)
                 if (lastOverriddenPercentage == percentage) return@withLock true

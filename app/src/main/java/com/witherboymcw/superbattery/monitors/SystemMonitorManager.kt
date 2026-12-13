@@ -69,9 +69,6 @@ class SystemMonitorManager(context: Context) {
     private val wifi = MonitorReading(initial = false, read = ::isWifiConnected)
     val wifiState = wifi.state
 
-    private val _networkSpeedState = MutableStateFlow(NetworkSpeed())
-    val networkSpeedState: StateFlow<NetworkSpeed> = _networkSpeedState.asStateFlow()
-
     @MainThread
     fun startMonitoring(enableContinuousPolling: Boolean = true) {
         if (session != null) return
@@ -186,9 +183,7 @@ class SystemMonitorManager(context: Context) {
     fun isWifiConnected(): Boolean = connectivitySource.isWifiConnected(appContext)
 
     fun updateNetworkSpeed(): NetworkSpeed {
-        val speed = networkTrafficSource.updateNetworkSpeed()
-        _networkSpeedState.value = speed
-        return speed
+        return networkTrafficSource.updateNetworkSpeed()
     }
 
     fun isBluetoothEnabled(): Boolean = connectivitySource.isBluetoothEnabled(appContext)
@@ -206,9 +201,11 @@ class SystemMonitorManager(context: Context) {
     fun toggleRingerMode(onPermissionRequired: () -> Unit) {
         session?.launch {
             ringerMutex.withLock {
-                val result = withContext(Dispatchers.IO) { ringerSource.toggleRingerMode(appContext) }
-                ringer.publish(result.mode)
-                if (result.needsPolicyAccess) onPermissionRequired()
+                val (mode, needsPolicyAccess) = withContext(Dispatchers.IO) {
+                    ringerSource.toggleRingerMode(appContext)
+                }
+                ringer.publish(mode)
+                if (needsPolicyAccess) onPermissionRequired()
             }
         }
     }

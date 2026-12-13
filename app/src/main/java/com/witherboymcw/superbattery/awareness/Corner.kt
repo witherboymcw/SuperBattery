@@ -1,8 +1,6 @@
 package com.witherboymcw.superbattery.awareness
 
 import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Build
@@ -23,17 +21,6 @@ object CornerAwareness {
 
     const val DEFAULT_CORNER_RADIUS_DP = 12f
     const val CORNER_OFFSET_DP = 16f
-
-    private fun Context?.findActivity(): Activity? {
-        var context = this
-        while (context is ContextWrapper) {
-            if (context is Activity) {
-                return context
-            }
-            context = context.baseContext
-        }
-        return null
-    }
 
     data class WindowTouches(
         val touchesTopEdge: Boolean = true,
@@ -158,47 +145,6 @@ object CornerAwareness {
         maxOf(DEFAULT_CORNER_RADIUS_DP * density, (radiusPx ?: 0) - CORNER_OFFSET_DP * density)
 
     /**
-     * Applies asymmetric corner radius formatting to dashboard cards contained inside a root View.
-     */
-    fun applyAsymmetricCorners(rootView: View, insets: WindowInsetsCompat) {
-        val cardBattery = rootView.findViewById<MaterialCardView>(R.id.card_battery)
-        val cardNetwork = rootView.findViewById<MaterialCardView>(R.id.card_network)
-        val cardVoltage = rootView.findViewById<MaterialCardView>(R.id.card_voltage_graph) ?: rootView.findViewById<MaterialCardView>(R.id.card_voltage_summary)
-        val cardRam = rootView.findViewById<MaterialCardView>(R.id.card_ram_graph) ?: rootView.findViewById<MaterialCardView>(R.id.card_ram_summary)
-        val cardTemp = rootView.findViewById<MaterialCardView>(R.id.card_temperature_graph) ?: rootView.findViewById<MaterialCardView>(R.id.card_temp_summary)
-        val cardMiniSquareGraph = rootView.findViewById<MaterialCardView>(R.id.card_mini_square_graph)
-
-        val density = rootView.resources.displayMetrics.density
-        val isPortrait = rootView.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-
-        val activity = rootView.context.findActivity()
-        val isMiniSquare = activity?.let { FoldableAwareness.isMiniSquareMode(it) } ?: false
-
-        var touchesBottomLeft = true
-        var touchesBottomRight = true
-        if ((activity != null) && isMiniSquare) {
-            val touches = checkWindowScreenTouches(activity)
-            touchesBottomLeft = touches.touchesBottomLeft
-            touchesBottomRight = touches.touchesBottomRight
-        }
-
-        applyAsymmetricCornersToCards(
-            cardBattery = cardBattery,
-            cardNetwork = cardNetwork,
-            cardVoltage = cardVoltage,
-            cardRam = cardRam,
-            cardTemp = cardTemp,
-            dynamicRadiusPx = calculateDynamicCornerRadius(insets, density),
-            density = density,
-            isPortrait = isPortrait,
-            isMiniSquare = isMiniSquare,
-            touchesBottomLeft = touchesBottomLeft,
-            touchesBottomRight = touchesBottomRight,
-            cardMiniSquareGraph = cardMiniSquareGraph,
-        )
-    }
-
-    /**
      * Applies asymmetric corner radius formatting to dashboard cards inside an Activity.
      */
     fun applyAsymmetricCorners(activity: Activity, insets: WindowInsetsCompat) {
@@ -213,13 +159,8 @@ object CornerAwareness {
         val isPortrait = activity.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
         val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
 
-        var touchesBottomLeft = true
-        var touchesBottomRight = true
-        if (isMiniSquare) {
-            val touches = checkWindowScreenTouches(activity)
-            touchesBottomLeft = touches.touchesBottomLeft
-            touchesBottomRight = touches.touchesBottomRight
-        }
+        val (_, _, touchesBottomLeft, touchesBottomRight) =
+            if (isMiniSquare) checkWindowScreenTouches(activity) else WindowTouches()
 
         applyAsymmetricCornersToCards(
             cardBattery = cardBattery,

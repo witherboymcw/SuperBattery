@@ -84,18 +84,18 @@ object HotspotNotificationParser {
         } ?: return null
 
         if (matchingRule.noDeviceRegex.containsMatchIn(combinedText)) {
-            return HotspotState.ON_EMPTY
+            return HotspotState.OnEmpty
         }
 
         val matchResult = matchingRule.connectedRegex.find(combinedText)
-            ?: return HotspotState.ON_EMPTY
+            ?: return HotspotState.OnEmpty
 
         val clients = matchResult.groupValues
             .drop(1)
             .firstOrNull { it.isNotBlank() }
             ?.toIntOrNull()
-            ?: return HotspotState.ON_EMPTY
+            ?: return HotspotState.OnEmpty
 
-        return if (clients <= 0) HotspotState.ON_EMPTY else HotspotState.ON_CONNECTED(clients)
+        return if (clients <= 0) HotspotState.OnEmpty else HotspotState.OnConnected(clients)
     }
 }

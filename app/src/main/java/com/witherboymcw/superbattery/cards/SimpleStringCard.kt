@@ -2,11 +2,10 @@ package com.witherboymcw.superbattery.cards
 
 import android.content.ClipboardManager
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import androidx.core.content.withStyledAttributes
+import androidx.core.widget.doAfterTextChanged
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageButton
@@ -167,15 +166,11 @@ class SimpleStringCard {
                     renderSecret()
                 } else {
                     input.setText(field.initialValue)
-                    input.addTextChangedListener(object : TextWatcher {
-                        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-                        override fun afterTextChanged(s: Editable?) {
-                            val value = s?.toString().orEmpty()
-                            updateValue(field, value)
-                            input.error = field.validationError?.invoke(value)
-                        }
-                    },)
+                    input.doAfterTextChanged { editable ->
+                        val value = editable?.toString().orEmpty()
+                        updateValue(field, value)
+                        input.error = field.validationError?.invoke(value)
+                    }
                     if (field.validationError != null) {
                         input.setOnFocusChangeListener { _, focused ->
                             if (!focused) input.error = field.validationError.invoke(input.text.toString())

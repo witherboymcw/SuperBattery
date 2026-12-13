@@ -13,13 +13,13 @@ class HotspotNotificationParserTest {
             notificationTitle = "Mobile Hotspot",
             notificationContent = "No devices connected"
         )
-        assertEquals(HotspotState.ON_EMPTY, result1)
+        assertEquals(HotspotState.OnEmpty, result1)
 
         val result2 = HotspotNotificationParser.parseNotification(
             notificationTitle = "Portable Hotspot active",
             notificationContent = "0 connected devices"
         )
-        assertEquals(HotspotState.ON_EMPTY, result2)
+        assertEquals(HotspotState.OnEmpty, result2)
     }
 
     @Test
@@ -28,13 +28,13 @@ class HotspotNotificationParserTest {
             notificationTitle = "Tethering or Mobile Hotspot",
             notificationContent = "3 devices connected"
         )
-        assertEquals(HotspotState.ON_CONNECTED(3), result1)
+        assertEquals(HotspotState.OnConnected(3), result1)
 
         val result2 = HotspotNotificationParser.parseNotification(
             notificationTitle = "Personal Hotspot",
             notificationContent = "1 client connected"
         )
-        assertEquals(HotspotState.ON_CONNECTED(1), result2)
+        assertEquals(HotspotState.OnConnected(1), result2)
     }
 
     @Test
@@ -43,27 +43,27 @@ class HotspotNotificationParserTest {
             notificationTitle = "Điểm phát sóng wifi cá nhân",
             notificationContent = "Không có thiết bị nào kết nối"
         )
-        assertEquals(HotspotState.ON_EMPTY, result1)
+        assertEquals(HotspotState.OnEmpty, result1)
 
         val result2 = HotspotNotificationParser.parseNotification(
             notificationTitle = "Phát sóng Wifi & Chia sẻ mạng",
             notificationContent = "Chưa có thiết bị kết nối"
         )
-        assertEquals(HotspotState.ON_EMPTY, result2)
+        assertEquals(HotspotState.OnEmpty, result2)
 
         // Screenshot 1: Wi-Fi sharing turned on, no device count
         val resultImage1 = HotspotNotificationParser.parseNotification(
             notificationTitle = "Đã bật Chia sẻ Wi-Fi",
             notificationContent = "Nhấn để thiết lập."
         )
-        assertEquals(HotspotState.ON_EMPTY, resultImage1)
+        assertEquals(HotspotState.OnEmpty, resultImage1)
 
         // Screenshot 3: Hotspot / network sharing activated, no devices connected
         val resultImage3 = HotspotNotificationParser.parseNotification(
             notificationTitle = "Kích hoạt chia sẻ mạng hoặc điểm phát sóng",
             notificationContent = "Không có thiết bị nào được kết nối"
         )
-        assertEquals(HotspotState.ON_EMPTY, resultImage3)
+        assertEquals(HotspotState.OnEmpty, resultImage3)
     }
 
     @Test
@@ -72,20 +72,20 @@ class HotspotNotificationParserTest {
             notificationTitle = "Điểm truy cập cá nhân & chia sẻ mạng",
             notificationContent = "2 thiết bị đã kết nối"
         )
-        assertEquals(HotspotState.ON_CONNECTED(2), result1)
+        assertEquals(HotspotState.OnConnected(2), result1)
 
         val result2 = HotspotNotificationParser.parseNotification(
             notificationTitle = "Chia sẻ kết nối Internet (Hotspot)",
             notificationContent = "5 thiết bị kết nối"
         )
-        assertEquals(HotspotState.ON_CONNECTED(5), result2)
+        assertEquals(HotspotState.OnConnected(5), result2)
 
         // Screenshot 2: 1 device connected via Wi-Fi sharing
         val resultImage2 = HotspotNotificationParser.parseNotification(
             notificationTitle = "1 thiết bị được kết nối qua Chia sẻ Wi-Fi.",
             notificationContent = "Nhấn để thiết lập."
         )
-        assertEquals(HotspotState.ON_CONNECTED(1), resultImage2)
+        assertEquals(HotspotState.OnConnected(1), resultImage2)
     }
 
     @Test

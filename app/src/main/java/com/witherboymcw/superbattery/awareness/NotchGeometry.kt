@@ -98,7 +98,7 @@ object NotchGeometry {
             val hostWidth = hostView.width.toFloat().takeIf { it > 0f } ?: displayMetrics.widthPixels.toFloat()
             val hostHeight = hostView.height.toFloat().takeIf { it > 0f } ?: displayMetrics.heightPixels.toFloat()
 
-            if (isLandscape || rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
+            if (isLandscape || (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270)) {
                 val cY = if (isCenter || cachedY < 0f) hostHeight / 2f else cachedY
                 val isRight = rotation == Surface.ROTATION_270
                 val cX = if (isRight) {
@@ -131,7 +131,7 @@ object NotchGeometry {
     fun getCutoutInfo(context: Context, rootViewGroup: View, liveCutoutOverride: CutoutInfo? = null): CutoutInfo {
         val rotation = rootViewGroup.getDisplayRotationCompat()
 
-        if (context.resources.configuration.orientation != Configuration.ORIENTATION_PORTRAIT || rotation == Surface.ROTATION_180) {
+        if ((context.resources.configuration.orientation != Configuration.ORIENTATION_PORTRAIT) || (rotation == Surface.ROTATION_180)) {
             return CutoutInfo(CutoutPosition.NONE)
         }
 
@@ -220,7 +220,7 @@ object NotchGeometry {
     }
 
     private fun centerTitle(leftBound: Float, rightBound: Float, titleWidth: Float): Float {
-        return if (leftBound + titleWidth <= rightBound) {
+        return if ((leftBound + titleWidth) <= rightBound) {
             (leftBound + rightBound) / 2f
         } else {
             leftBound + titleWidth / 2f
@@ -228,7 +228,7 @@ object NotchGeometry {
     }
 
     private fun computeHomeHeaderShift(m: HeaderMetrics): HeaderShiftResult {
-        val W = m.totalWidth
+        val w = m.totalWidth
         val cutoutLeft = m.cutoutInfo.rectLeft
         val cutoutRight = m.cutoutInfo.rectRight
         val groupWidth = m.leftControlsWidth + m.gap + m.settingsButtonWidth
@@ -241,7 +241,7 @@ object NotchGeometry {
 
                 val controlsRight = groupTargetLeft + groupWidth
                 val leftBoundary = controlsRight + m.clearance
-                val rightBoundary = W - m.margin
+                val rightBoundary = w - m.margin
 
                 val targetTitleCenterX = centerTitle(leftBoundary, rightBoundary, m.titleWidth)
                 HeaderShiftResult(
@@ -256,7 +256,7 @@ object NotchGeometry {
                 val leftControlsTransX = groupTargetLeft - m.defaultLeftControlsX
                 val settingsTransX = (groupTargetLeft + m.leftControlsWidth + m.gap) - m.defaultSettingsX
 
-                val targetTitleCenterX = W * 0.75f
+                val targetTitleCenterX = w * 0.75f
                 HeaderShiftResult(
                     leftControlsTranslationX = leftControlsTransX,
                     rightControlsTranslationX = settingsTransX,
@@ -265,12 +265,12 @@ object NotchGeometry {
             }
             CutoutPosition.TOP_LEFT -> {
                 val leftBoundary = (cutoutRight + m.margin).coerceAtLeast(0f)
-                val rightBoundary = W / 2f - m.clearance
+                val rightBoundary = (w / 2f) - m.clearance
                 val targetTitleCenterX = centerTitle(leftBoundary, rightBoundary, m.titleWidth)
 
-                val groupTargetLeft = (W / 2f) + (((W / 2f) - groupWidth) / 2f)
-                val minGroupLeft = W / 2f + m.gap
-                val maxGroupLeft = (W - m.margin - groupWidth).coerceAtLeast(minGroupLeft)
+                val groupTargetLeft = (w / 2f) + (((w / 2f) - groupWidth) / 2f)
+                val minGroupLeft = (w / 2f) + m.gap
+                val maxGroupLeft = (w - m.margin - groupWidth).coerceAtLeast(minGroupLeft)
                 val clampedGroupLeft = groupTargetLeft.coerceIn(minGroupLeft, maxGroupLeft)
 
                 val leftControlsTransX = clampedGroupLeft - m.defaultLeftControlsX
@@ -289,7 +289,7 @@ object NotchGeometry {
 
                 val controlsRight = clampedGroupLeft + groupWidth
                 val leftBoundary = controlsRight + m.clearance
-                val rightBoundary = (cutoutLeft - m.clearance).coerceAtMost(W)
+                val rightBoundary = (cutoutLeft - m.clearance).coerceAtMost(w)
 
                 val targetTitleCenterX = centerTitle(leftBoundary, rightBoundary, m.titleWidth)
                 HeaderShiftResult(

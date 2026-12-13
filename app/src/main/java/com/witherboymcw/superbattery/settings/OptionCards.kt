@@ -15,7 +15,7 @@ internal val batteryTypeOptions = listOf(
 )
 
 val optionCards: List<OptionCardSpec<*>> = listOf(
-    OptionCardSpec<String>(
+    OptionCardSpec(
         section = SettingsSection.LANGUAGE,
         emoji = "🌐",
         radioGroupId = R.id.language_radio_group,
@@ -28,13 +28,12 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
             OptionSpec(R.id.lang_brainrot, SupportedLanguage.BRAINROT.tag, R.string.language_brainrot, R.string.summary_language_brainrot),
         ),
         read = { context -> LocaleManager.normalizeLanguageTag(AppPreferences.getAppLanguage(context)) },
-        write = { context, value ->
-            if (context is MainActivity) {
-                LocaleManager.setAppLanguage(context, value)
-            }
-        },
-    ),
-    OptionCardSpec<Long>(
+    ) { context, value ->
+        if (context is MainActivity) {
+            LocaleManager.setAppLanguage(context, value)
+        }
+    },
+    OptionCardSpec(
         section = SettingsSection.FREQUENCY,
         emoji = "⏱️",
         radioGroupId = R.id.frequency_radio_group,
@@ -46,14 +45,13 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
             OptionSpec(R.id.freq_2000, 2_000L, R.string.update_every_two_seconds, R.string.summary_update_every_two_seconds),
         ),
         read = { context -> AppPreferences.getRefreshIntervalMs(context) },
-        write = { context, value ->
-            AppPreferences.setRefreshIntervalMs(context, value)
-            if (context is MainActivity) {
-                context.refreshIntervalMs = value
-            }
-        },
-    ),
-    OptionCardSpec<String>(
+    ) { context, value ->
+        AppPreferences.setRefreshIntervalMs(context, value)
+        if (context is MainActivity) {
+            context.refreshIntervalMs = value
+        }
+    },
+    OptionCardSpec(
         section = SettingsSection.THEME,
         emoji = "🎨",
         radioGroupId = R.id.theme_radio_group,
@@ -64,18 +62,17 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
             OptionSpec(R.id.theme_oled, "oled", R.string.theme_oled, R.string.summary_theme_oled),
         ),
         read = { context -> AppPreferences.getAppTheme(context) },
-        write = { context, targetMode ->
-            AppPreferences.setAppTheme(context, targetMode)
-            val mode = when (targetMode) {
-                "light" -> AppCompatDelegate.MODE_NIGHT_NO
-                "dark", "oled" -> AppCompatDelegate.MODE_NIGHT_YES
-                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            }
-            AppCompatDelegate.setDefaultNightMode(mode)
-            if (context is MainActivity) context.recreate()
-        },
-    ),
-    OptionCardSpec<String>(
+    ) { context, targetMode ->
+        AppPreferences.setAppTheme(context, targetMode)
+        val mode = when (targetMode) {
+            "light" -> AppCompatDelegate.MODE_NIGHT_NO
+            "dark", "oled" -> AppCompatDelegate.MODE_NIGHT_YES
+            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+        AppCompatDelegate.setDefaultNightMode(mode)
+        if (context is MainActivity) context.recreate()
+    },
+    OptionCardSpec(
         section = SettingsSection.VOLTAGE_UNIT,
         emoji = "⚡",
         radioGroupId = R.id.voltage_unit_radio_group,
@@ -84,14 +81,13 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
             OptionSpec(R.id.voltage_unit_v, "v", R.string.voltage_unit_v, R.string.summary_voltage_unit_v),
         ),
         read = { context -> AppPreferences.getVoltageUnitCode(context) },
-        write = { context, value ->
-            AppPreferences.setVoltageUnitCode(context, value)
-            if (context is MainActivity) {
-                context.refreshWidgets()
-            }
-        },
-    ),
-    OptionCardSpec<String>(
+    ) { context, value ->
+        AppPreferences.setVoltageUnitCode(context, value)
+        if (context is MainActivity) {
+            context.refreshWidgets()
+        }
+    },
+    OptionCardSpec(
         section = SettingsSection.RAM_UNIT,
         emoji = "💾",
         radioGroupId = R.id.ram_unit_radio_group,
@@ -100,14 +96,13 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
             OptionSpec(R.id.ram_unit_gb, "gb", R.string.ram_unit_gb, R.string.summary_ram_unit_gb),
         ),
         read = { context -> AppPreferences.getRamUnitCode(context) },
-        write = { context, value ->
-            AppPreferences.setRamUnitCode(context, value)
-            if (context is MainActivity) {
-                context.refreshWidgets()
-            }
-        },
-    ),
-    OptionCardSpec<String>(
+    ) { context, value ->
+        AppPreferences.setRamUnitCode(context, value)
+        if (context is MainActivity) {
+            context.refreshWidgets()
+        }
+    },
+    OptionCardSpec(
         section = SettingsSection.TEMP_UNIT,
         emoji = "🌡️",
         radioGroupId = R.id.temp_unit_radio_group,
@@ -117,22 +112,20 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
             OptionSpec(R.id.temp_unit_kelvin, "kelvin", R.string.temp_unit_kelvin, R.string.summary_temp_unit_kelvin),
         ),
         read = { context -> AppPreferences.getTempUnitCode(context) },
-        write = { context, value ->
-            AppPreferences.setTempUnitCode(context, value)
-            if (context is MainActivity) {
-                context.refreshWidgets()
-            }
-        },
-    ),
-    OptionCardSpec<String>(
+    ) { context, value ->
+        AppPreferences.setTempUnitCode(context, value)
+        if (context is MainActivity) {
+            context.refreshWidgets()
+        }
+    },
+    OptionCardSpec(
         section = SettingsSection.BATTERY_TYPE,
         emoji = "🔋",
         radioGroupId = R.id.battery_type_radio_group,
         options = batteryTypeOptions,
         read = { context -> AppPreferences.getBatteryType(context) },
-        write = { context, value -> AppPreferences.setBatteryType(context, value) },
-    ),
-    OptionCardSpec<String>(
+    ) { context, value -> AppPreferences.setBatteryType(context, value) },
+    OptionCardSpec(
         section = SettingsSection.ASSUME_OLED,
         emoji = "🖥️",
         radioGroupId = R.id.assume_oled_radio_group,
@@ -142,9 +135,8 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
             OptionSpec(R.id.assume_oled_not_oled, OledThemeAllInOne.OPTION_NOT_OLED, R.string.assume_oled_opt_not_oled, R.string.summary_assume_oled_opt_not_oled),
         ),
         read = { context -> AppPreferences.getAssumeOled(context) },
-        write = { context, value ->
-            AppPreferences.setAssumeOled(context, value)
-            if (context is MainActivity) context.recreate()
-        },
-    ),
+    ) { context, value ->
+        AppPreferences.setAssumeOled(context, value)
+        if (context is MainActivity) context.recreate()
+    },
 )
