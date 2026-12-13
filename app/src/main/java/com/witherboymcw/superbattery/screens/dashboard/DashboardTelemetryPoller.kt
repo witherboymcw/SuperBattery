@@ -31,7 +31,7 @@ class DashboardTelemetryPoller(
     private val systemMonitorManager: SystemMonitorManager,
     private val dashboardViewModel: DashboardViewModel,
     private val dashboardRenderer: DashboardRenderer,
-    private val updateStandbyMetrics: (DashboardUiState) -> Unit
+    private val updateStandbyMetrics: (DashboardUiState) -> Unit,
 ) {
     private val memoryInfo = ActivityManager.MemoryInfo()
     private var lastRootCheckMs = -500L
@@ -62,7 +62,7 @@ class DashboardTelemetryPoller(
                 val networkSpeed = systemMonitorManager.updateNetworkSpeed()
                 val powerInfo = getBatteryPowerInfo(
                     activity.applicationContext,
-                    batteryInfoOverride = batteryInfo
+                    batteryInfoOverride = batteryInfo,
                 )
                 val memoryManager = activity.getSystemService(ActivityManager::class.java)
                 val totalMemBytes: Long
@@ -78,7 +78,7 @@ class DashboardTelemetryPoller(
                     powerInfo = powerInfo,
                     networkSpeed = networkSpeed,
                     totalMemBytes = totalMemBytes,
-                    availMemBytes = availMemBytes
+                    availMemBytes = availMemBytes,
                 )
             }
         } catch (cancelled: CancellationException) {
@@ -103,7 +103,7 @@ class DashboardTelemetryPoller(
             voltageUnit = SettingsHelper.getVoltageUnit(activity),
             ramUnit = SettingsHelper.getRamUnit(activity),
             tempUnit = SettingsHelper.getTemperatureUnit(activity),
-            isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(activity)
+            isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(activity),
         )
 
         uiState.batteryPercent?.let { percent ->
@@ -112,7 +112,7 @@ class DashboardTelemetryPoller(
             lastRootCheckMs = now
             RootBatteryOverrideManager.updateSystemBatteryAsync(
                 activity.applicationContext,
-                percent
+                percent,
             )
         }
 
@@ -125,7 +125,7 @@ class DashboardTelemetryPoller(
         val powerInfo: BatteryPowerInfo?,
         val networkSpeed: NetworkSpeed,
         val totalMemBytes: Long,
-        val availMemBytes: Long
+        val availMemBytes: Long,
     )
 
     private companion object {

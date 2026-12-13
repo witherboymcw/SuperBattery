@@ -154,7 +154,7 @@ internal class StandbyViewController : DrawerScreen(
                         maxOf(safeLeft, (24f * v.resources.displayMetrics.density).toInt()),
                         maxOf(safeTop, (32f * v.resources.displayMetrics.density).toInt()),
                         maxOf(safeRight, (24f * v.resources.displayMetrics.density).toInt()),
-                        maxOf(safeBottom, (32f * v.resources.displayMetrics.density).toInt())
+                        maxOf(safeBottom, (32f * v.resources.displayMetrics.density).toInt()),
                     )
                 }
 
@@ -248,7 +248,7 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     private fun updateUiStateForMode(activity: ComponentActivity, isOpening: Boolean) {
-        val vb = virtualBox ?: activity.findViewById<View>(R.id.standby_virtual_box)
+        val vb = virtualBox ?: activity.findViewById(R.id.standby_virtual_box)
         val dateContainer = activity.findViewById<LinearLayout>(R.id.standby_date_container)
         val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
 
@@ -257,7 +257,7 @@ internal class StandbyViewController : DrawerScreen(
             return
         }
 
-        val swipeContainer = activity.findViewById<View>(R.id.standby_container) as? SwipeBackFrameLayout
+        val swipeContainer = activity.findViewById(R.id.standby_container) as? SwipeBackFrameLayout
         swipeContainer?.swipeDirection = SwipeBackFrameLayout.SWIPE_DIRECTION_UP
 
         if (isMiniSquare) {
@@ -322,7 +322,7 @@ internal class StandbyViewController : DrawerScreen(
         tvSolarDate?.text = SpannableStringBuilder(solar).apply {
             for (number in DATE_NUMBER.findAll(solar)) {
                 setSpan(ForegroundColorSpan(MetricColors.COLOR_AMBER), number.range.first,
-                    number.range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    number.range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,)
             }
         }
 
@@ -330,7 +330,7 @@ internal class StandbyViewController : DrawerScreen(
         val leap = if (lunar.isLeapMonth) localized.getString(R.string.standby_leap_month) else ""
         tvLunarDate?.text = when (lang) {
             "vi" -> localized.getString(R.string.standby_lunar_format, lunar.day.toString(), lunar.month.toString(),
-                if (leap.isEmpty()) "" else " $leap", VietnameseLunarCalendar.canChiYear(lunar.year))
+                if (leap.isEmpty()) "" else " $leap", VietnameseLunarCalendar.canChiYear(lunar.year),)
             "zh" -> lunarDateStringChinese(localized, lunar.day, lunar.month, lunar.year, leap)
             else -> lunarDateStringEnglish(localized, lunar.day, lunar.month, lunar.year, leap)
         }
@@ -354,7 +354,7 @@ internal class StandbyViewController : DrawerScreen(
             "Valiant", // Canh
             "Aureon",  // Tân
             "Oceanus", // Nhâm
-            "Zephyr"   // Quý
+            "Zephyr",   // Quý
         )
 
         val earthlyBranches = arrayOf(
@@ -369,10 +369,10 @@ internal class StandbyViewController : DrawerScreen(
             "Monkey",  // Thân
             "Rooster", // Dậu
             "Dog",     // Tuất
-            "Pig"      // Hợi
+            "Pig",      // Hợi
         )
 
-        val englishMonths = java.text.DateFormatSymbols.getInstance(Locale.ENGLISH).months
+        val englishMonths: Array<String> = java.text.DateFormatSymbols.getInstance(Locale.ENGLISH).months
     }
 
     private fun lunarDateStringChinese(context: Context, lunarDay: Int, lunarMonth: Int, lunarYear: Int, leap: String): String {
@@ -397,7 +397,7 @@ internal class StandbyViewController : DrawerScreen(
         val branch = earthlyBranches[Math.floorMod(lunarYear - 4, 12)]
         val monthString = englishMonths[Math.floorMod(lunarMonth - 1, 12)]
         return context.getString(R.string.standby_lunar_format, lunarDay.toString(), monthString,
-            if (leap.isEmpty()) "" else " $leap", context.getString(R.string.lunar_year_english, stem, branch))
+            if (leap.isEmpty()) "" else " $leap", context.getString(R.string.lunar_year_english, stem, branch),)
     }
 
     private fun updateLunarTextColor() {
@@ -600,7 +600,7 @@ internal class StandbyViewController : DrawerScreen(
             return
         }
         if (SystemClock.elapsedRealtime() < fadeOutCooldownUntil) return
-        val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator) ?: return
+        val indicator = homeIndicatorView ?: activityRef?.findViewById(R.id.standby_home_indicator) ?: return
         fadeAnimator?.cancel()
         indicator.animate()?.cancel()
         indicator.visibility = View.VISIBLE
@@ -611,12 +611,12 @@ internal class StandbyViewController : DrawerScreen(
                 override fun onAnimationEnd(animation: Animator) {
                     fadeAnimator = null
                 }
-            })
+            },)
         fadeAnimator?.start()
     }
 
     private fun fadeOutIndicator() {
-        val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator) ?: return
+        val indicator = homeIndicatorView ?: activityRef?.findViewById(R.id.standby_home_indicator) ?: return
         if (indicator.visibility != View.VISIBLE && indicator.alpha == 0f) return
 
         fadeOutCooldownUntil = SystemClock.elapsedRealtime() + 5000L
@@ -637,7 +637,7 @@ internal class StandbyViewController : DrawerScreen(
                     indicator.translationY = 0f
                     fadeAnimator = null
                 }
-            })
+            },)
         fadeAnimator?.start()
     }
 
@@ -654,7 +654,7 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     private fun triggerBounceAnimation() {
-        val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator) ?: return
+        val indicator = homeIndicatorView ?: activityRef?.findViewById(R.id.standby_home_indicator) ?: return
         val act = activityRef ?: return
         if (FoldableAwareness.isMiniSquareMode(act)) {
             homeIndicatorView?.visibility = View.GONE
@@ -716,7 +716,7 @@ internal class StandbyViewController : DrawerScreen(
                     fadeOutIndicator()
                 }
             }
-        })
+        },)
 
         bounceAnimator = set
         set.start()
@@ -737,7 +737,7 @@ internal class StandbyViewController : DrawerScreen(
         fadeAnimator?.cancel()
         fadeAnimator = null
 
-        val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator)
+        val indicator = homeIndicatorView ?: activityRef?.findViewById(R.id.standby_home_indicator)
         indicator?.animate()?.cancel()
         indicator?.alpha = 0f
         indicator?.visibility = View.INVISIBLE

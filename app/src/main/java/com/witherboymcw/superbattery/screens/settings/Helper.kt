@@ -55,9 +55,6 @@ object SettingsHelper {
     fun formatWidgetTemperature(tempCelsius: Float, unit: TempUnit): String =
         unit.formatWidget(tempCelsius)
 
-    fun getSystemPrimaryLanguage(): String =
-        com.witherboymcw.superbattery.core.LocaleManager.getSystemPrimaryLanguage()
-
     fun getAppLocale(context: Context): Locale =
         com.witherboymcw.superbattery.core.LocaleManager.getAppLocale(context)
 

@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
 
 internal class HotspotViewController : DrawerScreen(
     containerId = R.id.hotspot_container,
-    slideDirection = SlideDirection.FROM_LEFT
+    slideDirection = SlideDirection.FROM_LEFT,
 ) {
     private var selectedDeviceMac: String? = null
     private var activeDetailTextWatcher: TextWatcher? = null
@@ -77,7 +77,7 @@ internal class HotspotViewController : DrawerScreen(
                 } else {
                     swipeContainer.animate()?.cancel()
                     val widthVal = swipeContainer.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                    val remainingDistance = Math.abs(swipeContainer.translationX)
+                    val remainingDistance = kotlin.math.abs(swipeContainer.translationX)
                     val ratio = (remainingDistance / widthVal).coerceIn(0f, 1f)
                     val duration = (ratio * 250L).toLong().coerceIn(100L, 250L)
 
@@ -108,7 +108,7 @@ internal class HotspotViewController : DrawerScreen(
             },
             onAliasChanged = { client, newAlias ->
                 HotspotManager.updateClientAlias(activity, client.mac, newAlias)
-            }
+            },
         )
 
         recyclerView?.layoutManager = LinearLayoutManager(activity)
@@ -118,7 +118,7 @@ internal class HotspotViewController : DrawerScreen(
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                 (hotspotContainer as? NotchAwareFrameLayout)?.updateChildOffsets()
             }
-        })
+        },)
 
         clientsJob?.cancel()
         clientsJob = activity.lifecycleScope.launch {
@@ -225,7 +225,7 @@ internal class HotspotViewController : DrawerScreen(
                 btnRemoveAlias = detailBtnRemoveAlias,
                 deviceName = client.deviceName,
                 currentAlias = client.customAlias,
-                onAliasChanged = { newAlias -> HotspotManager.updateClientAlias(activity, client.mac, newAlias) }
+                onAliasChanged = { newAlias -> HotspotManager.updateClientAlias(activity, client.mac, newAlias) },
             )
         }
     }
@@ -257,6 +257,5 @@ internal class HotspotViewController : DrawerScreen(
 
         const val KEY_HOTSPOT_SCROLL_POSITION = "key_hotspot_scroll_position"
         const val KEY_HOTSPOT_SCROLL_OFFSET = "key_hotspot_scroll_offset"
-        const val KEY_HOTSPOT_SCROLL_Y = "key_hotspot_scroll_y"
     }
 }

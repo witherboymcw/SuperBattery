@@ -5,7 +5,6 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.widget.LinearLayout
-import com.witherboymcw.superbattery.awareness.CornerAwareness
 import com.witherboymcw.superbattery.awareness.FoldableAwareness
 import com.witherboymcw.superbattery.ui.DrawerGestureHelper
 import com.witherboymcw.superbattery.ui.Motion
@@ -13,7 +12,7 @@ import com.witherboymcw.superbattery.ui.Motion
 class DashboardLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
 ) : LinearLayout(context, attrs, defStyleAttr) {
 
     enum class SwipeDirection {
@@ -87,8 +86,6 @@ class DashboardLayout @JvmOverloads constructor(
                 val dx = ev.rawX - startX
                 val dy = ev.rawY - startY
                 val effectiveDx = dx * swipeSensitivity
-                val effectiveDy = dy * swipeSensitivity
-
                 if (currentDirection == SwipeDirection.NONE) {
                     if (!gestureHelper.isTouchInInteractiveChild(this, ev.rawX, ev.rawY)) {
                         when {
@@ -151,8 +148,6 @@ class DashboardLayout @JvmOverloads constructor(
                 val dx = ev.rawX - startX
                 val dy = ev.rawY - startY
                 val effectiveDx = dx * swipeSensitivity
-                val effectiveDy = dy * swipeSensitivity
-
                 if (currentDirection == SwipeDirection.NONE) {
                     if (!gestureHelper.isTouchInInteractiveChild(this, ev.rawX, ev.rawY)) {
                         when {
@@ -263,8 +258,4 @@ class DashboardLayout @JvmOverloads constructor(
         return true
     }
 
-    fun applyAsymmetricCorners(insets: androidx.core.view.WindowInsetsCompat) {
-        CornerAwareness.applyAsymmetricCorners(this, insets)
-        updateSystemGestureInsets(insets)
-    }
 }

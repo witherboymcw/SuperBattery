@@ -77,7 +77,7 @@ object HotspotParser {
 
     private val NETWORK_STACK_DHCP_REGEX = Regex(
         "hwAddr:\\s*([0-9a-fA-F:]{17}).*?netAddr:\\s*([0-9.]+)(?:/\\d+)?.*?hostname:\\s*([^,\\s]+)",
-        RegexOption.IGNORE_CASE
+        RegexOption.IGNORE_CASE,
     )
 
     fun parseNetworkStackDhcpLine(line: String): Triple<String, String, String>? {

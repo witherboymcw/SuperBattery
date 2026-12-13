@@ -42,7 +42,6 @@ object CornerAwareness {
         val touchesBottomRight: Boolean = true,
     ) {
         val touchesTop: Boolean get() = touchesTopEdge
-        val touchesLeft: Boolean get() = touchesLeftEdge
     }
 
     /**
@@ -140,45 +139,6 @@ object CornerAwareness {
     }
 
     /**
-     * Legacy helper: checks if current window coordinates touch physical display corners for Mini Square Mode.
-     * Returns Pair(touchesBottomLeft, touchesBottomRight).
-     */
-    @Suppress("UNUSED_PARAMETER")
-    fun checkWindowScreenCornerTouches(
-        currentLeft: Int,
-        currentTop: Int,
-        currentRight: Int,
-        currentBottom: Int,
-        maxLeft: Int,
-        maxTop: Int,
-        maxRight: Int,
-        maxBottom: Int,
-    ): Pair<Boolean, Boolean> {
-        val touches = checkWindowScreenTouches(
-            currentLeft, currentTop, currentRight, currentBottom,
-            maxLeft, maxTop, maxRight, maxBottom
-        )
-        return Pair(touches.touchesBottomLeft, touches.touchesBottomRight)
-    }
-
-    /**
-     * Checks if current window bounds touch physical display corners for Mini Square Mode.
-     * Returns Pair(touchesBottomLeft, touchesBottomRight).
-     */
-    fun checkWindowScreenCornerTouches(currentBounds: Rect, maxBounds: Rect): Pair<Boolean, Boolean> {
-        val touches = checkWindowScreenTouches(currentBounds, maxBounds)
-        return Pair(touches.touchesBottomLeft, touches.touchesBottomRight)
-    }
-
-    /**
-     * Checks if Activity's current window touches physical display corners for Mini Square Mode.
-     */
-    fun checkWindowScreenCornerTouches(activity: Activity): Pair<Boolean, Boolean> {
-        val touches = checkWindowScreenTouches(activity)
-        return Pair(touches.touchesBottomLeft, touches.touchesBottomRight)
-    }
-
-    /**
      * Calculates dynamic rounded corner radius in pixels from WindowInsetsCompat on Android 12+ (API 31+).
      * Returns default radius (12dp * density) if dynamic corner insets are unavailable or smaller than default.
      */
@@ -217,9 +177,9 @@ object CornerAwareness {
         var touchesBottomLeft = true
         var touchesBottomRight = true
         if ((activity != null) && isMiniSquare) {
-            val (bLeft, bRight) = checkWindowScreenCornerTouches(activity)
-            touchesBottomLeft = bLeft
-            touchesBottomRight = bRight
+            val touches = checkWindowScreenTouches(activity)
+            touchesBottomLeft = touches.touchesBottomLeft
+            touchesBottomRight = touches.touchesBottomRight
         }
 
         applyAsymmetricCornersToCards(
@@ -256,9 +216,9 @@ object CornerAwareness {
         var touchesBottomLeft = true
         var touchesBottomRight = true
         if (isMiniSquare) {
-            val (bLeft, bRight) = checkWindowScreenCornerTouches(activity)
-            touchesBottomLeft = bLeft
-            touchesBottomRight = bRight
+            val touches = checkWindowScreenTouches(activity)
+            touchesBottomLeft = touches.touchesBottomLeft
+            touchesBottomRight = touches.touchesBottomRight
         }
 
         applyAsymmetricCornersToCards(

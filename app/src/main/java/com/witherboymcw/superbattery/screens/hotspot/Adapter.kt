@@ -40,7 +40,7 @@ class HotspotClientAdapter(
     private val isLandscape: Boolean,
     private val onClientClick: (client: HotspotClient) -> Unit,
     private val onStatusChanged: (client: HotspotClient, isDenied: Boolean) -> Unit,
-    private val onAliasChanged: (client: HotspotClient, newAlias: String?) -> Unit
+    private val onAliasChanged: (client: HotspotClient, newAlias: String?) -> Unit,
 ) : ListAdapter<HotspotClient, RecyclerView.ViewHolder>(HotspotClientDiffCallback()) {
 
     var selectedMac: String? = null
@@ -54,9 +54,7 @@ class HotspotClientAdapter(
         const val VIEW_TYPE_CLIENT = 1
     }
 
-    class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvTitle: TextView = itemView.findViewById(R.id.tv_hotspot_title)
-    }
+    class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
 
     class ClientViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val headerView: View = itemView.findViewById(R.id.header_hotspot_device)
@@ -206,12 +204,11 @@ class HotspotClientAdapter(
             deviceName = client.deviceName,
             currentAlias = client.customAlias,
             onAliasChanged = { newAlias -> onAliasChanged(client, newAlias) },
-            onUiTextUpdate = { updatedText ->
+        ) { updatedText ->
                 if (dropdownView.isGone) {
                     tvName.text = updatedText
                 }
-            }
-        )
+        }
     }
 
     private fun getLocalizedStatus(context: Context, client: HotspotClient): String {

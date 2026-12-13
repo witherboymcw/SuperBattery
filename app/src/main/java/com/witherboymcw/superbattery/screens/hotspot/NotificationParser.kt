@@ -9,7 +9,7 @@ data class CompiledHotspotRule(
     val oem: String,
     val compiledTitleRegexes: List<Regex>,
     val noDeviceRegex: Regex,
-    val connectedRegex: Regex
+    val connectedRegex: Regex,
 )
 
 /**
@@ -31,30 +31,30 @@ object HotspotNotificationParser {
         "truy cập",
         "truy cap",
         "tether",
-        "hotspot"
+        "hotspot",
     )
 
     val DEFAULT_RULES: List<CompiledHotspotRule> = listOf(
         CompiledHotspotRule(
             oem = "Universal / All Brands",
             compiledTitleRegexes = listOf(
-                Regex("(?i)^.*(?:tethering|hotspot|chia\\s+sẻ|chia\\s+se|phát\\s+sóng|phat\\s+song|điểm\\s+truy\\s+cập|diem\\s+truy\\s+cap).*", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+                Regex("(?i)^.*(?:tethering|hotspot|chia\\s+sẻ|chia\\s+se|phát\\s+sóng|phat\\s+song|điểm\\s+truy\\s+cập|diem\\s+truy\\s+cap).*", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)),
             ),
             noDeviceRegex = Regex(
                 "\\b(?:no\\s+(?:connected\\s+)?(?:devices?|clients?)|no\\s+(?:devices?|clients?)\\s+connected|0\\s+(?:connected\\s+)?(?:devices?|clients?|thiết\\s+bị|thiet_bi)|0\\s+thiết\\s+bị|không\\s+có\\s+thiết\\s+bị(?:\\s+nào)?(?:\\s+(?:được|duoc|đã|da))?(?:\\s+kết\\s+nối|\\s+ket\\s+noi)?|khong\\s+co\\s+thiet\\s+bi(?:\\s+nao)?(?:\\s+(?:duoc|da))?(?:\\s+ket\\s+noi)?|chưa\\s+có\\s+thiết\\s+bị(?:\\s+nào)?(?:\\s+(?:được|duoc|đã|da))?(?:\\s+kết\\s+nối|\\s+ket\\s+noi)?|chua\\s+co\\s+thiet\\s+bi(?:\\s+nao)?(?:\\s+(?:duoc|da))?(?:\\s+ket\\s+noi)?)\\b",
-                RegexOption.IGNORE_CASE
+                RegexOption.IGNORE_CASE,
             ),
             connectedRegex = Regex(
                 "\\b(\\d+)\\s+(?:connected\\s+)?(?:devices?|clients?|thiết\\s+bị(?:\\s+nào)?(?:\\s+(?:được|duoc|đã|da|đang|dang))?(?:\\s+(?:kết\\s+nối|ket\\s+noi))?|thiet\\s+bi)\\b|\\b(?:connected\\s+)?(?:devices?|clients?|thiết\\s+bị)\\s*[:\\-]?\\s*(\\d+)\\b|\\b(\\d+)\\s+connected\\b",
-                RegexOption.IGNORE_CASE
-            )
-        )
+                RegexOption.IGNORE_CASE,
+            ),
+        ),
     )
 
     fun parseNotification(
         notificationTitle: String,
         notificationContent: String,
-        rules: List<CompiledHotspotRule> = DEFAULT_RULES
+        rules: List<CompiledHotspotRule> = DEFAULT_RULES,
     ): HotspotState? {
         if (notificationTitle.isBlank()) return null
 

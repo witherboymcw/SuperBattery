@@ -2,9 +2,12 @@ package com.witherboymcw.superbattery.screens.settings
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.CheckBox
+import android.widget.LinearLayout
 import android.widget.RadioGroup
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import com.witherboymcw.superbattery.MainActivity
@@ -37,7 +40,7 @@ import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
 internal class SettingsViewController : DrawerScreen(
     containerId = R.id.settings_container,
     slideDirection = SlideDirection.FROM_RIGHT,
-    actionButtonId = R.id.settings_button
+    actionButtonId = R.id.settings_button,
 ) {
     var permissionsCard: Permissions? = null
         private set
@@ -85,7 +88,7 @@ internal class SettingsViewController : DrawerScreen(
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
 
         SettingsCardLayouts.prepare(activity)
-        val swipeContainer = activity.findViewById<android.view.ViewGroup>(R.id.settings_container) ?: return
+        val swipeContainer = activity.findViewById<ViewGroup>(R.id.settings_container) ?: return
         OledThemeAllInOne.applyThemeToAllCards(swipeContainer, activity)
 
         val mainActivity = activity as? MainActivity
@@ -115,7 +118,7 @@ internal class SettingsViewController : DrawerScreen(
                 } else {
                     swipeContainer.animate()?.cancel()
                     val widthVal = swipeContainer.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                    val remainingDistance = Math.abs(swipeContainer.translationX)
+                    val remainingDistance = kotlin.math.abs(swipeContainer.translationX)
                     val ratio = (remainingDistance / widthVal).coerceIn(0f, 1f)
                     val duration = (ratio * 250L).toLong().coerceIn(100L, 250L)
 
@@ -166,14 +169,14 @@ internal class SettingsViewController : DrawerScreen(
         if (headerDiscordPingInfo != null) {
             val dropdownDiscordPingInfo = activity.findViewById<View>(R.id.dropdown_discord_ping_info)
             val arrowDiscordPingInfo = activity.findViewById<ImageView>(R.id.arrow_discord_ping_info)
-            val inputsDiscordPingInfo = activity.findViewById<android.widget.LinearLayout>(R.id.discord_ping_info_inputs_container)
+            val inputsDiscordPingInfo = activity.findViewById<LinearLayout>(R.id.discord_ping_info_inputs_container)
 
             val discordFields = listOf(
                 StringField(
                     id = 1,
                     hint = activity.getString(R.string.discord_webhook_hint),
                     initialValue = AppPreferences.getDiscordWebhookUrl(activity),
-                    isSecret = true
+                    isSecret = true,
                 ),
                 StringField(
                     id = 2,
@@ -183,7 +186,7 @@ internal class SettingsViewController : DrawerScreen(
                     validationError = { value ->
                         if (DiscordWebhookHelper.isValidUserId(value)) null
                         else activity.getString(R.string.discord_user_id_required)
-                    }
+                    },
                 ),
                 StringField(
                     id = 3,
@@ -192,15 +195,15 @@ internal class SettingsViewController : DrawerScreen(
                     validationError = { value ->
                         if (value.isNotBlank()) null
                         else activity.getString(R.string.discord_device_name_required)
-                    }
-                )
+                    },
+                ),
             )
 
             val summary = headerDiscordPingInfo.findViewById<TextView>(R.id.selected_discord_ping_info_text)
             fun updateDiscordStatus(values: Collection<String>) {
                 summary.setText(
                     if (values.any { it.isBlank() }) R.string.discord_ping_info_setup
-                    else R.string.discord_ping_info_saved
+                    else R.string.discord_ping_info_saved,
                 )
             }
 
@@ -220,7 +223,7 @@ internal class SettingsViewController : DrawerScreen(
                     values[2]?.let { AppPreferences.setDiscordUserId(activity, it) }
                     values[3]?.let { AppPreferences.setDiscordDeviceName(activity, it) }
                     updateDiscordStatus(values.values)
-                }
+                },
             )
         }
 
@@ -231,10 +234,10 @@ internal class SettingsViewController : DrawerScreen(
             val arrowDiscordWarnings = activity.findViewById<ImageView>(R.id.arrow_discord_warnings)
             val summaryDiscordWarnings = activity.findViewById<TextView>(R.id.selected_discord_warnings_text)
 
-            val cbLowBattery = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_notify_low_battery)
-            val cbFullBattery = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_notify_full_battery)
+            val cbLowBattery = activity.findViewById<CheckBox>(R.id.cb_discord_notify_low_battery)
+            val cbFullBattery = activity.findViewById<CheckBox>(R.id.cb_discord_notify_full_battery)
 
-            val cbOverheatedBattery = activity.findViewById<android.widget.CheckBox>(R.id.cb_discord_notify_overheated_battery)
+            val cbOverheatedBattery = activity.findViewById<CheckBox>(R.id.cb_discord_notify_overheated_battery)
             val cbOvervoltagedBattery = activity.findViewById<CheckBox>(R.id.cb_discord_notify_overvoltaged_battery)
             // The preference, not a transient checked state during the wizard, is authoritative.
             cbOvervoltagedBattery?.isSaveEnabled = false
@@ -257,19 +260,19 @@ internal class SettingsViewController : DrawerScreen(
                     initialChecked = isLowBatt,
                     onCheckedChange = { isChecked ->
                         AppPreferences.setDiscordNotifyLowBatteryEnabled(activity, isChecked)
-                    }
+                    },
                 ),
                 CheckboxItemSpec(
                     checkBox = cbFullBattery,
                     initialChecked = isFullBatt,
                     onCheckedChange = { isChecked ->
                         AppPreferences.setDiscordNotifyFullBatteryEnabled(activity, isChecked)
-                    }
+                    },
                 ),
                 CheckboxItemSpec(
                     checkBox = cbOverheatedBattery,
                     initialChecked = AppPreferences.isDiscordNotifyOverheatedBatteryEnabled(activity),
-                    onCheckedChange = { AppPreferences.setDiscordNotifyOverheatedBatteryEnabled(activity, it) }
+                    onCheckedChange = { AppPreferences.setDiscordNotifyOverheatedBatteryEnabled(activity, it) },
                 ),
                 CheckboxItemSpec(
                     checkBox = cbOvervoltagedBattery,
@@ -284,8 +287,8 @@ internal class SettingsViewController : DrawerScreen(
                             AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, enabled)
                             syncOvervoltageWarning(activity)
                         }
-                    }
-                )
+                    },
+                ),
             )
 
             SimpleCheckboxCard.bind(
@@ -297,14 +300,14 @@ internal class SettingsViewController : DrawerScreen(
                 savedInstanceStateKey = "discord_warnings_dropdown_open",
                 savedInstanceState = savedInstanceState,
                 items = discordCheckboxItems,
-                onHeaderClick = if (isLandscapeTwoColumn) { {} } else null
+                onHeaderClick = if (isLandscapeTwoColumn) { {} } else null,
             )
         }
 
         // Setup scroll flush for ThickChin
-        val settingsScrollView = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_view)
-        val settingsScrollLeft = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_left)
-        val settingsScrollRight = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_right)
+        val settingsScrollView = activity.findViewById<ScrollView>(R.id.settings_scroll_view)
+        val settingsScrollLeft = activity.findViewById<ScrollView>(R.id.settings_scroll_left)
+        val settingsScrollRight = activity.findViewById<ScrollView>(R.id.settings_scroll_right)
 
         fun setupScrollFlush(view: View?) {
             view ?: return
@@ -375,7 +378,7 @@ internal class SettingsViewController : DrawerScreen(
         val overvoltage = activity.findViewById<CheckBox>(R.id.cb_discord_notify_overvoltaged_battery)
         SimpleCheckboxCard.setCheckedWithoutListener(
             overvoltage,
-            AppPreferences.isDiscordNotifyOvervoltagedBatteryEnabled(activity)
+            AppPreferences.isDiscordNotifyOvervoltagedBatteryEnabled(activity),
         )
         SimpleCheckboxCard.updateSummary(
             activity.findViewById<TextView>(R.id.selected_discord_warnings_text),
@@ -383,28 +386,28 @@ internal class SettingsViewController : DrawerScreen(
                 activity.findViewById<CheckBox>(R.id.cb_discord_notify_low_battery),
                 activity.findViewById<CheckBox>(R.id.cb_discord_notify_full_battery),
                 activity.findViewById<CheckBox>(R.id.cb_discord_notify_overheated_battery),
-                overvoltage
+                overvoltage,
             ),
-            R.string.summary_discord_warnings
+            R.string.summary_discord_warnings,
         )
     }
 
     private fun <T> bindOptionCard(
         activity: ComponentActivity,
         savedInstanceState: Bundle?,
-        spec: OptionCardSpec<T>
+        spec: OptionCardSpec<T>,
     ) {
         val headerView = activity.findViewById<View>(spec.section.headerId)
         val dropdownView = activity.findViewById<View>(spec.section.dropdownId)
         val arrowView = activity.findViewById<ImageView>(spec.section.arrowId)
         val selectedTextView = spec.section.summaryId?.let { activity.findViewById<TextView>(it) }
-        val radioGroup = activity.findViewById<android.widget.RadioGroup>(spec.radioGroupId)
+        val radioGroup = activity.findViewById<RadioGroup>(spec.radioGroupId)
 
         val currentValue = spec.read(activity)
         val options = spec.options.map { option ->
             OptionItem(
                 option.radioId, option.value,
-                activity.getString(option.labelRes), activity.getString(option.summaryRes)
+                activity.getString(option.labelRes), activity.getString(option.summaryRes),
             )
         }
 
@@ -418,12 +421,12 @@ internal class SettingsViewController : DrawerScreen(
             header = OptionCardHeader(
                 emoji = spec.emoji,
                 title = activity.getString(spec.section.titleRes),
-                subtitle = activity.getString(spec.section.subtitleRes)
+                subtitle = activity.getString(spec.section.subtitleRes),
             ),
             savedInstanceStateKey = spec.section.stateKey,
             savedInstanceState = savedInstanceState,
             currentValue = currentValue,
-            options = options
+            options = options,
         ) { newValue ->
             val activeValue = spec.read(activity)
             if (activeValue != newValue) {

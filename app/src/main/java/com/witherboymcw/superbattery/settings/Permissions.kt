@@ -84,12 +84,12 @@ class Permissions(private val activity: MainActivity) {
                         ) {
                             activity.requestPermissions(
                                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                                MainActivity.NOTIFICATION_PERMISSION_REQUEST
+                                MainActivity.NOTIFICATION_PERMISSION_REQUEST,
                             )
                         }
                     }
                     updateStatuses()
-                }
+                },
             ),
             CheckboxItemSpec(
                 checkBox = cbNotificationAccess,
@@ -104,7 +104,7 @@ class Permissions(private val activity: MainActivity) {
                         }
                     }
                     updateStatuses()
-                }
+                },
             ),
             CheckboxItemSpec(
                 checkBox = cbPhoneState,
@@ -114,11 +114,11 @@ class Permissions(private val activity: MainActivity) {
                     if (isChecked && activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
                         activity.requestPermissions(
                             arrayOf(Manifest.permission.READ_PHONE_STATE),
-                            MainActivity.PHONE_STATE_PERMISSION_REQUEST
+                            MainActivity.PHONE_STATE_PERMISSION_REQUEST,
                         )
                     }
                     updateStatuses()
-                }
+                },
             ),
             CheckboxItemSpec(
                 checkBox = cbOverlay,
@@ -129,15 +129,15 @@ class Permissions(private val activity: MainActivity) {
                         try {
                             activity.startActivity(Intent(
                                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                "package:${activity.packageName}".toUri()
-                            ))
+                                "package:${activity.packageName}".toUri(),
+                            ),)
                         } catch (e: Exception) {
                             Log.w(TAG, "Failed to open overlay settings", e)
                         }
                     }
                     updateStatuses()
-                }
-            )
+                },
+            ),
         )
 
         SimpleCheckboxCard.bind(
@@ -148,7 +148,7 @@ class Permissions(private val activity: MainActivity) {
             summaryRes = R.string.summary_permissions,
             savedInstanceStateKey = KEY_SUPER_PERMISSIONS_DROPDOWN_OPEN,
             savedInstanceState = savedInstanceState,
-            items = itemSpecs
+            items = itemSpecs,
         )
 
         updateStatuses()
@@ -164,7 +164,7 @@ class Permissions(private val activity: MainActivity) {
         SimpleCheckboxCard.updateSummary(
             selectedSuperPermissionsText,
             listOf(cbPostNotifications, cbNotificationAccess, cbPhoneState, cbOverlay),
-            R.string.summary_permissions
+            R.string.summary_permissions,
         )
     }
 }

@@ -13,6 +13,7 @@ import android.widget.ScrollView
 import androidx.core.widget.NestedScrollView
 import androidx.recyclerview.widget.RecyclerView
 import com.witherboymcw.superbattery.R
+import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
 import com.witherboymcw.superbattery.core.dp
 import com.witherboymcw.superbattery.core.getDisplayRotationCompat
@@ -26,10 +27,10 @@ import kotlin.math.abs
 class NotchAwareFrameLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
 ) : SwipeBackFrameLayout(context, attrs, defStyleAttr) {
 
-    private val prefs = com.witherboymcw.superbattery.settings.AppPreferences.getPreferences(context)
+    private val prefs = AppPreferences.getPreferences(context)
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == NotchGeometry.KEY_NOTCH_CUSTOM_MODE ||
@@ -140,7 +141,7 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
         peakY: Float,
         totalHeight: Float,
         rootScreenY: Int,
-        reductionPx: Int
+        reductionPx: Int,
     ) {
         val halfInfluenceHeight = totalHeight / 2f
         viewGroup.clipChildren = false
@@ -154,7 +155,7 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
                     scrollContent.clipChildren = false
                     for (j in 0 until scrollContent.childCount) {
                         val card = scrollContent.getChildAt(j)
-                        val lp = card.layoutParams as? ViewGroup.MarginLayoutParams
+                        val lp = card.layoutParams as? MarginLayoutParams
                         if (lp != null && lp.rightMargin != reductionPx) {
                             lp.rightMargin = reductionPx
                             card.layoutParams = lp
@@ -175,7 +176,7 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
                     for (j in 0 until child.childCount) {
                         val card = child.getChildAt(j)
                         if (card.id == R.id.tv_hotspot_title || card.findViewById<View>(R.id.tv_hotspot_title) != null) continue
-                        val lp = card.layoutParams as? ViewGroup.MarginLayoutParams
+                        val lp = card.layoutParams as? MarginLayoutParams
                         if (lp != null && lp.rightMargin != reductionPx) {
                             lp.rightMargin = reductionPx
                             card.layoutParams = lp
@@ -207,7 +208,7 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
                         val card = scrollContent.getChildAt(j)
                         if (card.id == R.id.tv_settings_title || card.id == R.id.tv_hotspot_title) continue
                         card.translationX = 0f
-                        val lp = card.layoutParams as? ViewGroup.MarginLayoutParams
+                        val lp = card.layoutParams as? MarginLayoutParams
                         if (lp != null && lp.rightMargin != 0) {
                             lp.rightMargin = 0
                             card.layoutParams = lp
@@ -219,7 +220,7 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
                         val card = child.getChildAt(j)
                         if (card.id == R.id.tv_settings_title || card.id == R.id.tv_hotspot_title || card.findViewById<View>(R.id.tv_hotspot_title) != null) continue
                         card.translationX = 0f
-                        val lp = card.layoutParams as? ViewGroup.MarginLayoutParams
+                        val lp = card.layoutParams as? MarginLayoutParams
                         if (lp != null && lp.rightMargin != 0) {
                             lp.rightMargin = 0
                             card.layoutParams = lp

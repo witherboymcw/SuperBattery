@@ -3,7 +3,6 @@ package com.witherboymcw.superbattery.awareness
 import android.view.Display
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RefreshRateAwarenessTest {
@@ -50,7 +49,5 @@ class RefreshRateAwarenessTest {
     fun nullDisplay_returnsDefaultRefreshRateAndEmptySupportedRates() {
         val display: Display? = null
         assertEquals(60f, RefreshRateAwareness.getCurrentRefreshRateHz(display), 0.001f)
-        assertEquals(60, RefreshRateAwareness.getCurrentRefreshRate(display))
-        assertTrue(RefreshRateAwareness.getSupportedRefreshRates(display).isEmpty())
     }
 }

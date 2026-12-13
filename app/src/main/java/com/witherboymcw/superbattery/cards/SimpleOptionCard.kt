@@ -14,7 +14,7 @@ data class OptionItem<T>(
     val id: Int,
     val value: T,
     val displayText: String,
-    val summaryText: String
+    val summaryText: String,
 )
 
 /** Mandatory heading metadata for a single-choice settings card. */
@@ -40,7 +40,8 @@ class SimpleOptionCard {
             group.isSaveEnabled = false
             val inflater = LayoutInflater.from(group.context)
             options.forEach { option ->
-                val row = inflater.inflate(R.layout.card_simple_option_row, group, false) as RadioButton
+                val row: RadioButton = inflater.inflate(R.layout.card_simple_option_row, group, false) as? RadioButton
+                    ?: return@forEach
                 row.id = option.id
                 row.text = option.displayText
                 group.addView(row)
@@ -53,7 +54,7 @@ class SimpleOptionCard {
             arrowView: ImageView?,
             savedInstanceStateKey: String? = null,
             savedInstanceState: Bundle? = null,
-            onHeaderClick: (() -> Unit)? = null
+            onHeaderClick: (() -> Unit)? = null,
         ) {
             headerView?.setOnClickListener {
                 if (onHeaderClick != null) {
@@ -83,7 +84,7 @@ class SimpleOptionCard {
             currentValue: T,
             options: List<OptionItem<T>>,
             onHeaderClick: (() -> Unit)? = null,
-            onSelectionChanged: (T) -> Unit
+            onSelectionChanged: (T) -> Unit,
         ) {
             headerView?.let { view ->
                 requireNotNull(view.findViewById<TextView>(R.id.settings_card_title)).text = header.displayTitle

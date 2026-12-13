@@ -22,6 +22,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLConnection
 import kotlin.time.Duration.Companion.milliseconds
 
 object DiscordWebhookHelper {
@@ -160,11 +161,11 @@ object DiscordWebhookHelper {
     }
 
     private fun classifyAutomaticWarning(
-        context: Context, info: BatteryInfo, group: DiscordWarningGroup
+        context: Context, info: BatteryInfo, group: DiscordWarningGroup,
     ): DiscordBatteryWarning? = when (group) {
         DiscordWarningGroup.TEMPERATURE -> DiscordBatteryWarning.classifyOverheated(info)
         DiscordWarningGroup.VOLTAGE -> DiscordBatteryWarning.classifyOvervoltaged(
-            info, AppPreferences.getBatteryType(context), AppPreferences.isDualCellBattery(context)
+            info, AppPreferences.getBatteryType(context), AppPreferences.isDualCellBattery(context),
         )
         else -> DiscordBatteryWarning.classify(info)
     }?.takeIf { isAutomaticWarningEnabled(context, it) }
@@ -227,7 +228,7 @@ object DiscordWebhookHelper {
         info: BatteryInfo,
         credentials: Credentials,
         warning: DiscordBatteryWarning?,
-        lane: AlertLane
+        lane: AlertLane,
     ) {
         lane.updateGroup(context, warning?.group)
         if (!lane.tracker.observe(warning) || warning == null) {
@@ -238,7 +239,7 @@ object DiscordWebhookHelper {
         val now = System.currentTimeMillis()
         val lastPing = maxOf(
             AppPreferences.getLastDiscordPingTimestamp(context, warning.name),
-            lastFailedAttempt[warning] ?: 0L
+            lastFailedAttempt[warning] ?: 0L,
         )
         val remaining = remainingCooldown(lastPing, now)
         if (remaining > 0) {
@@ -273,7 +274,7 @@ object DiscordWebhookHelper {
                 if (DiscordAlertNotification.post(context, warning.group, message)) {
                     if (escalation.postedNotifications == 0) {
                         AppPreferences.setLastDiscordLocalSequenceTimestamp(
-                            context, warning.name, System.currentTimeMillis()
+                            context, warning.name, System.currentTimeMillis(),
                         )
                     }
                     escalation.recordNotificationPosted(SystemClock.elapsedRealtime())
@@ -391,7 +392,7 @@ object DiscordWebhookHelper {
             AppPreferences.isDiscordNotifyLowBatteryEnabled(context),
             AppPreferences.isDiscordNotifyFullBatteryEnabled(context),
             AppPreferences.isDiscordNotifyOverheatedBatteryEnabled(context),
-            AppPreferences.isDiscordNotifyOvervoltagedBatteryEnabled(context)
+            AppPreferences.isDiscordNotifyOvervoltagedBatteryEnabled(context),
         )
         val info = try {
             if (warnings.isEmpty()) BatteryInfo()
@@ -420,7 +421,7 @@ object DiscordWebhookHelper {
         context: Context,
         credentials: Credentials,
         warnings: List<DiscordBatteryWarning>,
-        info: BatteryInfo
+        info: BatteryInfo,
     ): String {
         return composeMessage(credentials.userId, warnings.map { formatWarning(context, credentials, it, info) })
     }
@@ -429,7 +430,7 @@ object DiscordWebhookHelper {
         context: Context,
         credentials: Credentials,
         warning: DiscordBatteryWarning,
-        info: BatteryInfo
+        info: BatteryInfo,
     ): String {
         val localized = SettingsHelper.getLocalizedContext(context)
         return when (warning.group) {
@@ -452,7 +453,7 @@ object DiscordWebhookHelper {
         context: Context,
         credentials: Credentials,
         content: String,
-        manualTest: Boolean = false
+        manualTest: Boolean = false,
     ): WebhookResult {
         fun mayPost() = manualTest || DiscordScreenGate.canPost(context)
 
@@ -461,7 +462,10 @@ object DiscordWebhookHelper {
         var connection: HttpURLConnection? = null
         var payloadStarted = false
         return try {
-            connection = URL(credentials.webhookUrl).openConnection() as HttpURLConnection
+            val openedConnection: URLConnection = URL(credentials.webhookUrl).openConnection()
+            val httpConnection: HttpURLConnection = openedConnection as? HttpURLConnection
+                ?: return WebhookResult.FAILED
+            connection = httpConnection
             connection.requestMethod = "POST"
             connection.setRequestProperty("Content-Type", "application/json")
             connection.connectTimeout = 10_000
@@ -475,7 +479,7 @@ object DiscordWebhookHelper {
                 put("allowed_mentions", JSONObject().apply {
                     put("parse", JSONArray())
                     put("users", JSONArray().put(credentials.userId))
-                })
+                },)
             }
 
             val payload = json.toString().toByteArray(Charsets.UTF_8)

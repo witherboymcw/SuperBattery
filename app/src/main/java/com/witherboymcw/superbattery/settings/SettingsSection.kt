@@ -12,7 +12,7 @@ enum class SettingsSection(
     @param:StringRes val titleRes: Int,
     @param:StringRes val subtitleRes: Int,
     @param:IdRes val summaryId: Int?,
-    val stateKey: String
+    val stateKey: String,
 ) {
     LANGUAGE(R.id.header_language, R.id.dropdown_language, R.id.arrow_language, R.string.language, R.string.language_subtitle, R.id.selected_language_text, "language_dropdown_open"),
     PERMISSIONS(R.id.header_super_permissions, R.id.dropdown_super_permissions, R.id.arrow_super_permissions, R.string.super_permissions_header, R.string.super_permissions_subtitle, R.id.selected_super_permissions_text, "super_permissions_dropdown_open"),
@@ -35,7 +35,7 @@ data class OptionSpec<T>(
     @param:IdRes val radioId: Int,
     val value: T,
     @param:StringRes val labelRes: Int,
-    @param:StringRes val summaryRes: Int
+    @param:StringRes val summaryRes: Int,
 )
 
 class OptionCardSpec<T>(
@@ -44,5 +44,5 @@ class OptionCardSpec<T>(
     @param:IdRes val radioGroupId: Int,
     val options: List<OptionSpec<T>>,
     val read: (Context) -> T,
-    val write: (Context, T) -> Unit
+    val write: (Context, T) -> Unit,
 )

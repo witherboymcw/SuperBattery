@@ -36,7 +36,7 @@ internal object CriticalEventNotification {
         if (!createChannel(context)) return
         val intent = PendingIntent.getActivity(
             context, key.hashCode(), Intent(context, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
@@ -58,7 +58,7 @@ internal object CriticalEventNotification {
         val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.critical_battery_channel), NotificationManager.IMPORTANCE_HIGH).apply {
             enableVibration(true)
             setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
-                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build(),)
         }
         return try {
             manager.createNotificationChannel(channel)

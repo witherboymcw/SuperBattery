@@ -15,7 +15,7 @@ import kotlinx.coroutines.sync.withLock
 
 /** While a snapshot is being published, combine new requests into one follow-up refresh. */
 internal class WidgetRefreshQueue(
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) {
     private val mutex = Mutex()
     private var pending: Job? = null

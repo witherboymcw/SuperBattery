@@ -32,7 +32,7 @@ internal object LowVoltageNotification {
             context,
             0,
             Intent(context, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
@@ -75,13 +75,13 @@ internal object LowVoltageNotification {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 context.getString(R.string.low_voltage_channel),
-                NotificationManager.IMPORTANCE_HIGH
+                NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 500, 250, 500)
                 setSound(
                     RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build()
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build(),
                 )
             }
             manager.createNotificationChannel(channel)

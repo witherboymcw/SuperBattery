@@ -30,7 +30,7 @@ class BatteryMonitor(
     },
     private val readRootVoltage: suspend () -> String? = {
         PersistentRootShell.exec("cat $VOLTAGE_PATH").takeIf { it.isSuccess }?.output
-    }
+    },
 ) {
     // Only accessed by the dashboard's serialized refresh job.
     private var rootAvailable: Boolean? = null
@@ -76,7 +76,7 @@ class BatteryMonitor(
                 context,
                 null,
                 IntentFilter(Intent.ACTION_BATTERY_CHANGED),
-                ContextCompat.RECEIVER_EXPORTED
+                ContextCompat.RECEIVER_EXPORTED,
             )
         } catch (e: Exception) {
             Log.w(TAG, "Failed to read battery status intent", e)
@@ -118,7 +118,7 @@ class BatteryMonitor(
     suspend fun refreshBatteryInfo(
         context: Context,
         intent: Intent? = null,
-        bypassThrottle: Boolean = false
+        bypassThrottle: Boolean = false,
     ): BatteryInfo = withContext(Dispatchers.IO) {
         if (AppPreferences.isRootOverrideSystemBatteryEnabled(context)) {
             refreshMutex.withLock {
@@ -138,7 +138,7 @@ class BatteryMonitor(
                     scale = 100,
                     status = sysfs.statusInt,
                     isCharging = sysfs.isCharging,
-                    isPluggedIn = (batteryIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) > 0
+                    isPluggedIn = (batteryIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) > 0,
                 )
                 rootSnapshot = RootSnapshot(info, SystemClock.elapsedRealtime())
                 return@withContext info
@@ -161,7 +161,7 @@ class BatteryMonitor(
         context: Context,
         batteryIntent: Intent?,
         readHardware: Boolean = false,
-        liveMv: Int? = null
+        liveMv: Int? = null,
     ): BatteryInfo {
         val systemMv = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
         val rawVoltageMv = liveMv ?: if (readHardware && canReadVoltage) readVoltageMv(voltageFile, systemMv) else systemMv
@@ -183,7 +183,7 @@ class BatteryMonitor(
             scale = 100,
             status = status,
             isCharging = isCharging,
-            isPluggedIn = (batteryIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) > 0
+            isPluggedIn = (batteryIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) > 0,
         )
     }
 }

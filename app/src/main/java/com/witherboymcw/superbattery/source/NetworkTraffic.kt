@@ -19,7 +19,7 @@ class NetworkTraffic {
         txRate = 0L,
         totalRxBytes = -1L,
         totalTxBytes = -1L,
-        isSupported = true
+        isSupported = true,
     )
 
     @Synchronized
@@ -34,7 +34,7 @@ class NetworkTraffic {
             txRate = 0L,
             totalRxBytes = -1L,
             totalTxBytes = -1L,
-            isSupported = true
+            isSupported = true,
         )
     }
 
@@ -85,7 +85,7 @@ class NetworkTraffic {
             txRate = displayedTxRate,
             totalRxBytes = rx,
             totalTxBytes = tx,
-            isSupported = true
+            isSupported = true,
         )
         lastSpeed = speed
         return speed

@@ -19,7 +19,7 @@ class SuperWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
+        appWidgetIds: IntArray,
     ) {
         refreshWidgetsAsync(context)
     }
@@ -59,10 +59,10 @@ class SuperWidgetProvider : AppWidgetProvider() {
                     context,
                     "temperature",
                     temperatureC >= 45f && !DiscordWebhookHelper.handlesLocalAlert(
-                        context, batteryInfo, DiscordBatteryWarning.OVERHEATED
+                        context, batteryInfo, DiscordBatteryWarning.OVERHEATED,
                     ),
                     localizedContext.getString(R.string.critical_temperature_title),
-                    localizedContext.getString(R.string.critical_temperature_message, formattedTemp)
+                    localizedContext.getString(R.string.critical_temperature_message, formattedTemp),
                 )
             }
 
@@ -75,7 +75,7 @@ class SuperWidgetProvider : AppWidgetProvider() {
                     this,
                     R.id.super_solar_date,
                     R.id.super_lunar_date,
-                    "EEE, dd - MM"
+                    "EEE, dd - MM",
                 )
                 setTextViewText(R.id.super_battery_percent, context.getString(R.string.percent_format, percent))
                 setTextColor(R.id.super_battery_percent, BatteryMath.percentageColor(percent))
@@ -89,7 +89,7 @@ class SuperWidgetProvider : AppWidgetProvider() {
                 context,
                 300_000 + appWidgetId,
                 tapIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.super_widget_root, tapPendingIntent)
             manager.updateAppWidget(appWidgetId, views)

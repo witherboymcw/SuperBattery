@@ -12,7 +12,7 @@ import com.witherboymcw.superbattery.awareness.BatteryPowerInfo
 import com.witherboymcw.superbattery.core.MetricColors
 
 class DashboardViewModel(
-    val metricHistoryManager: MetricHistoryManager = MetricHistoryManager()
+    val metricHistoryManager: MetricHistoryManager = MetricHistoryManager(),
 ) : ViewModel() {
 
     val voltageHistory: ArrayDeque<HistoryGraphView.Sample>
@@ -85,7 +85,7 @@ class DashboardViewModel(
         ramUnit: RamUnit,
         tempUnit: TempUnit,
         isUseSuperBattery: Boolean,
-        sampleTime: Long = SystemClock.elapsedRealtime()
+        sampleTime: Long = SystemClock.elapsedRealtime(),
     ): DashboardUiState {
         val voltageMv = batteryInfo.voltageMv
         val temperatureC = batteryInfo.temperatureC
@@ -153,7 +153,7 @@ class DashboardViewModel(
             netRxSpeedBps = networkSpeed.rxRate,
             sampleTime = sampleTime,
             batteryLevel = batteryInfo.level,
-            batteryScale = batteryInfo.scale
+            batteryScale = batteryInfo.scale,
         )
     }
 }

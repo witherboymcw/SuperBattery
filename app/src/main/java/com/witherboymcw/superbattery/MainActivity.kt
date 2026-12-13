@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
             this,
             settingsViewController,
             hotspotViewController,
-            standbyViewController
+            standbyViewController,
         )
     }
     internal val systemBarController by lazy { SystemBarController(this) }
@@ -67,7 +67,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
             systemMonitorManager,
             dashboardViewModel,
             dashboardRenderer,
-            standbyViewController::updateMetrics
+            standbyViewController::updateMetrics,
         )
     }
     internal val miniSquareGraphController by lazy {

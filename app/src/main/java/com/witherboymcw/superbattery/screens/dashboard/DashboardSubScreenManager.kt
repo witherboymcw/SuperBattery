@@ -39,7 +39,7 @@ internal class DashboardSubScreenManager(
     private val activity: MainActivity,
     private val settingsViewController: SettingsViewController,
     private val hotspotViewController: HotspotViewController,
-    private val standbyViewController: StandbyViewController
+    private val standbyViewController: StandbyViewController,
 ) {
     private var currentLayoutResId = 0
     private val clockFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
@@ -71,7 +71,7 @@ internal class DashboardSubScreenManager(
         activity.applyThickChinPadding()
         restoreOpenSubScreensAfterConfigurationChange()
         activity.miniSquareGraphController.applyGraphBackgrounds(
-            OledThemeAllInOne.getEffectiveThemeForGraph(activity)
+            OledThemeAllInOne.getEffectiveThemeForGraph(activity),
         )
     }
 
@@ -194,7 +194,7 @@ internal class DashboardSubScreenManager(
 
         activity.findViewById<View>(R.id.dashboard)?.let { dashboard ->
             DrawerNavigationHelper.setupDashboardSwipeToOpen(
-                activity, dashboard, settingsViewController, hotspotViewController, standbyViewController
+                activity, dashboard, settingsViewController, hotspotViewController, standbyViewController,
             )
         }
     }
@@ -232,7 +232,7 @@ internal class DashboardSubScreenManager(
         initDashboardViews()
         activity.applyThickChinPadding()
         activity.miniSquareGraphController.applyGraphBackgrounds(
-            OledThemeAllInOne.getEffectiveThemeForGraph(activity)
+            OledThemeAllInOne.getEffectiveThemeForGraph(activity),
         )
 
         activity.systemBarController.hideSystemBars()
@@ -266,7 +266,7 @@ internal class DashboardSubScreenManager(
                                 rootContainer.addView(view)
                                 OledThemeAllInOne.applyThemeToAllCards(view, activity)
                                 OledThemeAllInOne.applySolidCardTheme(
-                                    activity.findViewById(R.id.card_settings_back), activity
+                                    activity.findViewById(R.id.card_settings_back), activity,
                                 )
                                 activity.applyThickChinPadding()
                                 NotchAwareness.updateAllHeaders(activity)
@@ -298,7 +298,7 @@ internal class DashboardSubScreenManager(
                                 rootContainer.addView(view)
                                 OledThemeAllInOne.applyThemeToAllCards(view, activity)
                                 OledThemeAllInOne.applySolidCardTheme(
-                                    activity.findViewById(R.id.card_hotspot_back), activity
+                                    activity.findViewById(R.id.card_hotspot_back), activity,
                                 )
                                 activity.applyThickChinPadding()
                                 NotchAwareness.updateAllHeaders(activity)
@@ -376,11 +376,11 @@ internal class DashboardSubScreenManager(
             val firstChild = hotspotLayoutManager.findViewByPosition(firstPosition)
             outState.putInt(
                 HotspotViewController.KEY_HOTSPOT_SCROLL_POSITION,
-                firstPosition
+                firstPosition,
             )
             outState.putInt(
                 HotspotViewController.KEY_HOTSPOT_SCROLL_OFFSET,
-                firstChild?.top ?: 0
+                firstChild?.top ?: 0,
             )
         }
     }
@@ -412,7 +412,7 @@ internal class DashboardSubScreenManager(
         activity.dashboardRenderer.setBatteryCard(
             R.string.metric_battery,
             activity.getString(R.string.placeholder_dash),
-            0
+            0,
         )
     }
 
@@ -436,7 +436,7 @@ internal class DashboardSubScreenManager(
                 Toast.makeText(
                     activity,
                     R.string.grant_notification_access,
-                    Toast.LENGTH_SHORT
+                    Toast.LENGTH_SHORT,
                 ).show()
                 try {
                     activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))

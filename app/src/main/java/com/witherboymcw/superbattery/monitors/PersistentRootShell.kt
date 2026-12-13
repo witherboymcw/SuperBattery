@@ -22,7 +22,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 data class ShellResult(
     val exitCode: Int,
-    val output: String
+    val output: String,
 ) {
     val isSuccess: Boolean get() = exitCode == 0 && !output.contains("Permission denied", ignoreCase = true)
 }
@@ -33,7 +33,7 @@ data class SysfsBatteryData(
     val statusStr: String,
     val statusInt: Int,
     val isCharging: Boolean,
-    val capacityInt: Int
+    val capacityInt: Int,
 )
 
 object PersistentRootShell {
@@ -169,7 +169,7 @@ object PersistentRootShell {
         val result = exec(cmd, timeoutMs)
         if (!result.isSuccess) return@withContext null
 
-        val lines = result.output.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val lines = result.output.lines().asSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if (lines.size < 3) return@withContext null
 
         val (voltage, temperature, statusStr) = lines
@@ -198,7 +198,7 @@ object PersistentRootShell {
             statusStr = statusStr,
             statusInt = statusInt,
             isCharging = isCharging,
-            capacityInt = capacityInt
+            capacityInt = capacityInt,
         )
     }
 

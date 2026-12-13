@@ -1,5 +1,6 @@
 package com.witherboymcw.superbattery.ui
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
@@ -31,7 +32,7 @@ internal fun checkGuaranteedOledConditions(
     isWideColorGamut: Boolean,
     desiredMinLuminance: Float?,
     supportedHdrTypesCount: Int,
-    isAodSupported: Boolean
+    isAodSupported: Boolean,
 ): Boolean {
     if (hasFingerprint && hasUdfps) {
         return true
@@ -47,6 +48,7 @@ internal fun checkGuaranteedOledConditions(
  */
 object OledDetector {
     private const val TAG = "OledTheme"
+    @SuppressLint("DiscouragedApi")
     fun isGuaranteedOled(context: Context): Boolean {
         val hasFingerprint = context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
         val hasUdfps = context.packageManager.hasSystemFeature("android.hardware.fingerprint.under_display")
@@ -60,13 +62,13 @@ object OledDetector {
                 ?: (context as? Activity)?.windowManager?.defaultDisplay
         }
         val wide = display?.isWideColorGamut == true
-        val hdr = display?.hdrCapabilities
         val doze = try {
             Settings.Secure.getInt(context.contentResolver, "doze_always_on", 0) != 0
         } catch (e: Exception) {
             Log.w(TAG, "Failed to read doze setting", e)
             false
         }
+        // Reading this framework bool is required for legacy Always-On display detection.
         val id = context.resources.getIdentifier("config_dozeAlwaysOn", "bool", "android")
         val configDoze = id != 0 && try {
             context.resources.getBoolean(id)
@@ -74,13 +76,16 @@ object OledDetector {
             Log.w(TAG, "Failed to read always-on display configuration", e)
             false
         }
+        val hdrCapabilities: Display.HdrCapabilities? = display?.hdrCapabilities
+        @Suppress("DEPRECATION")
+        val supportedHdrTypes: IntArray? = hdrCapabilities?.supportedHdrTypes
         return checkGuaranteedOledConditions(
             hasFingerprint,
             hasUdfps,
             wide,
-            hdr?.desiredMinLuminance,
-            hdr?.supportedHdrTypes?.size ?: 0,
-            doze || configDoze
+            hdrCapabilities?.desiredMinLuminance,
+            supportedHdrTypes?.size ?: 0,
+            doze || configDoze,
         )
     }
 }
@@ -91,8 +96,6 @@ object OledDetector {
  * card view styling, and graph background theme application.
  */
 object OledThemeAllInOne {
-
-    const val KEY_ASSUME_OLED_DROPDOWN_OPEN = "key_assume_oled_dropdown_open"
 
     const val OPTION_NONE = "none"
     const val OPTION_OLED = "oled"
@@ -178,10 +181,10 @@ object OledThemeAllInOne {
         card ?: return
         val strokeWidthPx = (context.resources.displayMetrics.density * 1f).toInt()
         val defaultSurface = MaterialColors.getColor(
-            context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT
+            context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT,
         )
         val outlineColor = MaterialColors.getColor(
-            context, com.google.android.material.R.attr.colorOutline, Color.GRAY
+            context, com.google.android.material.R.attr.colorOutline, Color.GRAY,
         )
 
         card.strokeColor = outlineColor
@@ -202,7 +205,7 @@ object OledThemeAllInOne {
     fun applySolidCardTheme(card: MaterialCardView?, context: Context) {
         card ?: return
         val defaultSurface = MaterialColors.getColor(
-            context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT
+            context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT,
         )
         card.setCardBackgroundColor(defaultSurface)
         card.strokeWidth = 0

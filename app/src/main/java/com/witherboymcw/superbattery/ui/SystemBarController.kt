@@ -76,7 +76,7 @@ class SystemBarController(private val activity: AppCompatActivity) {
         WindowCompat.setDecorFitsSystemWindows(activity.window, false)
         val windowInsetsController = WindowCompat.getInsetsController(
             activity.window,
-            activity.window.decorView
+            activity.window.decorView,
         )
         windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
         windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())

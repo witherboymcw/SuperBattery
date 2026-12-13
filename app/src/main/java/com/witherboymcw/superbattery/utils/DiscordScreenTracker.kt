@@ -16,7 +16,7 @@ import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 
 internal class DiscordScreenTracker(
     private val activity: Activity,
-    private val isStandbyOpen: () -> Boolean
+    private val isStandbyOpen: () -> Boolean,
 ) {
     private val discordScreenToken = Any()
     private var discordScreenTrackingActive = false
@@ -44,7 +44,7 @@ internal class DiscordScreenTracker(
                 addAction(Intent.ACTION_SCREEN_OFF)
             }
             ContextCompat.registerReceiver(
-                activity, discordPowerReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
+                activity, discordPowerReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED,
             )
             discordPowerReceiverRegistered = true
         } catch (e: Exception) {
@@ -85,7 +85,7 @@ internal class DiscordScreenTracker(
 
         DiscordScreenGate.update(
             activity, discordScreenToken,
-            if (standbyOnly) DiscordScreenPresence.Screen.STANDBY else DiscordScreenPresence.Screen.INTERACTIVE
+            if (standbyOnly) DiscordScreenPresence.Screen.STANDBY else DiscordScreenPresence.Screen.INTERACTIVE,
         )
     }
 
@@ -107,7 +107,7 @@ internal class DiscordScreenTracker(
                     val appContext = activity.applicationContext
                     DiscordWebhookHelper.requestTestMessage(appContext) { result ->
                         Toast.makeText(
-                            SettingsHelper.getLocalizedContext(appContext), result.messageRes, Toast.LENGTH_LONG
+                            SettingsHelper.getLocalizedContext(appContext), result.messageRes, Toast.LENGTH_LONG,
                         ).show()
                     }
                 }

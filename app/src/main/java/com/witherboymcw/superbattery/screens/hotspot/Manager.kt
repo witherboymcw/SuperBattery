@@ -1,10 +1,12 @@
 package com.witherboymcw.superbattery.screens.hotspot
 
 import android.content.Context
+import android.content.Context.MODE_PRIVATE
 import androidx.core.content.edit
 import android.util.Log
 import android.widget.Toast
 import com.witherboymcw.superbattery.R
+import com.witherboymcw.superbattery.settings.AppPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,10 +34,10 @@ object HotspotManager {
     @Synchronized
     fun loadPersistedClients(context: Context): List<HotspotClient> {
         val appContext = context.applicationContext
-        val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(appContext)
+        val isRootEnabled = AppPreferences.isRootHotspotMonitorEnabled(appContext)
 
         if (clientMap.isEmpty()) {
-            val prefs = appContext.getSharedPreferences(PREFS_HOTSPOT, Context.MODE_PRIVATE)
+            val prefs = appContext.getSharedPreferences(PREFS_HOTSPOT, MODE_PRIVATE)
             val jsonString = prefs.getString(KEY_PERSISTED_CLIENTS, null)
             if (!jsonString.isNullOrBlank()) {
                 try {
@@ -76,10 +78,10 @@ object HotspotManager {
         clientMap.values.forEach { client ->
             array.put(client.toJson())
         }
-        val prefs = appContext.getSharedPreferences(PREFS_HOTSPOT, Context.MODE_PRIVATE)
+        val prefs = appContext.getSharedPreferences(PREFS_HOTSPOT, MODE_PRIVATE)
         prefs.edit { putString(KEY_PERSISTED_CLIENTS, array.toString()) }
 
-        val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(appContext)
+        val isRootEnabled = AppPreferences.isRootHotspotMonitorEnabled(appContext)
         _clientsState.value = getActiveClientsList(isRootEnabled)
     }
 
@@ -133,10 +135,10 @@ object HotspotManager {
                     Toast.makeText(
                         appContext,
                         appContext.getString(R.string.hotspot_root_required),
-                        Toast.LENGTH_SHORT
+                        Toast.LENGTH_SHORT,
                     ).show()
                     _clientsState.value = synchronized(this@HotspotManager) {
-                        val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(appContext)
+                        val isRootEnabled = AppPreferences.isRootHotspotMonitorEnabled(appContext)
                         getActiveClientsList(isRootEnabled)
                     }
                 }
@@ -181,7 +183,7 @@ object HotspotManager {
                     isDenied = false,
                     totalDataBytes = 0L,
                     lastConnectedTimeMs = now,
-                    isCurrentlyOnline = true
+                    isCurrentlyOnline = true,
                 )
                 clientMap[macLower] = newClient
                 hasChanges = true
@@ -220,7 +222,7 @@ object HotspotManager {
     private fun savePersistedClientsAsync(context: Context) {
         val appContext = context.applicationContext
         val currentClients = synchronized(this) { clientMap.values.toList() }
-        val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(appContext)
+        val isRootEnabled = AppPreferences.isRootHotspotMonitorEnabled(appContext)
         _clientsState.value = if (isRootEnabled || currentClients.isNotEmpty()) {
             currentClients
         } else {
@@ -232,7 +234,7 @@ object HotspotManager {
             currentClients.forEach { client ->
                 array.put(client.toJson())
             }
-            val prefs = appContext.getSharedPreferences(PREFS_HOTSPOT, Context.MODE_PRIVATE)
+            val prefs = appContext.getSharedPreferences(PREFS_HOTSPOT, MODE_PRIVATE)
             prefs.edit { putString(KEY_PERSISTED_CLIENTS, array.toString()) }
         }
     }
@@ -247,7 +249,7 @@ object HotspotManager {
             isCurrentlyOnline = true,
             ipAddress = ip ?: existing.ipAddress,
             deviceName = hostname ?: existing.deviceName,
-            lastConnectedTimeMs = System.currentTimeMillis()
+            lastConnectedTimeMs = System.currentTimeMillis(),
         ) ?: HotspotClient(
             mac = key,
             deviceName = hostname ?: "Unknown Device",
@@ -256,22 +258,10 @@ object HotspotManager {
             isDenied = false,
             totalDataBytes = 0L,
             lastConnectedTimeMs = System.currentTimeMillis(),
-            isCurrentlyOnline = true
+            isCurrentlyOnline = true,
         )
         clientMap[key] = updated
         savePersistedClients(appContext)
-    }
-
-    @Synchronized
-    fun onClientDisconnected(context: Context, mac: String) {
-        val appContext = context.applicationContext
-        loadPersistedClients(appContext)
-        val key = mac.lowercase()
-        val existing = clientMap[key]
-        if (existing != null) {
-            clientMap[key] = existing.copy(isCurrentlyOnline = false)
-            savePersistedClients(appContext)
-        }
     }
 
     @Synchronized
@@ -329,7 +319,7 @@ object HotspotManager {
             HotspotClient("48:A6:B8:99:88:77", "Sonos Era 300", null, "192.168.43.117", isDenied = false, totalDataBytes = 649_986_048L, lastConnectedTimeMs = now - 1000 * 60 * 800, isCurrentlyOnline = false),
             HotspotClient("A0:6C:65:44:33:11", "Tesla Model 3", null, "192.168.43.118", isDenied = false, totalDataBytes = 1_932_735_283L, lastConnectedTimeMs = now - 1000 * 60 * 20, isCurrentlyOnline = true),
             HotspotClient("38:F9:D3:55:66:77", "Apple TV 4K", null, "192.168.43.119", isDenied = false, totalDataBytes = 3_758_096_384L, lastConnectedTimeMs = now - 1000 * 60 * 1000, isCurrentlyOnline = false),
-            HotspotClient("2C:26:17:88:99:00", "Meta Quest 3", null, "—", isDenied = true, totalDataBytes = 0L, lastConnectedTimeMs = now - 1000 * 60 * 1200, isCurrentlyOnline = false)
+            HotspotClient("2C:26:17:88:99:00", "Meta Quest 3", null, "—", isDenied = true, totalDataBytes = 0L, lastConnectedTimeMs = now - 1000 * 60 * 1200, isCurrentlyOnline = false),
         )
     }
 }

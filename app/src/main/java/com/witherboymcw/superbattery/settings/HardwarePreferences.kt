@@ -51,7 +51,7 @@ class HardwarePreferences(private val activity: MainActivity) {
                     AppPreferences.setUseSuperBatteryCounter(activity, isChecked)
                     BackgroundUpdateInterval.updateVisibility(activity)
                     onHardwarePrefChanged()
-                }
+                },
             ),
             CheckboxItemSpec(
                 checkBox = cbRootOverrideSystemBattery,
@@ -66,7 +66,7 @@ class HardwarePreferences(private val activity: MainActivity) {
                                 isUseSuperBattery = true,
                                 level = rawInfo.level,
                                 scale = rawInfo.scale,
-                                voltageMv = rawInfo.voltageMv
+                                voltageMv = rawInfo.voltageMv,
                             )
                             if (superPercent in 1..100) {
                                 RootBatteryOverrideManager.updateSystemBattery(activity, superPercent, forceEnable = true)
@@ -92,10 +92,10 @@ class HardwarePreferences(private val activity: MainActivity) {
                         SimpleCheckboxCard.updateSummary(
                             summaryText,
                             listOf(cbUseSuperBatt, cbRootOverrideSystemBattery, cbDualCell, cbRootHotspot),
-                            R.string.summary_hardware_preferences
+                            R.string.summary_hardware_preferences,
                         )
                     }
-                }
+                },
             ),
             CheckboxItemSpec(
                 checkBox = cbDualCell,
@@ -103,7 +103,7 @@ class HardwarePreferences(private val activity: MainActivity) {
                 onCheckedChange = { isChecked ->
                     AppPreferences.setDualCellBattery(activity, isChecked)
                     onHardwarePrefChanged()
-                }
+                },
             ),
             CheckboxItemSpec(
                 checkBox = cbRootHotspot,
@@ -112,8 +112,8 @@ class HardwarePreferences(private val activity: MainActivity) {
                     AppPreferences.setRootHotspotMonitorEnabled(activity, isChecked)
                     HotspotRootMonitor.evaluateSettings()
                     onHardwarePrefChanged()
-                }
-            )
+                },
+            ),
         )
 
         SimpleCheckboxCard.bind(
@@ -124,7 +124,7 @@ class HardwarePreferences(private val activity: MainActivity) {
             summaryRes = R.string.summary_hardware_preferences,
             savedInstanceStateKey = KEY_HARDWARE_PREFERENCES_DROPDOWN_OPEN,
             savedInstanceState = savedInstanceState,
-            items = items
+            items = items,
         )
     }
 }

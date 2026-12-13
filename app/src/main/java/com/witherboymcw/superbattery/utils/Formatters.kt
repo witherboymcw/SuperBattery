@@ -36,7 +36,7 @@ object Formatters {
         deviceName: String,
         currentAlias: String?,
         onAliasChanged: (newAlias: String?) -> Unit,
-        onUiTextUpdate: ((text: String) -> Unit)? = null
+        onUiTextUpdate: ((text: String) -> Unit)? = null,
     ): TextWatcher {
         etAlias.setText(currentAlias ?: deviceName)
         btnRemoveAlias.visibility = if (currentAlias != null) View.VISIBLE else View.GONE

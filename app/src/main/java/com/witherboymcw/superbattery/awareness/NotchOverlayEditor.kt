@@ -1,7 +1,6 @@
 package com.witherboymcw.superbattery.awareness
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -53,7 +52,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
         if (!Permissions.isOverlayEnabled(activity)) {
             try {
                 activity.startActivity(
-                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${activity.packageName}".toUri())
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${activity.packageName}".toUri()),
                 )
             } catch (e: Exception) {
                 android.util.Log.w(TAG, "Failed to open overlay permission settings", e)
@@ -145,7 +144,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT
+                PixelFormat.TRANSLUCENT,
             ).apply {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -255,7 +254,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
                 override fun onStopTrackingTouch(seekBar: SeekBar?) { commitToPrefs() }
-            })
+            },)
 
             seekBarPill.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -267,7 +266,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
                 override fun onStopTrackingTouch(seekBar: SeekBar?) { commitToPrefs() }
-            })
+            },)
 
             btnSave.setOnClickListener {
                 commitToPrefs()
@@ -290,7 +289,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
                     return true
                 }
                 override fun onScaleEnd(detector: ScaleGestureDetector) { commitToPrefs() }
-            })
+            },)
 
             var touchStartX = 0f
             var touchStartY = 0f

@@ -3,7 +3,6 @@ package com.witherboymcw.superbattery.battery
 import android.content.Context
 import androidx.core.content.withStyledAttributes
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
@@ -13,7 +12,7 @@ import com.witherboymcw.superbattery.R
 class BatteryRingView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
     private var progress: Int = 100
@@ -64,8 +63,8 @@ class BatteryRingView @JvmOverloads constructor(
     private val arcBounds = RectF()
 
     init {
-        if (attrs != null) {
-            context.withStyledAttributes(attrs, R.styleable.BatteryRingView, defStyleAttr, 0) {
+        attrs?.let { currentAttrs ->
+            context.withStyledAttributes(currentAttrs, R.styleable.BatteryRingView, defStyleAttr, 0) {
                 startAngle = getFloat(R.styleable.BatteryRingView_ringStartAngle, startAngle)
                 maxSweep = getFloat(R.styleable.BatteryRingView_ringMaxSweep, maxSweep)
             }
@@ -78,8 +77,8 @@ class BatteryRingView @JvmOverloads constructor(
             val frac = i / 5f
             val tickAngleDeg = startAngle + maxSweep * frac
             val tickAngleRad = Math.toRadians(tickAngleDeg.toDouble())
-            unitCos[i] = Math.cos(tickAngleRad).toFloat()
-            unitSin[i] = Math.sin(tickAngleRad).toFloat()
+            unitCos[i] = kotlin.math.cos(tickAngleRad).toFloat()
+            unitSin[i] = kotlin.math.sin(tickAngleRad).toFloat()
         }
     }
 

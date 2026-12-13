@@ -20,14 +20,14 @@ data class ChinPaddingValues(
     val left: Int,
     val top: Int,
     val right: Int,
-    val bottom: Int
+    val bottom: Int,
 )
 
 data class ChinPaddingResult(
     val dashboardPadding: ChinPaddingValues,
     val singleScrollViewPadding: ChinPaddingValues,
     val splitLeftScrollViewPadding: ChinPaddingValues,
-    val splitRightScrollViewPadding: ChinPaddingValues
+    val splitRightScrollViewPadding: ChinPaddingValues,
 )
 
 object ChinAwareness {
@@ -94,35 +94,35 @@ object ChinAwareness {
             left = dashboardLeftPx,
             top = dashboardTopPx,
             right = dashboardRightPx,
-            bottom = dashboardBottomPx
+            bottom = dashboardBottomPx,
         )
 
         val singleScrollViewPadding = ChinPaddingValues(
             left = if (rotation == Surface.ROTATION_270) reduced16Px else default16Px,
             top = if (rotation == Surface.ROTATION_180) reduced16Px else default16Px,
             right = if (rotation == Surface.ROTATION_90) reduced16Px else default16Px,
-            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px
+            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px,
         )
 
         val splitLeftScrollViewPadding = ChinPaddingValues(
             left = if (rotation == Surface.ROTATION_270) reduced16Px else default16Px,
             top = if (rotation == Surface.ROTATION_180) reduced12Px else default12Px,
             right = default8Px,
-            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px
+            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px,
         )
 
         val splitRightScrollViewPadding = ChinPaddingValues(
             left = default8Px,
             top = if (rotation == Surface.ROTATION_180) reduced12Px else default12Px,
             right = if (rotation == Surface.ROTATION_90) reduced16Px else default16Px,
-            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px
+            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px,
         )
 
         return ChinPaddingResult(
             dashboardPadding = dashboardPadding,
             singleScrollViewPadding = singleScrollViewPadding,
             splitLeftScrollViewPadding = splitLeftScrollViewPadding,
-            splitRightScrollViewPadding = splitRightScrollViewPadding
+            splitRightScrollViewPadding = splitRightScrollViewPadding,
         )
     }
 
@@ -156,7 +156,7 @@ object ChinAwareness {
             savedTheme = savedTheme,
             isFoldable = isFoldable,
             isMiniSquare = isMiniSquare,
-            touchesTop = touches.touchesTop
+            touchesTop = touches.touchesTop,
         )
 
         // 1. Home Dashboard

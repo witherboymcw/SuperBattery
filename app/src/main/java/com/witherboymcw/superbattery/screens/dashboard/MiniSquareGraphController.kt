@@ -12,7 +12,7 @@ import com.witherboymcw.superbattery.ui.OledThemeAllInOne
 
 class MiniSquareGraphController(
     private val activity: Activity,
-    private val dashboardViews: DashboardViews
+    private val dashboardViews: DashboardViews,
 ) {
     private var selectedMiniSquareGraph = 0
 
@@ -22,17 +22,17 @@ class MiniSquareGraphController(
         MetricGraphBinder.bindHeaderOffsets(
             dashboardViews.voltageGraph,
             dashboardViews.headerVoltageGraph,
-            dashboardViews.tvVoltagePower
+            dashboardViews.tvVoltagePower,
         )
         MetricGraphBinder.bindHeaderOffsets(
             dashboardViews.ramGraph,
             dashboardViews.headerRamGraph,
-            dashboardViews.tvRamCurrent
+            dashboardViews.tvRamCurrent,
         )
         MetricGraphBinder.bindHeaderOffsets(
             dashboardViews.tempGraph,
             dashboardViews.headerTemperatureGraph,
-            dashboardViews.tvTemperatureStatus
+            dashboardViews.tvTemperatureStatus,
         )
     }
 
@@ -42,7 +42,7 @@ class MiniSquareGraphController(
         val cards = listOf(
             dashboardViews.cardVoltageSummary,
             dashboardViews.cardRamSummary,
-            dashboardViews.cardTempSummary
+            dashboardViews.cardTempSummary,
         )
         cards.forEachIndexed { index, card ->
             card?.setOnClickListener {
@@ -59,12 +59,12 @@ class MiniSquareGraphController(
         val primaryColor = MaterialColors.getColor(
             activity,
             androidx.appcompat.R.attr.colorPrimary,
-            Color.BLUE
+            Color.BLUE,
         )
         val outlineColor = MaterialColors.getColor(
             activity,
             com.google.android.material.R.attr.colorOutline,
-            Color.GRAY
+            Color.GRAY,
         )
         val isOled = OledThemeAllInOne.isOledThemeActive(activity)
         val defaultStrokeWidth =
@@ -74,7 +74,7 @@ class MiniSquareGraphController(
         val configs = listOf(
             Triple(dashboardViews.voltageGraph, dashboardViews.cardVoltageSummary, 0),
             Triple(dashboardViews.ramGraph, dashboardViews.cardRamSummary, 1),
-            Triple(dashboardViews.tempGraph, dashboardViews.cardTempSummary, 2)
+            Triple(dashboardViews.tempGraph, dashboardViews.cardTempSummary, 2),
         )
         configs.forEach { (graph, card, index) ->
             graph?.isVisible = selectedMiniSquareGraph == index
@@ -89,7 +89,7 @@ class MiniSquareGraphController(
     private fun setSummaryCardHighlight(
         card: MaterialCardView?,
         color: Int,
-        strokeWidthPx: Int
+        strokeWidthPx: Int,
     ) {
         card?.let {
             it.strokeColor = color
@@ -104,20 +104,20 @@ class MiniSquareGraphController(
             dashboardViews.voltageGraph,
             dashboardViews.ramGraph,
             dashboardViews.tempGraph,
-            isOled = isOled
+            isOled = isOled,
         )
         OledThemeAllInOne.applyThemeToAllCards(
             activity.findViewById<View>(R.id.main),
             activity,
-            isOled = isOled
+            isOled = isOled,
         )
         OledThemeAllInOne.applySolidCardTheme(
             activity.findViewById(R.id.card_settings_back),
-            activity
+            activity,
         )
         OledThemeAllInOne.applySolidCardTheme(
             activity.findViewById(R.id.card_hotspot_back),
-            activity
+            activity,
         )
         updateMiniSquareGraphVisibility()
     }

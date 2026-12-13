@@ -17,7 +17,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
+        appWidgetIds: IntArray,
     ) {
         val app = context.applicationContext
         val result = goAsync()
@@ -58,7 +58,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                     this,
                     R.id.calendar_solar_date,
                     R.id.calendar_lunar_date,
-                    "EEEE, dd MMMM"
+                    "EEEE, dd MMMM",
                 )
             }
             val tapIntent = Intent(context, WidgetTapTrampolineActivity::class.java).apply {
@@ -68,7 +68,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                 context,
                 100_000 + appWidgetId,
                 tapIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.calendar_widget_root, tapPendingIntent)
             manager.updateAppWidget(appWidgetId, views)
@@ -79,7 +79,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             views: RemoteViews,
             solarViewId: Int,
             lunarViewId: Int,
-            solarPattern: String
+            solarPattern: String,
         ) {
             val now = Calendar.getInstance()
             val day = now[Calendar.DAY_OF_MONTH]
@@ -97,7 +97,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                 lunar.day,
                 lunar.month,
                 lunar.year,
-                VietnameseLunarCalendar.canChiYear(lunar.year)
+                VietnameseLunarCalendar.canChiYear(lunar.year),
             )
             views.setTextViewText(solarViewId, solarText)
             views.setTextViewText(lunarViewId, lunarText)

@@ -12,7 +12,6 @@ import androidx.core.view.doOnNextLayout
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.core.dp
-import com.witherboymcw.superbattery.core.getDisplayRotationCompat
 
 typealias CutoutInfo = NotchGeometry.CutoutInfo
 
@@ -24,8 +23,6 @@ object NotchAwareness {
 
     const val KEY_NOTCH_CUSTOM_MODE = NotchGeometry.KEY_NOTCH_CUSTOM_MODE
     const val KEY_NOTCH_IS_CENTER = NotchGeometry.KEY_NOTCH_IS_CENTER
-    const val KEY_NOTCH_X = NotchGeometry.KEY_NOTCH_X
-    const val KEY_NOTCH_Y = NotchGeometry.KEY_NOTCH_Y
     const val KEY_NOTCH_RADIUS = NotchGeometry.KEY_NOTCH_RADIUS
     const val KEY_NOTCH_PILL_WIDTH = NotchGeometry.KEY_NOTCH_PILL_WIDTH
 
@@ -90,7 +87,7 @@ object NotchAwareness {
             defaultSettingsX = btnSettings.left.toFloat(),
             defaultTitleCenterX = dashboardTitle.left + dashboardTitle.width / 2f,
             margin = activity.dp(16f),
-            clearance = activity.dp(12f)
+            clearance = activity.dp(12f),
         )
 
         leftControls.translationX = shift.leftControlsTranslationX
@@ -123,7 +120,7 @@ object NotchAwareness {
             defaultBackLeft = cardBack.left.toFloat(),
             defaultTitleCenterX = tvSettingsTitle.left + tvSettingsTitle.width / 2f,
             margin = activity.dp(16f),
-            clearance = activity.dp(12f)
+            clearance = activity.dp(12f),
         )
 
         cardBack.translationX = shift.leftControlsTranslationX
@@ -155,7 +152,7 @@ object NotchAwareness {
             defaultBackLeft = cardBack.left.toFloat(),
             defaultTitleCenterX = tvHotspotTitle.left + tvHotspotTitle.width / 2f,
             margin = activity.dp(16f),
-            clearance = activity.dp(12f)
+            clearance = activity.dp(12f),
         )
 
         cardBack.translationX = shift.rightControlsTranslationX

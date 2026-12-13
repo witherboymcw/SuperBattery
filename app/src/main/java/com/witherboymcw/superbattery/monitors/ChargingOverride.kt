@@ -10,7 +10,7 @@ internal enum class PowerInput(val key: String?) {
         if (previous == this) return emptyList()
         if (this == NONE) return listOf(
             "dumpsys battery unplug",
-            "dumpsys battery set -f status ${BatteryManager.BATTERY_STATUS_DISCHARGING}"
+            "dumpsys battery set -f status ${BatteryManager.BATTERY_STATUS_DISCHARGING}",
         )
         return buildList {
             add("dumpsys battery set $key 1")

@@ -12,15 +12,6 @@
         <item name="android:background">@color/black</item>
     </style>
 
-    <style name="SelectableCardRow">
-        <item name="android:background">?android:attr/selectableItemBackground</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:orientation">horizontal</item>
-        <item name="android:padding">16dp</item>
-    </style>
-
     <!-- Shared settings card surface and dropdown layout. -->
     <style name="SettingsCardSurface">
         <item name="cardBackgroundColor">?attr/colorSurface</item>

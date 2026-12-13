@@ -48,7 +48,7 @@ object HotspotRootMonitor {
         val changed = if (!isEnabled) {
             com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.setCurrentStatus(
                 ctx,
-                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.OFF
+                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.OFF,
             )
         } else {
             val count = HotspotManager.getActiveClientCount()
@@ -185,7 +185,7 @@ object HotspotRootMonitor {
             $$"dumpsys tethering | grep -E -o '[a-zA-Z0-9_-]+ - TetheredState' | awk '{print $1}'",
             "iw dev | awk '\\$1==\"Interface\"{iface=\\$2} \\$1==\"type\" && (\\$2==\"AP\" || \\$2==\"P2P-GO\"){print iface}'",
             "ip addr | grep -E 'softap.*(UP|UNKNOWN)|swlan.*(UP|UNKNOWN)|ap0.*(UP|UNKNOWN)' | awk '{print \\$2}' | tr -d ':'",
-            "dumpsys wifi | grep -E 'mSoftApInterfaceName=|apIfaceInstance=' | cut -d '=' -f 2"
+            "dumpsys wifi | grep -E 'mSoftApInterfaceName=|apIfaceInstance=' | cut -d '=' -f 2",
         )
         for (cmd in cmds) {
             val lines = runShellCommand(cmd)

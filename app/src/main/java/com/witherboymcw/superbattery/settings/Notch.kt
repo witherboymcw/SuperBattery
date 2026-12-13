@@ -89,7 +89,7 @@ class Notch(private val activity: MainActivity) {
                 NotchAwareness.MODE_FORCE -> R.id.notch_mode_force
                 NotchAwareness.MODE_IGNORE -> R.id.notch_mode_ignore
                 else -> R.id.notch_mode_system
-            })
+            },)
             syncSeekBars()
 
             prefListener?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
@@ -132,7 +132,7 @@ class Notch(private val activity: MainActivity) {
                         AppPreferences.setNotchRadius(activity, value.toFloat())
                         syncSeekBars()
                         NotchAwareness.updateAllHeaders(activity)
-                    }
+                    },
                 )
             }
 
@@ -149,7 +149,7 @@ class Notch(private val activity: MainActivity) {
                         AppPreferences.setNotchPillWidth(activity, value.toFloat())
                         syncSeekBars()
                         NotchAwareness.updateAllHeaders(activity)
-                    }
+                    },
                 )
             }
 
@@ -158,7 +158,7 @@ class Notch(private val activity: MainActivity) {
             }
 
             SimpleOptionCard.setupExpandableHeader(
-                headerNotch, dropdownNotch, arrowNotch, KEY_NOTCH_DROPDOWN_OPEN, savedInstanceState
+                headerNotch, dropdownNotch, arrowNotch, KEY_NOTCH_DROPDOWN_OPEN, savedInstanceState,
             )
         }
     }

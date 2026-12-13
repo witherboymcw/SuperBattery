@@ -5,9 +5,6 @@ import androidx.core.content.edit
 import android.content.SharedPreferences
 import android.os.Build
 import android.provider.Settings
-import com.witherboymcw.superbattery.utils.RamUnit
-import com.witherboymcw.superbattery.utils.TempUnit
-import com.witherboymcw.superbattery.utils.VoltageUnit
 
 /**
  * Single Source of Truth for all application settings and configuration preferences.
@@ -162,15 +159,6 @@ object AppPreferences {
     }
 
     // --- Units ---
-    fun getTempUnit(context: Context): TempUnit {
-        val code = getPreferences(context).getString(KEY_TEMP_UNIT, DEFAULT_TEMP_UNIT) ?: DEFAULT_TEMP_UNIT
-        return TempUnit.fromCode(code)
-    }
-
-    fun setTempUnit(context: Context, unit: TempUnit) {
-        getPreferences(context).edit { putString(KEY_TEMP_UNIT, unit.code) }
-    }
-
     /** Raw string accessor used by legacy settings option-card binding (stores code strings). */
     fun getTempUnitCode(context: Context): String {
         return getPreferences(context).getString(KEY_TEMP_UNIT, DEFAULT_TEMP_UNIT) ?: DEFAULT_TEMP_UNIT
@@ -180,15 +168,6 @@ object AppPreferences {
         getPreferences(context).edit { putString(KEY_TEMP_UNIT, code) }
     }
 
-    fun getVoltageUnit(context: Context): VoltageUnit {
-        val code = getPreferences(context).getString(KEY_VOLTAGE_UNIT, DEFAULT_VOLTAGE_UNIT) ?: DEFAULT_VOLTAGE_UNIT
-        return VoltageUnit.fromCode(code)
-    }
-
-    fun setVoltageUnit(context: Context, unit: VoltageUnit) {
-        getPreferences(context).edit { putString(KEY_VOLTAGE_UNIT, unit.code) }
-    }
-
     /** Raw string accessor used by legacy settings option-card binding (stores code strings). */
     fun getVoltageUnitCode(context: Context): String {
         return getPreferences(context).getString(KEY_VOLTAGE_UNIT, DEFAULT_VOLTAGE_UNIT) ?: DEFAULT_VOLTAGE_UNIT
@@ -196,15 +175,6 @@ object AppPreferences {
 
     fun setVoltageUnitCode(context: Context, code: String) {
         getPreferences(context).edit { putString(KEY_VOLTAGE_UNIT, code) }
-    }
-
-    fun getRamUnit(context: Context): RamUnit {
-        val code = getPreferences(context).getString(KEY_RAM_UNIT, DEFAULT_RAM_UNIT) ?: DEFAULT_RAM_UNIT
-        return RamUnit.fromCode(code)
-    }
-
-    fun setRamUnit(context: Context, unit: RamUnit) {
-        getPreferences(context).edit { putString(KEY_RAM_UNIT, unit.code) }
     }
 
     /** Raw string accessor used by legacy settings option-card binding (stores code strings). */
@@ -309,16 +279,8 @@ object AppPreferences {
         return getPreferences(context).getFloat(KEY_NOTCH_X, -1f)
     }
 
-    fun setNotchX(context: Context, x: Float) {
-        getPreferences(context).edit { putFloat(KEY_NOTCH_X, x) }
-    }
-
     fun getNotchY(context: Context): Float {
         return getPreferences(context).getFloat(KEY_NOTCH_Y, -1f)
-    }
-
-    fun setNotchY(context: Context, y: Float) {
-        getPreferences(context).edit { putFloat(KEY_NOTCH_Y, y) }
     }
 
     // --- Permissions Toggles ---

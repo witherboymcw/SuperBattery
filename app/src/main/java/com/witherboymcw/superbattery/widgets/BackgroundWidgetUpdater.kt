@@ -79,7 +79,7 @@ internal suspend fun runPeriodicWidgetUpdates(
     intervalSeconds: Int,
     currentInterval: () -> Int,
     wait: suspend (Long) -> Unit = { delay(it.milliseconds) },
-    refresh: suspend () -> Unit
+    refresh: suspend () -> Unit,
 ) {
     if (intervalSeconds <= 0) return
     while (currentCoroutineContext().isActive) {

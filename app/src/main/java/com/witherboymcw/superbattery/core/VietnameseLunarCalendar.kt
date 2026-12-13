@@ -17,7 +17,7 @@ internal object VietnameseLunarCalendar {
         val day: Int,
         val month: Int,
         val year: Int,
-        val isLeapMonth: Boolean
+        val isLeapMonth: Boolean,
     )
 
     private var cachedSolarDay = -1
@@ -73,7 +73,7 @@ internal object VietnameseLunarCalendar {
 
     private val BRANCHES = arrayOf(
         "Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu",
-        "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"
+        "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi",
     )
     private val STEMS = arrayOf("Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ")
 

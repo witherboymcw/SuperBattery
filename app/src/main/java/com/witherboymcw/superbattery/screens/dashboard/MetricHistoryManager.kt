@@ -6,7 +6,7 @@ package com.witherboymcw.superbattery.screens.dashboard
  * Completely independent of Android UI lifecycle.
  */
 class MetricHistoryManager(
-    private val historyWindowMs: Long = HISTORY_WINDOW_MS
+    private val historyWindowMs: Long = HISTORY_WINDOW_MS,
 ) {
     val voltageHistory = ArrayDeque<HistoryGraphView.Sample>()
     val ramHistory = ArrayDeque<HistoryGraphView.Sample>()

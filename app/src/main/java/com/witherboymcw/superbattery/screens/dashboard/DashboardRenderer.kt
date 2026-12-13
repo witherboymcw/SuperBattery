@@ -95,9 +95,9 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
 
         val (minVoltage, maxVoltage, voltageSuffix) = when (state.voltageUnit) {
             VoltageUnit.MV -> Triple(state.minVoltageMv, state.maxVoltageMv, " " + activity.getString(
-                R.string.unit_mv))
+                R.string.unit_mv,),)
             VoltageUnit.V -> Triple(state.minVoltageMv / 1000f, state.maxVoltageMv / 1000f, " " + activity.getString(
-                R.string.unit_v))
+                R.string.unit_v,),)
         }
         val voltageDecimalPlaces = if (state.voltageUnit == VoltageUnit.V) 2 else 0
 
@@ -111,16 +111,15 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
             locale = locale,
             decimalPlaces = voltageDecimalPlaces,
             valueTransform = { rawMv -> SettingsHelper.convertVoltage(rawMv, state.voltageUnit) },
-            valueColor = { voltage ->
-                val rawMv = SettingsHelper.convertToVoltageMv(voltage, state.voltageUnit).toInt()
-                val percent = if (state.isUseSuperBattery) {
-                    if (rawMv > 0) BatteryMath.calculatePercentage(rawMv) else 0
-                } else {
-                    BatteryMath.getSystemBatteryPercentage(state.batteryLevel, state.batteryScale)
-                }
-                MetricColors.getBatteryColor(percent)
+        ) { voltage ->
+            val rawMv = SettingsHelper.convertToVoltageMv(voltage, state.voltageUnit).toInt()
+            val percent = if (state.isUseSuperBattery) {
+                if (rawMv > 0) BatteryMath.calculatePercentage(rawMv) else 0
+            } else {
+                BatteryMath.getSystemBatteryPercentage(state.batteryLevel, state.batteryScale)
             }
-        )
+            MetricColors.getBatteryColor(percent)
+        }
 
         // 3. RAM Section
         if (previous?.ramPercent != state.ramPercent) {
@@ -151,12 +150,11 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
             locale = locale,
             decimalPlaces = ramDecimalPlaces,
             valueTransform = { rawMb -> SettingsHelper.convertRam(rawMb, state.ramUnit) },
-            valueColor = { ramVal ->
-                val ramMb = SettingsHelper.convertToRamMb(ramVal, state.ramUnit)
-                val ramUsedPercent = if (state.totalRamMb > 0) ramMb * 100f / state.totalRamMb else 0f
-                MetricColors.getRamColor(ramUsedPercent)
-            }
-        )
+        ) { ramVal ->
+            val ramMb = SettingsHelper.convertToRamMb(ramVal, state.ramUnit)
+            val ramUsedPercent = if (state.totalRamMb > 0) ramMb * 100f / state.totalRamMb else 0f
+            MetricColors.getRamColor(ramUsedPercent)
+        }
 
         // 4. Temperature Section
         if (previous?.temperatureC != state.temperatureC || previous.tempUnit != state.tempUnit) {
@@ -183,11 +181,10 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
             locale = locale,
             decimalPlaces = 0,
             valueTransform = { rawC -> SettingsHelper.convertTemperature(rawC, state.tempUnit) },
-            valueColor = { tempVal ->
-                val celsius = SettingsHelper.convertToCelsius(tempVal, state.tempUnit)
-                MetricColors.getTemperatureColor(celsius)
-            }
-        )
+        ) { tempVal ->
+            val celsius = SettingsHelper.convertToCelsius(tempVal, state.tempUnit)
+            MetricColors.getTemperatureColor(celsius)
+        }
 
         // 5. Network Speed Section
         if (previous?.isNetworkSupported == state.isNetworkSupported &&

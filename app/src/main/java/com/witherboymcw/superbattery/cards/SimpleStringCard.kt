@@ -21,7 +21,7 @@ data class StringField(
     val hint: String,
     val initialValue: String,
     val isSecret: Boolean = false,
-    val validationError: ((String) -> String?)? = null
+    val validationError: ((String) -> String?)? = null,
 ) {
     internal fun displayValue(value: String): String =
         if (isSecret && value.isNotEmpty()) "******" else value
@@ -40,7 +40,7 @@ class SimpleStringCard {
             savedInstanceState: Bundle? = null,
             fields: List<StringField>,
             onHeaderClick: (() -> Unit)? = null,
-            onValuesChanged: (Map<Int, String>) -> Unit
+            onValuesChanged: (Map<Int, String>) -> Unit,
         ) {
             SimpleOptionCard.setupExpandableHeader(
                 headerView,
@@ -48,14 +48,14 @@ class SimpleStringCard {
                 arrowView,
                 savedInstanceStateKey,
                 savedInstanceState,
-                onHeaderClick
+                onHeaderClick,
             )
 
             inputsContainer?.removeAllViews() ?: return
 
             val context = inputsContainer.context
             fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
-            val currentValues = fields.associate { it.id to it.initialValue }.toMutableMap()
+            val currentValues = fields.associateBy({ it.id }, { it.initialValue }).toMutableMap()
 
             fun updateSubtitle() {
                 val values = fields.map { it.displayValue(currentValues.getValue(it.id)) }
@@ -87,7 +87,7 @@ class SimpleStringCard {
                     setBackgroundResource(R.drawable.shape_edittext_bg)
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
                     ).apply {
                         bottomMargin = if (index == fields.lastIndex) 0 else dp(12)
                     }
@@ -175,7 +175,7 @@ class SimpleStringCard {
                             updateValue(field, value)
                             input.error = field.validationError?.invoke(value)
                         }
-                    })
+                    },)
                     if (field.validationError != null) {
                         input.setOnFocusChangeListener { _, focused ->
                             if (!focused) input.error = field.validationError.invoke(input.text.toString())

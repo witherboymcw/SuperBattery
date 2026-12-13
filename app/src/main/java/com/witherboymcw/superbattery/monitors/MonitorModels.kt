@@ -10,7 +10,7 @@ data class BatteryInfo(
     val scale: Int = -1,
     val status: Int = -1,
     val isCharging: Boolean = false,
-    val isPluggedIn: Boolean = false
+    val isPluggedIn: Boolean = false,
 )
 
 /**
@@ -21,5 +21,5 @@ data class NetworkSpeed(
     val txRate: Long = 0L,
     val totalRxBytes: Long = -1L,
     val totalTxBytes: Long = -1L,
-    val isSupported: Boolean = true
+    val isSupported: Boolean = true,
 )

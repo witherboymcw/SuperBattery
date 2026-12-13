@@ -20,7 +20,7 @@ import kotlin.math.sin
 class StandbyClockView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
     private var showSeconds: Boolean = true
@@ -158,7 +158,8 @@ class StandbyClockView @JvmOverloads constructor(
             duration = 200L
             interpolator = DecelerateInterpolator()
             addUpdateListener { anim ->
-                animProgress = anim.animatedValue as Float
+                val progress: Float? = anim.animatedValue as? Float
+                if (progress != null) animProgress = progress
                 invalidate()
             }
             start()

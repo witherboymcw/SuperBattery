@@ -18,7 +18,7 @@ import kotlin.math.max
 
 class HistoryGraphView @JvmOverloads constructor(
     context: Context,
-    attrs: AttributeSet? = null
+    attrs: AttributeSet? = null,
 ) : View(context, attrs) {
     data class Sample(var timestampMs: Long = 0L, var value: Float = 0f)
 
@@ -110,7 +110,7 @@ class HistoryGraphView @JvmOverloads constructor(
         decimalPlaces: Int = 0,
         locale: Locale = SettingsHelper.getAppLocale(context),
         valueTransform: Transform? = null,
-        valueColor: ColorForValue? = null
+        valueColor: ColorForValue? = null,
     ) {
         selectGraphPoints(samples, points, currentTimeMs, width)
         if (points.size > transformedValues.size) {
@@ -208,15 +208,14 @@ class HistoryGraphView @JvmOverloads constructor(
 
         val plotWidth = right - left
 
-        val secondsPerWindow = TIME_WINDOW_MS / 1_000L
         val windowStart = nowMs - TIME_WINDOW_MS
         val plotHeight = bottom - top
 
-        drawGrid(canvas, left, top, right, bottom, density, secondsPerWindow, plotWidth)
-        drawAxisLabels(canvas, left, top, bottom, density, secondsPerWindow, plotWidth)
+        drawGrid(canvas, left, top, right, bottom, density, plotWidth)
+        drawAxisLabels(canvas, left, top, bottom, density, plotWidth)
         // Clip the crossing segment at the plot edge without clipping the newest dot.
         canvas.withClip(left, 0f, width.toFloat(), height.toFloat()) {
-            drawLine(this, left, top, right, bottom, windowStart, plotWidth, plotHeight)
+            drawLine(this, left, top, bottom, windowStart, plotWidth, plotHeight)
         }
     }
 
@@ -227,8 +226,7 @@ class HistoryGraphView @JvmOverloads constructor(
         right: Float,
         bottom: Float,
         density: Float,
-        secondsPerWindow: Long,
-        plotWidth: Float
+        plotWidth: Float,
     ) {
         // Y-axis grid lines
         for (i in 0..4) {
@@ -239,8 +237,8 @@ class HistoryGraphView @JvmOverloads constructor(
 
         // X-axis ruler ticks and grid lines
         var secondsAgo = 0L
-        while (secondsAgo <= secondsPerWindow) {
-            val x = right - (secondsAgo.toFloat() / secondsPerWindow) * plotWidth
+        while (secondsAgo <= TIME_WINDOW_SECONDS) {
+            val x = right - (secondsAgo.toFloat() / TIME_WINDOW_SECONDS) * plotWidth
             val isMajor = secondsAgo % MAJOR_TICK_SECONDS == 0L
             if (isMajor) {
                 canvas.drawLine(x, top, x, bottom, majorGridPaint)
@@ -258,8 +256,7 @@ class HistoryGraphView @JvmOverloads constructor(
         top: Float,
         bottom: Float,
         density: Float,
-        secondsPerWindow: Long,
-        plotWidth: Float
+        plotWidth: Float,
     ) {
         val labelX = left - 6f * density
 
@@ -285,7 +282,7 @@ class HistoryGraphView @JvmOverloads constructor(
         val timeLabelBaseline = height - paddingBottom - fontMetrics.descent
         for (i in timeLabels.indices) {
             val secondsAgo = (i + 1) * MAJOR_TICK_SECONDS
-            val x = plotWidth * (1f - secondsAgo.toFloat() / secondsPerWindow)
+            val x = plotWidth * (1f - secondsAgo.toFloat() / TIME_WINDOW_SECONDS)
             val offset = timeLabelOffset(x, plotWidth, timeLabelWidths[i])
             if (offset >= 0f) canvas.drawText(timeLabels[i], left + offset, timeLabelBaseline, textPaint)
         }
@@ -295,11 +292,10 @@ class HistoryGraphView @JvmOverloads constructor(
         canvas: Canvas,
         left: Float,
         top: Float,
-        right: Float,
         bottom: Float,
         windowStart: Long,
         plotWidth: Float,
-        plotHeight: Float
+        plotHeight: Float,
     ) {
         val startIndex = 0
         val endIndex = points.lastIndex
@@ -371,6 +367,7 @@ class HistoryGraphView @JvmOverloads constructor(
 
     companion object {
         private const val TIME_WINDOW_MS = MetricHistoryManager.VISIBLE_WINDOW_MS
+        private const val TIME_WINDOW_SECONDS = TIME_WINDOW_MS / 1_000L
         private const val MAJOR_TICK_SECONDS = 20
         private const val TIME_LABEL_COUNT = (TIME_WINDOW_MS / 1_000 / MAJOR_TICK_SECONDS).toInt()
     }
@@ -413,10 +410,10 @@ internal fun selectGraphPoints(
     samples: Collection<HistoryGraphView.Sample>,
     output: MutableList<HistoryGraphView.Sample>,
     nowMs: Long,
-    width: Int
+    width: Int,
 ) {
     output.clear()
-    val ordered = if (samples is List<HistoryGraphView.Sample>) samples else samples.toList()
+    val ordered = (samples as? List<HistoryGraphView.Sample>) ?: samples.toList()
     val window = MetricHistoryManager.VISIBLE_WINDOW_MS
     val start = nowMs - window
     var first = 0

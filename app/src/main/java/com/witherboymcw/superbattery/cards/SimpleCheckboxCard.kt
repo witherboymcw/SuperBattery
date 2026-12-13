@@ -15,7 +15,7 @@ import com.witherboymcw.superbattery.R
 data class CheckboxItemSpec(
     val checkBox: CheckBox?,
     val initialChecked: Boolean,
-    val onCheckedChange: (Boolean) -> Unit
+    val onCheckedChange: (Boolean) -> Unit,
 )
 
 class SimpleCheckboxCard {
@@ -26,7 +26,8 @@ class SimpleCheckboxCard {
             if (container == null || container.isNotEmpty()) return
             val inflater = LayoutInflater.from(container.context)
             items.forEach { (id, label) ->
-                val row = inflater.inflate(R.layout.card_simple_checkbox_row, container, false) as CheckBox
+                val row: CheckBox = inflater.inflate(R.layout.card_simple_checkbox_row, container, false) as? CheckBox
+                    ?: return@forEach
                 row.id = id
                 row.setText(label)
                 container.addView(row)
@@ -42,7 +43,7 @@ class SimpleCheckboxCard {
             savedInstanceState: Bundle? = null,
             items: List<CheckboxItemSpec>,
             onHeaderClick: (() -> Unit)? = null,
-            @StringRes summaryRes: Int
+            @StringRes summaryRes: Int,
         ) {
             SimpleOptionCard.setupExpandableHeader(
                 headerView,
@@ -50,7 +51,7 @@ class SimpleCheckboxCard {
                 arrowView,
                 savedInstanceStateKey,
                 savedInstanceState,
-                onHeaderClick
+                onHeaderClick,
             )
 
             fun updateSummary() {
@@ -90,7 +91,7 @@ class SimpleCheckboxCard {
         fun updateSummary(
             summaryTextView: TextView?,
             items: List<CheckBox?>,
-            @StringRes summaryRes: Int
+            @StringRes summaryRes: Int,
         ) {
             if (summaryTextView != null) {
                 val checkedCount = items.count { it?.isChecked == true }

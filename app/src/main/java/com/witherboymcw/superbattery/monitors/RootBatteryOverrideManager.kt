@@ -72,7 +72,7 @@ object RootBatteryOverrideManager {
     suspend fun updateSystemBattery(
         context: Context,
         percentage: Int,
-        forceEnable: Boolean = false
+        forceEnable: Boolean = false,
     ): Boolean = withContext(Dispatchers.IO) {
         operationMutex.withLock {
             if (!forceEnable && !AppPreferences.isRootOverrideSystemBatteryEnabled(context)) {

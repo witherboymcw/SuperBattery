@@ -73,7 +73,7 @@ class ThickChin(private val activity: MainActivity) {
             },
             onCommit = {
                 scheduleCommit()
-            }
+            },
         )
     }
 }

@@ -85,14 +85,6 @@ object RefreshRateAwareness {
     }
 
     /**
-     * Returns the active mode refresh rate in Hz rounded to an integer (e.g., 60, 120, 165)
-     * for the given [display].
-     */
-    fun getCurrentRefreshRate(display: Display?): Int {
-        return normalizeRefreshRate(getCurrentRefreshRateHz(display))
-    }
-
-    /**
      * Returns the active mode refresh rate in Hz as a float for the display associated with [context].
      */
     fun getCurrentRefreshRateHz(context: Context): Float {
@@ -102,14 +94,6 @@ object RefreshRateAwareness {
             Log.w(TAG, "Failed to resolve display for refresh rate", e)
             DEFAULT_REFRESH_RATE_HZ.toFloat()
         }
-    }
-
-    /**
-     * Returns the active mode refresh rate in Hz rounded to an integer (e.g., 60, 120, 165)
-     * for the display associated with [context].
-     */
-    fun getCurrentRefreshRate(context: Context): Int {
-        return normalizeRefreshRate(getCurrentRefreshRateHz(context))
     }
 
     /**
@@ -125,45 +109,4 @@ object RefreshRateAwareness {
         }
     }
 
-    /**
-     * Returns the active mode refresh rate in Hz rounded to an integer (e.g., 60, 120, 165)
-     * for the display hosting [view].
-     */
-    fun getCurrentRefreshRate(view: View): Int {
-        return normalizeRefreshRate(getCurrentRefreshRateHz(view))
-    }
-
-    /**
-     * Returns the sorted list of distinct refresh rates (in whole Hz) supported by [display].
-     */
-    fun getSupportedRefreshRates(display: Display?): List<Int> {
-        display ?: return emptyList()
-        return try {
-            display.supportedModes
-                .asSequence()
-                .mapNotNull { mode ->
-                    val rate = mode.refreshRate
-                    if (rate.isValidRefreshRate()) normalizeRefreshRate(rate) else null
-                }
-                .distinct()
-                .sorted()
-                .toList()
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to read supported display refresh rates", e)
-            emptyList()
-        }
-    }
-
-    /**
-     * Returns the sorted list of distinct refresh rates (in whole Hz) supported by the display
-     * associated with [context].
-     */
-    fun getSupportedRefreshRates(context: Context): List<Int> {
-        return try {
-            getSupportedRefreshRates(resolveDisplay(context))
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to resolve display for supported refresh rates", e)
-            emptyList()
-        }
-    }
 }

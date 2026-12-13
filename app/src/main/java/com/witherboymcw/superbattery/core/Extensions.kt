@@ -14,7 +14,7 @@ fun Context.dp(value: Float): Float {
     return TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP,
         value,
-        resources.displayMetrics
+        resources.displayMetrics,
     )
 }
 
@@ -24,7 +24,7 @@ fun View.dp(value: Float): Float {
     return TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP,
         value,
-        resources.displayMetrics
+        resources.displayMetrics,
     )
 }
 

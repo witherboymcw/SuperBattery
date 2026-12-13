@@ -68,7 +68,7 @@ class BatteryMonitorService : Service() {
         app.sendBroadcast(Intent(app, BatteryWidget::class.java).apply {
             action = BatteryWidget.ACTION_AUTO_UPDATE
             `package` = app.packageName
-        })
+        },)
     }
 
     override fun onDestroy() {

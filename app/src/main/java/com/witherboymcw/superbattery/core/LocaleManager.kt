@@ -14,7 +14,7 @@ import java.util.Locale
 enum class SupportedLanguage(
     val tag: String,
     val languageCode: String,
-    val batteryRingMaxSweep: Float
+    val batteryRingMaxSweep: Float,
 ) {
     SYSTEM(AppPreferences.DEFAULT_LANGUAGE, "system", 270f),
     VIETNAMESE("vi", "vi", 360f),
@@ -48,7 +48,7 @@ object LocaleManager {
     private val VALID_LANGS = setOf(
         "system", "vi", "en", "en-us", "en-gb", "en-rus", "en-rgb", "art",
         "en-br", "en-brainrot", "en-x-brainrot", "en-0rot",
-        "zh", "zh-cn", "zh-rcn", "zh-hans", "zh-hans-cn"
+        "zh", "zh-cn", "zh-rcn", "zh-hans", "zh-hans-cn",
     )
 
     fun normalizeLanguageTag(tag: String?): String {
@@ -63,6 +63,7 @@ object LocaleManager {
         }
     }
 
+    @Suppress("AppBundleLocaleChanges")
     fun ensureInitialLanguage(context: Context) {
         val savedLang = AppPreferences.getAppLanguage(context)
         val normalizedLang = normalizeLanguageTag(savedLang)
@@ -82,6 +83,7 @@ object LocaleManager {
         }
     }
 
+    @Suppress("AppBundleLocaleChanges")
     fun setAppLanguage(context: Context, langCode: String, onLanguageChanged: (() -> Unit)? = null) {
         val currentLang = AppPreferences.getAppLanguage(context)
 

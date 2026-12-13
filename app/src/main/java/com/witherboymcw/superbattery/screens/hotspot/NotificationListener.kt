@@ -68,8 +68,8 @@ object HotspotRuleLoader {
                             oem = oem,
                             compiledTitleRegexes = compiledTitles,
                             noDeviceRegex = Regex(noDevPattern, RegexOption.IGNORE_CASE),
-                            connectedRegex = Regex(connPattern, RegexOption.IGNORE_CASE)
-                        )
+                            connectedRegex = Regex(connPattern, RegexOption.IGNORE_CASE),
+                        ),
                     )
                 }
             }
@@ -238,9 +238,12 @@ class HotspotNotificationListener : NotificationListenerService() {
         }
 
         try {
-            extras.keySet()?.forEach { key ->
+            val keys: Set<String>? = extras.keySet()
+            keys?.forEach { key ->
                 try {
-                    when (val value = extras[key]) {
+                    @Suppress("DEPRECATION")
+                    val value: Any? = extras.get(key)
+                    when (value) {
                         is CharSequence -> appendText(value)
                         is Array<*> -> value.filterIsInstance<CharSequence>().forEach { appendText(it) }
                         is Iterable<*> -> value.filterIsInstance<CharSequence>().forEach { appendText(it) }
@@ -259,7 +262,7 @@ class HotspotNotificationListener : NotificationListenerService() {
         return HotspotNotificationParser.parseNotification(
             notificationTitle = notificationTitle,
             notificationContent = notificationContent,
-            rules = rules
+            rules = rules,
         )
     }
 
@@ -290,7 +293,7 @@ class HotspotNotificationListener : NotificationListenerService() {
                 this,
                 stateChangeReceiver,
                 filter,
-                ContextCompat.RECEIVER_EXPORTED
+                ContextCompat.RECEIVER_EXPORTED,
             )
             stateReceiverRegistered = true
         } catch (e: Exception) {
@@ -304,14 +307,14 @@ class HotspotNotificationListener : NotificationListenerService() {
             contentResolver.registerContentObserver(
                 Settings.System.getUriFor(Settings.System.TIME_12_24),
                 false,
-                dateFormatObserver
+                dateFormatObserver,
             )
             // If the second URI is unavailable we must still unregister the first.
             dateFormatObserverRegistered = true
             contentResolver.registerContentObserver(
                 Settings.System.getUriFor("date_format"),
                 false,
-                dateFormatObserver
+                dateFormatObserver,
             )
         } catch (e: Exception) {
             Log.w(TAG, "Failed to register date format observer", e)
@@ -354,7 +357,7 @@ class HotspotNotificationListener : NotificationListenerService() {
                     HotspotState.OFF -> "off"
                     HotspotState.ON_EMPTY -> "on_empty"
                     is HotspotState.ON_CONNECTED -> "on_connected"
-                })
+                },)
                 putInt(KEY_CLIENTS, (status as? HotspotState.ON_CONNECTED)?.clients ?: 0)
             }
             return true

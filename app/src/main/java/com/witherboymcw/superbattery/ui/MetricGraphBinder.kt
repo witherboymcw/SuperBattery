@@ -13,14 +13,14 @@ object MetricGraphBinder {
     fun bindHeaderOffsets(
         graph: HistoryGraphView?,
         headerView: View?,
-        trailingView: View?
+        trailingView: View?,
     ) {
         graph?.onAxisOffsetsChanged = { leftOffset, rightOffset, plotWidth ->
             headerView?.setPaddingRelative(
                 leftOffset.toInt(),
                 headerView.paddingTop,
                 rightOffset.toInt(),
-                headerView.paddingBottom
+                headerView.paddingBottom,
             )
             val margin20s = (plotWidth / 3f).toInt()
             (trailingView?.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
@@ -42,7 +42,7 @@ object MetricGraphBinder {
         decimalPlaces: Int = 0,
         locale: Locale,
         valueTransform: HistoryGraphView.Transform? = null,
-        valueColor: HistoryGraphView.ColorForValue? = null
+        valueColor: HistoryGraphView.ColorForValue? = null,
     ) {
         graph?.setHistory(
             samples = samples,
@@ -53,7 +53,7 @@ object MetricGraphBinder {
             decimalPlaces = decimalPlaces,
             locale = locale,
             valueTransform = valueTransform,
-            valueColor = valueColor
+            valueColor = valueColor,
         )
     }
 }

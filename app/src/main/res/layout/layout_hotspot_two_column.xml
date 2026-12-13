@@ -34,19 +34,23 @@
             android:paddingBottom="24dp" />
 
         <!-- Column 2 (Right): Selected Device Detail Panel (Non-scrollable, spans to bottom) -->
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:clipChildren="false"
-            android:orientation="vertical">
+            android:baselineAligned="false">
 
             <!-- Header bar for Right Column -->
             <FrameLayout
+                android:id="@+id/hotspot_right_header"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="4dp"
-                android:layout_marginBottom="4dp">
+                android:layout_marginBottom="4dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
 
                 <TextView
                     android:id="@+id/tv_hotspot_title"
@@ -76,11 +80,14 @@
                 android:id="@+id/hotspot_scroll_right"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:paddingStart="8dp"
                 android:paddingTop="4dp"
                 android:paddingEnd="16dp"
-                android:paddingBottom="24dp">
+                android:paddingBottom="24dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/hotspot_right_header">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/hotspot_detail_card"
@@ -128,8 +135,7 @@
                         <!-- Detail Card divided into 2 Columns without middle vertical line -->
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="0dp"
-                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
                             android:orientation="vertical">
 
                             <!-- Section Headers Row -->
@@ -269,6 +275,6 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </FrameLayout>
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
 </com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout>

@@ -25,7 +25,7 @@ class BatteryWidget : AppWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
+        appWidgetIds: IntArray,
     ) {
         refreshWidgetsAsync(context)
     }
@@ -84,7 +84,7 @@ class BatteryWidget : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int,
             smoothedVoltageMv: Int,
-            percent: Int
+            percent: Int,
         ) {
             val views = RemoteViews(context.packageName, R.layout.battery_widget)
 
@@ -102,7 +102,7 @@ class BatteryWidget : AppWidgetProvider() {
                 context,
                 appWidgetId,
                 tapIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.widget_root, tapPendingIntent)
 
@@ -131,22 +131,22 @@ class BatteryWidget : AppWidgetProvider() {
                     context,
                     "battery_percent",
                     isCritical && !DiscordWebhookHelper.handlesLocalAlert(
-                        context, batteryInfo, DiscordBatteryWarning.CRITICAL
+                        context, batteryInfo, DiscordBatteryWarning.CRITICAL,
                     ),
                     localizedContext.getString(R.string.critical_percent_title),
-                    localizedContext.getString(R.string.critical_percent_message, percent)
+                    localizedContext.getString(R.string.critical_percent_message, percent),
                 )
 
                 RootBatteryOverrideManager.updateSystemBattery(context, percent)
             }
 
             val batteryIds = appWidgetManager.getAppWidgetIds(
-                ComponentName(context, BatteryWidget::class.java)
+                ComponentName(context, BatteryWidget::class.java),
             )
             batteryIds.forEach { updateAppWidget(context, appWidgetManager, it, smoothedVoltageMv, percent) }
 
             val detailsIds = appWidgetManager.getAppWidgetIds(
-                ComponentName(context, BatteryDetailsWidget::class.java)
+                ComponentName(context, BatteryDetailsWidget::class.java),
             )
             detailsIds.forEach { BatteryDetailsWidget.updateAppWidgetWithInfo(context, appWidgetManager, it, batteryInfo) }
 

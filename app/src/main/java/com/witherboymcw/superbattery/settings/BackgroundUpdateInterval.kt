@@ -67,7 +67,7 @@ object BackgroundUpdateInterval {
             maxLabel = activity.getString(R.string.background_update_interval_one_hour),
             valueFormatter = ::format,
             onProgressUpdate = ::update,
-            onCommit = ::update
+            onCommit = ::update,
         )
 
         updateVisibility(activity)

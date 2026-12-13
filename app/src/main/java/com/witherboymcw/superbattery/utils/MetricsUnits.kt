@@ -69,9 +69,9 @@ enum class VoltageUnit(val code: String, val symbol: String) {
     }
 }
 
-enum class RamUnit(val code: String, val symbol: String) {
-    MB("mb", "MB"),
-    GB("gb", "GB");
+enum class RamUnit(val code: String) {
+    MB("mb"),
+    GB("gb");
 
     /** Converts a megabyte value to this unit. */
     fun fromMb(ramMb: Float): Float = when (this) {
