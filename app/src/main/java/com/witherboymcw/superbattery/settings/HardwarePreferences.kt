@@ -29,13 +29,11 @@ class HardwarePreferences(private val activity: MainActivity) {
         val summaryText = activity.findViewById<TextView>(R.id.selected_hardware_preferences_text)
 
         val cbUseSuperBatt = activity.findViewById<CheckBox>(R.id.cb_use_super_battery)
-        val cbUpdateDashboardFaster = activity.findViewById<CheckBox>(R.id.cb_update_dashboard_faster)
         val cbDualCell = activity.findViewById<CheckBox>(R.id.cb_dual_cell_battery)
         val cbRootHotspot = activity.findViewById<CheckBox>(R.id.cb_root_hotspot_monitor)
         val cbRootOverrideSystemBattery = activity.findViewById<CheckBox>(R.id.cb_root_override_system_battery)
 
         val isUseSuperBatt = AppPreferences.isUseSuperBatteryCounter(activity)
-        val isUpdateDashboardFaster = AppPreferences.isUpdateDashboardFasterEnabled(activity)
         val isDualCell = AppPreferences.isDualCellBattery(activity)
         val isRootHotspot = AppPreferences.isRootHotspotMonitorEnabled(activity)
         val isRootOverrideSystemBattery = AppPreferences.isRootOverrideSystemBatteryEnabled(activity)
@@ -97,17 +95,10 @@ class HardwarePreferences(private val activity: MainActivity) {
                         }
                         SimpleCheckboxCard.updateSummary(
                             summaryText,
-                            listOf(cbUseSuperBatt, cbRootOverrideSystemBattery, cbUpdateDashboardFaster, cbDualCell, cbRootHotspot)
+                            listOf(cbUseSuperBatt, cbRootOverrideSystemBattery, cbDualCell, cbRootHotspot),
+                            R.string.summary_hardware_preferences
                         )
                     }
-                }
-            ),
-            CheckboxItemSpec(
-                checkBox = cbUpdateDashboardFaster,
-                initialChecked = isUpdateDashboardFaster,
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setUpdateDashboardFasterEnabled(activity, isChecked)
-                    onHardwarePrefChanged()
                 }
             ),
             CheckboxItemSpec(
@@ -134,6 +125,7 @@ class HardwarePreferences(private val activity: MainActivity) {
             dropdownView = dropdown,
             arrowView = arrow,
             summaryTextView = summaryText,
+            summaryRes = R.string.summary_hardware_preferences,
             savedInstanceStateKey = KEY_HARDWARE_PREFERENCES_DROPDOWN_OPEN,
             savedInstanceState = savedInstanceState,
             items = items

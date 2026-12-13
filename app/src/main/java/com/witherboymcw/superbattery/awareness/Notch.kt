@@ -8,6 +8,7 @@ import android.graphics.RectF
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.doOnNextLayout
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.core.dp
@@ -51,7 +52,7 @@ object NotchAwareness {
     }
 
     fun getCutoutInfo(context: Context, rootViewGroup: View): CutoutInfo {
-        return NotchGeometry.getCutoutInfo(context, rootViewGroup, NotchOverlayEditor.liveCutoutOverride)
+        return NotchGeometry.getCutoutInfo(context, rootViewGroup, (context as? MainActivity)?.notchOverlayEditor?.liveCutoutOverride)
     }
 
     fun updateAllHeaders(activity: MainActivity) {
@@ -69,9 +70,9 @@ object NotchAwareness {
         val btnSettings = activity.findViewById<View>(R.id.settings_button) ?: return
         val dashboardTitle = activity.findViewById<TextView>(R.id.dashboard_title) ?: return
 
-        if (!dashboardTitle.isAttachedToWindow) return
+        if (!dashboardTitle.isShown) return
         if (homeHeader.width <= 0 || dashboardTitle.width <= 0) {
-            dashboardTitle.post { updateHomeHeaderLayout(activity) }
+            dashboardTitle.doOnNextLayout { if (it.width > 0) updateHomeHeaderLayout(activity) }
             return
         }
 
@@ -104,10 +105,10 @@ object NotchAwareness {
             ?: activity.findViewById<View>(R.id.settings_back_button) ?: return
         val tvSettingsTitle = activity.findViewById<TextView>(R.id.tv_settings_title) ?: return
 
-        if (!tvSettingsTitle.isAttachedToWindow) return
+        if (!tvSettingsTitle.isShown) return
         val parentView = cardBack.parent as? View ?: root
         if (parentView.width <= 0 || tvSettingsTitle.width <= 0) {
-            tvSettingsTitle.post { updateSettingsHeaderLayout(activity) }
+            tvSettingsTitle.doOnNextLayout { if (it.width > 0) updateSettingsHeaderLayout(activity) }
             return
         }
 
@@ -136,10 +137,10 @@ object NotchAwareness {
             ?: activity.findViewById<View>(R.id.hotspot_back_button) ?: return
         val tvHotspotTitle = activity.findViewById<TextView>(R.id.tv_hotspot_title) ?: return
 
-        if (!tvHotspotTitle.isAttachedToWindow) return
+        if (!tvHotspotTitle.isShown) return
         val parentView = cardBack.parent as? View ?: root
         if (parentView.width <= 0 || tvHotspotTitle.width <= 0) {
-            tvHotspotTitle.post { updateHotspotHeaderLayout(activity) }
+            tvHotspotTitle.doOnNextLayout { if (it.width > 0) updateHotspotHeaderLayout(activity) }
             return
         }
 
@@ -168,16 +169,6 @@ object NotchAwareness {
         if (com.witherboymcw.superbattery.settings.AppPreferences.getNotchCustomMode(context, MODE_SYSTEM) == MODE_FORCE) {
             val cornerRadius = minOf(rect.width(), rect.height()) / 2f
             canvas.drawRoundRect(rect, cornerRadius, cornerRadius, notchPaint)
-        }
-    }
-
-    fun dismissNotchPositionOverlay() {
-        NotchOverlayEditor.dismissNotchPositionOverlay()
-    }
-
-    fun showNotchPositionOverlay(activity: MainActivity) {
-        NotchOverlayEditor.showNotchPositionOverlay(activity) {
-            updateAllHeaders(activity)
         }
     }
 }

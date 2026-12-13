@@ -59,6 +59,31 @@ class DashboardViewModelTest {
     }
 
     @Test
+    fun voltageTitleUsesPlugStatusAndSignedPower() {
+        fun title(plugged: Boolean, watts: Float?) = viewModel.buildUiState(
+            batteryInfo = BatteryInfo(voltageMv = 4000, isPluggedIn = plugged),
+            powerInfo = watts?.let {
+                BatteryPowerInfo(it > 0f, kotlin.math.abs(it), kotlin.math.abs(it) * 250f, 4f)
+            },
+            networkSpeed = NetworkSpeed(isSupported = false),
+            totalMemBytes = 1000L,
+            availMemBytes = 500L,
+            voltageUnit = VoltageUnit.MV,
+            ramUnit = RamUnit.GB,
+            tempUnit = TempUnit.CELSIUS,
+            isUseSuperBattery = true,
+            sampleTime = 1000L
+        ).voltageTitleRes
+
+        assertEquals(R.string.charging_true, title(true, 2f))
+        assertEquals(R.string.not_charging, title(true, 0f))
+        assertEquals(R.string.not_charging, title(true, -2f))
+        assertEquals(R.string.voltage_title, title(false, -2f))
+        assertEquals(R.string.voltage_title, title(false, 0f))
+        assertEquals(R.string.voltage_title, title(true, null))
+    }
+
+    @Test
     fun testHighTemperatureAlert() {
         val batteryInfo = BatteryInfo(
             voltageMv = 3900,
@@ -95,8 +120,9 @@ class DashboardViewModelTest {
         assertTrue(viewModel.isVoltageShiftedHigh)
         assertEquals(Pair(3550f, 4550f), viewModel.getVoltageBoundsMv())
 
-        // Add new sample far in the future (> 60s), replacing old sample with normal voltage < 4000mV
+        // The offscreen high sample is still retained but no longer sets the axis range.
         viewModel.addVoltageSample(3800f, now + 70_000L)
+        assertEquals(2, viewModel.voltageHistory.size)
         assertFalse(viewModel.isVoltageShiftedHigh)
         assertEquals(Pair(3300f, 4300f), viewModel.getVoltageBoundsMv())
     }

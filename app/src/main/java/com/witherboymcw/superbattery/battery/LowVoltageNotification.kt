@@ -1,15 +1,13 @@
 package com.witherboymcw.superbattery.battery
 
-import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import androidx.core.content.edit
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.witherboymcw.superbattery.MainActivity
@@ -25,13 +23,11 @@ internal object LowVoltageNotification {
     fun send(context: Context, voltageMv: Int) {
         val preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (preferences.getBoolean(PREF_ALERT_ACTIVE, false)) return
-        
-        preferences.edit().putBoolean(PREF_ALERT_ACTIVE, true).apply()
 
         if (!Permissions.isPostNotificationsEnabled(context)) return
 
         val manager = NotificationManagerCompat.from(context)
-        createChannel(context)
+        if (!createChannel(context)) return
         val openAppIntent = PendingIntent.getActivity(
             context,
             0,
@@ -51,6 +47,7 @@ internal object LowVoltageNotification {
 
         try {
             manager.notify(NOTIFICATION_ID, notification)
+            preferences.edit { putBoolean(PREF_ALERT_ACTIVE, true) }
         } catch (_: SecurityException) {
             // Notification permission can be revoked while the app is running.
         }
@@ -66,14 +63,15 @@ internal object LowVoltageNotification {
     }
 
     fun clearAlertState(context: Context) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(PREF_ALERT_ACTIVE, false)
-            .apply()
+        val preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (preferences.getBoolean(PREF_ALERT_ACTIVE, false)) {
+            preferences.edit { putBoolean(PREF_ALERT_ACTIVE, false) }
+        }
     }
 
-    private fun createChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+    private fun createChannel(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        return try {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 context.getString(R.string.low_voltage_channel),
@@ -86,7 +84,10 @@ internal object LowVoltageNotification {
                     AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build()
                 )
             }
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            manager.createNotificationChannel(channel)
+            true
+        } catch (_: SecurityException) {
+            false
         }
     }
 }

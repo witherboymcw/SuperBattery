@@ -9,12 +9,17 @@ import com.witherboymcw.superbattery.R
 import java.util.Locale
 
 object Formatters {
+    private val byteUnits = arrayOf("B", "KB", "MB", "GB", "TB")
 
     fun formatByteSize(bytes: Long): String {
         if (bytes <= 0L) return "0 B"
-        val units = arrayOf("B", "KB", "MB", "GB", "TB")
-        val digitGroups = (Math.log10(bytes.toDouble()) / Math.log10(1024.0)).toInt().coerceIn(0, units.lastIndex)
-        return String.format(Locale.getDefault(), "%.1f %s", bytes / Math.pow(1024.0, digitGroups.toDouble()), units[digitGroups])
+        var size = bytes.toDouble()
+        var unit = 0
+        while (size >= 1024.0 && unit < byteUnits.lastIndex) {
+            size /= 1024.0
+            unit++
+        }
+        return String.format(Locale.getDefault(), "%.1f %s", size, byteUnits[unit])
     }
 
     fun formatConnectedTime(context: Context, lastMs: Long, isOnline: Boolean): String {

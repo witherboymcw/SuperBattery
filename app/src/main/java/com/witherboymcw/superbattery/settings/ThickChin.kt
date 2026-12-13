@@ -67,7 +67,7 @@ class ThickChin(private val activity: MainActivity) {
             max = ChinAwareness.MAX_CHIN_LEVEL,
             minLabel = activity.getString(R.string.thick_chin_val_min),
             maxLabel = activity.getString(R.string.thick_chin_val_max),
-            valueFormatter = { it.toString() },
+            valueFormatter = { activity.getString(R.string.summary_thick_chin, it) },
             onProgressUpdate = { progress ->
                 updateThickChin(progress)
             },

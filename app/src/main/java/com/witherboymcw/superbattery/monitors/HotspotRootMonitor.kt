@@ -61,10 +61,7 @@ object HotspotRootMonitor {
         // Scanning clients is independent of periodic widget refreshes.
         // A real hotspot status/count change is still an event-driven refresh.
         if (changed) {
-            com.witherboymcw.superbattery.widgets.BatteryWidget.updateAllWidgets(
-                ctx,
-                android.appwidget.AppWidgetManager.getInstance(ctx)
-            )
+            com.witherboymcw.superbattery.widgets.BatteryWidget.updateAllWidgets(ctx)
         }
     }
 
@@ -80,13 +77,12 @@ object HotspotRootMonitor {
         if (isRootEnabled) {
             if (!isRegistered) {
                 val filter = IntentFilter(ACTION_WIFI_AP_STATE_CHANGED)
-                ContextCompat.registerReceiver(
-                    ctx,
-                    receiver,
-                    filter,
-                    ContextCompat.RECEIVER_EXPORTED
-                )
-                isRegistered = true
+                try {
+                    ContextCompat.registerReceiver(ctx, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+                    isRegistered = true
+                } catch (e: RuntimeException) {
+                    Log.w(TAG, "Cannot observe hotspot state changes", e)
+                }
             }
 
             startMonitoringProcess()
@@ -94,7 +90,7 @@ object HotspotRootMonitor {
             stopMonitoring()
         }
 
-        HotspotManager.loadPersistedClients(ctx)
+        scope.launch { HotspotManager.loadPersistedClients(ctx) }
     }
 
     fun stopMonitoring() {

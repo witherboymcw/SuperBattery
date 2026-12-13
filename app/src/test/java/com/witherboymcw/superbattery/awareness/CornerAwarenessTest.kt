@@ -14,6 +14,13 @@ class CornerAwarenessTest {
     }
 
     @Test
+    fun preAndroid12UsesDefaultWithoutReadingPlatformCorners() {
+        val insets = org.mockito.kotlin.mock<androidx.core.view.WindowInsetsCompat>()
+        assertEquals(24f, CornerAwareness.calculateDynamicCornerRadius(insets, 2f), 0.001f)
+        org.mockito.kotlin.verifyNoInteractions(insets)
+    }
+
+    @Test
     fun testMiniSquareTopEdgeTouchRotatedWindowMetrics() {
         // Max bounds in portrait orientation (0, 0, 1080, 2400)
         val maxL = 0
@@ -103,19 +110,9 @@ class CornerAwarenessTest {
         val defaultRadiusPx = CornerAwareness.DEFAULT_CORNER_RADIUS_DP * density
         val expectedDynamicRadiusPx = 100f - (CornerAwareness.CORNER_OFFSET_DP * density) // 100 - 32 = 68px
 
-        try {
-            val field = android.os.Build.VERSION::class.java.getField("SDK_INT")
-            field.isAccessible = true
-            field.set(null, 33)
-        } catch (_: Exception) {}
-
-        val mockInsets = org.mockito.kotlin.mock<androidx.core.view.WindowInsetsCompat>()
-        val mockWindowInsets = org.mockito.kotlin.mock<android.view.WindowInsets>()
-        val mockCorner = org.mockito.kotlin.mock<android.view.RoundedCorner>()
-
-        org.mockito.kotlin.whenever(mockCorner.radius).thenReturn(100)
-        org.mockito.kotlin.whenever(mockWindowInsets.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_LEFT)).thenReturn(mockCorner)
-        org.mockito.kotlin.whenever(mockInsets.toWindowInsets()).thenReturn(mockWindowInsets)
+        val dynamicRadius = CornerAwareness.radiusForScreenCorner(100, density)
+        assertEquals(expectedDynamicRadiusPx, dynamicRadius, 0.001f)
+        assertEquals(defaultRadiusPx, CornerAwareness.radiusForScreenCorner(30, density), 0.001f)
 
         fun createMockCard(): com.google.android.material.card.MaterialCardView {
             val card = org.mockito.kotlin.mock<com.google.android.material.card.MaterialCardView>()
@@ -138,7 +135,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltage1,
             cardRam = cardRam1,
             cardTemp = cardTemp1,
-            insets = mockInsets,
+            dynamicRadiusPx = dynamicRadius,
             density = density,
             isPortrait = true,
             isMiniSquare = true,
@@ -179,7 +176,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltage2,
             cardRam = cardRam2,
             cardTemp = cardTemp2,
-            insets = mockInsets,
+            dynamicRadiusPx = dynamicRadius,
             density = density,
             isPortrait = true,
             isMiniSquare = true,
@@ -212,7 +209,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltage3,
             cardRam = cardRam3,
             cardTemp = cardTemp3,
-            insets = mockInsets,
+            dynamicRadiusPx = dynamicRadius,
             density = density,
             isPortrait = false,
             isMiniSquare = true,
@@ -245,7 +242,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltage4,
             cardRam = cardRam4,
             cardTemp = cardTemp4,
-            insets = mockInsets,
+            dynamicRadiusPx = dynamicRadius,
             density = density,
             isPortrait = false,
             isMiniSquare = true,
@@ -290,7 +287,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltageP,
             cardRam = cardRamP,
             cardTemp = cardTempP,
-            insets = null,
+            dynamicRadiusPx = defaultRadiusPx,
             density = density,
             isPortrait = true,
             isMiniSquare = false
@@ -315,7 +312,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltageL,
             cardRam = cardRamL,
             cardTemp = cardTempL,
-            insets = null,
+            dynamicRadiusPx = defaultRadiusPx,
             density = density,
             isPortrait = false,
             isMiniSquare = false

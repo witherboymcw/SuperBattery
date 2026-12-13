@@ -2,6 +2,7 @@ package com.witherboymcw.superbattery.ui
 
 import android.view.View
 import android.view.ViewGroup
+import java.util.Locale
 import com.witherboymcw.superbattery.screens.dashboard.HistoryGraphView
 
 /**
@@ -39,8 +40,9 @@ object MetricGraphBinder {
         suffix: String = "",
         currentTimeMs: Long,
         decimalPlaces: Int = 0,
-        valueTransform: ((Float) -> Float)? = null,
-        valueColor: ((Float) -> Int)? = null
+        locale: Locale,
+        valueTransform: HistoryGraphView.Transform? = null,
+        valueColor: HistoryGraphView.ColorForValue? = null
     ) {
         graph?.setHistory(
             samples = samples,
@@ -49,6 +51,7 @@ object MetricGraphBinder {
             suffix = suffix,
             currentTimeMs = currentTimeMs,
             decimalPlaces = decimalPlaces,
+            locale = locale,
             valueTransform = valueTransform,
             valueColor = valueColor
         )

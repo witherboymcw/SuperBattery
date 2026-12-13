@@ -1,8 +1,10 @@
 package com.witherboymcw.superbattery.cards
 
 import android.os.Bundle
+import androidx.annotation.StringRes
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.view.isNotEmpty
 import android.widget.LinearLayout
 import android.widget.CheckBox
 import android.widget.CompoundButton
@@ -21,7 +23,7 @@ class SimpleCheckboxCard {
     companion object {
         /** Inflate every checkbox from the same row template. */
         fun populateRows(container: LinearLayout?, items: List<Pair<Int, Int>>) {
-            if (container == null || container.childCount != 0) return
+            if (container == null || container.isNotEmpty()) return
             val inflater = LayoutInflater.from(container.context)
             items.forEach { (id, label) ->
                 val row = inflater.inflate(R.layout.card_simple_checkbox_row, container, false) as CheckBox
@@ -40,7 +42,7 @@ class SimpleCheckboxCard {
             savedInstanceState: Bundle? = null,
             items: List<CheckboxItemSpec>,
             onHeaderClick: (() -> Unit)? = null,
-            summaryFormatter: ((checkedCount: Int, totalCount: Int) -> String)? = { checked, total -> "$checked/$total" }
+            @StringRes summaryRes: Int
         ) {
             SimpleOptionCard.setupExpandableHeader(
                 headerView,
@@ -52,10 +54,10 @@ class SimpleCheckboxCard {
             )
 
             fun updateSummary() {
-                if (summaryTextView != null && summaryFormatter != null) {
+                if (summaryTextView != null) {
                     val checkedCount = items.count { it.checkBox?.isChecked == true }
                     val totalCount = items.size
-                    summaryTextView.text = summaryFormatter(checkedCount, totalCount)
+                    summaryTextView.text = summaryTextView.context.getString(summaryRes, checkedCount, totalCount)
                 }
             }
 
@@ -88,12 +90,12 @@ class SimpleCheckboxCard {
         fun updateSummary(
             summaryTextView: TextView?,
             items: List<CheckBox?>,
-            summaryFormatter: (checkedCount: Int, totalCount: Int) -> String = { checked, total -> "$checked/$total" }
+            @StringRes summaryRes: Int
         ) {
             if (summaryTextView != null) {
                 val checkedCount = items.count { it?.isChecked == true }
                 val totalCount = items.size
-                summaryTextView.text = summaryFormatter(checkedCount, totalCount)
+                summaryTextView.text = summaryTextView.context.getString(summaryRes, checkedCount, totalCount)
             }
         }
     }

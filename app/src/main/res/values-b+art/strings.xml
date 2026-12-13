@@ -16,6 +16,7 @@
 
     <string name="calendar_widget_description">Boomer calendar &amp; Moon aura tracker</string>
     <string name="super_widget_description">Vibe check, moon lore, and remaining battery aura AIO</string>
+    <string name="action_done">Done</string>
     <string name="hotspot_radio_off">Sleepin\'</string>
     <string name="hotspot_clients_count">Leeches: %1$d</string>
     <string name="low_voltage_channel">Dangerously low aura</string>
@@ -36,6 +37,12 @@
     <string name="dashboard_title">Telemetry</string>
     <string name="metric_battery">Juice</string>
     <string name="network_stats">Fanum Tax</string>
+    <string name="ringer_mode">Ringer mode</string>
+    <string name="sim_signal">SIM signal</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="standby_solar_pattern">MMMM d, yyyy</string>
+    <string name="standby_lunar_format">%2$s %1$s%3$s, %4$s</string>
+    <string name="standby_leap_month">(Leap)</string>
     <string name="network_upload">Upload</string>
     <string name="network_download">Download</string>
 
@@ -44,6 +51,7 @@
 
     <string name="network_unavailable">Good luck with that</string>
     <string name="voltage_title">Potential</string>
+    <string name="not_charging">Not Juicing Up</string>
     <string name="charging_true">Juicing up</string>
     <string name="ram_title">WAM</string>
 
@@ -51,18 +59,19 @@
     <string name="temperature_title">Cookedness</string>
     <string name="temp_status_nominal">Chillin\'</string>
     <string name="temp_status_hot">Searin\'</string>
-    <string name="temp_status_critical">Fried</string>
+    <string name="temp_status_critical">Deep Fried</string>
 
     <string name="waiting_for_samples">Let me cook… (gathering stats)</string>
-    <string name="update_dashboard_faster">Spam update dashboard (drains juicer)</string>
     <string name="settings">Tweaks</string>
     <string name="language_subtitle">Pick yo mama tongue</string>
-    <string name="update_frequency">⏱️ Ping Interval</string>
+    <string name="update_frequency">⏱️ Telemetry Interval</string>
     <string name="update_frequency_subtitle">How fast lore drops</string>
     <string name="background_update_interval">⏳ Background Ping Interval</string>
     <string name="background_update_interval_subtitle">Widget lore drop timer; 0 turns it off</string>
     <string name="background_update_interval_off">Off</string>
     <string name="background_update_interval_one_hour">1h</string>
+    <string name="update_screen_refresh_rate">Match screen Hz</string>
+    <string name="update_thirty_per_second">30 pings a second</string>
     <string name="update_every_half_second">Sweaty mode</string>
     <string name="update_every_second">Locked in</string>
     <string name="update_every_two_seconds">Chilling in Ohio</string>
@@ -101,7 +110,7 @@
     <string name="overvoltage_setup_modded_question">Does your device have a modded battery?</string>
     <string name="overvoltage_setup_identify_title">Identify your battery</string>
     <string name="overvoltage_setup_modded_instructions">Find out the nominal voltage of the battery you installed before enabling this warning. Check the battery specifications or ask its manufacturer.</string>
-    <string name="overvoltage_setup_stock_instructions">Charge your device to 100% using its usual supported charging method. Leave it connected for about 15 minutes, then check the voltage on the dashboard.\n\nChoose 3.2V (LFP) if the voltage is closer to 3650 mV, 3.7V (Standard Li-ion) if it is closer to 4200 mV, or 3.85V (LiHV) if it is closer to 4400 mV.\n\nThese are approximate single-cell voltages. Do not bypass charging limits. If the dashboard shows the total voltage of multiple cells or you are unsure, check the battery specifications instead.</string>
+    <string name="overvoltage_setup_stock_instructions" formatted="false">Charge your device to 100% using its usual supported charging method. Leave it connected for about 15 minutes, then check the voltage on the dashboard.\n\nChoose 3.2V (LFP) if the voltage is closer to 3650 mV, 3.7V (Standard Li-ion) if it is closer to 4200 mV, or 3.85V (LiHV) if it is closer to 4400 mV.\n\nThese are approximate single-cell voltages. Do not bypass charging limits. If the dashboard shows the total voltage of multiple cells or you are unsure, check the battery specifications instead.</string>
     <string name="overvoltage_setup_yes">Yes</string>
     <string name="overvoltage_setup_no">No</string>
     <string name="overvoltage_setup_ok">OK</string>
@@ -155,7 +164,8 @@
     <string name="thick_chin_default">Default (16 dp)</string>
     <string name="thick_chin_min_label">Level 0 (16 dp)</string>
     <string name="thick_chin_max_label">Level 256 (0 dp)</string>
-    <string name="thick_chin_summary">Level %1$d/256 (Reduced: %2$s | Bottom: %3$s)</string>
+
+    <string name="thick_chin_summary">Level %1$d/256 (Reduced: %2$s | Bottom: 0 dp - edge maxxing)</string>
     <string name="thick_chin_summary_edge">Level %1$d/256 (Reduced: %2$s | Bottom: 0 dp - edge maxxing)</string>
     <string name="thick_chin_edge">-%1$s (Edging)</string>
     <string name="assume_oled_header">🖥️ Assume OLED</string>
@@ -195,4 +205,44 @@
     <string name="hotspot_root_required">Root power needed to block bros</string>
     <string name="mini_square">Mini Square</string>
     <string name="author_name">WitherBoyMCW</string>
+
+    <!-- Right-hand settings card summaries -->
+    <string name="summary_battery_type_other">Empty</string>
+    <string name="summary_battery_type_32v">3.2V</string>
+    <string name="summary_battery_type_37v">3.7V</string>
+    <string name="summary_battery_type_385v">3.85V</string>
+    <string name="summary_language_system">Auto</string>
+    <string name="summary_language_vietnamese">Vietnamese</string>
+    <string name="summary_language_simplified_chinese">Ching Chong</string>
+    <string name="summary_language_english_us">US</string>
+    <string name="summary_language_english_uk">UK</string>
+
+    <string name="summary_update_screen_refresh_rate">Screen</string>
+
+    <string name="summary_update_every_half_second">0.5s</string>
+
+
+    <string name="summary_theme_system">Auto</string>
+    <string name="summary_theme_light">Light</string>
+    <string name="summary_theme_dark">Dark</string>
+
+
+
+
+
+
+
+
+    <string name="summary_assume_oled_opt_none">Auto</string>
+
+
+    <string name="summary_notch_mode_system">Auto</string>
+    <string name="summary_notch_mode_force">Manual</string>
+    <string name="summary_notch_mode_ignore">Skip</string>
+
+
+
+
+
+
 </resources>

@@ -20,16 +20,14 @@ class BatteryDetailsWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        val pending = goAsync()
-        BatteryWidget.updateAllWidgetsAsync(context, appWidgetManager) { pending.finish() }
+        refreshWidgetsAsync(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == BatteryWidget.ACTION_MANUAL_REFRESH) {
             BatteryWidget.handleWidgetTap(context)
-            val pending = goAsync()
-            BatteryWidget.updateAllWidgetsAsync(context, AppWidgetManager.getInstance(context)) { pending.finish() }
+            refreshWidgetsAsync(context)
         }
     }
 

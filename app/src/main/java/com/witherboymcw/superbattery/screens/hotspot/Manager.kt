@@ -1,6 +1,7 @@
 package com.witherboymcw.superbattery.screens.hotspot
 
 import android.content.Context
+import androidx.core.content.edit
 import android.util.Log
 import android.widget.Toast
 import com.witherboymcw.superbattery.R
@@ -76,7 +77,7 @@ object HotspotManager {
             array.put(client.toJson())
         }
         val prefs = appContext.getSharedPreferences(PREFS_HOTSPOT, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_PERSISTED_CLIENTS, array.toString()).apply()
+        prefs.edit { putString(KEY_PERSISTED_CLIENTS, array.toString()) }
 
         val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(appContext)
         _clientsState.value = getActiveClientsList(isRootEnabled)
@@ -229,7 +230,7 @@ object HotspotManager {
                 array.put(client.toJson())
             }
             val prefs = appContext.getSharedPreferences(PREFS_HOTSPOT, Context.MODE_PRIVATE)
-            prefs.edit().putString(KEY_PERSISTED_CLIENTS, array.toString()).apply()
+            prefs.edit { putString(KEY_PERSISTED_CLIENTS, array.toString()) }
         }
     }
 

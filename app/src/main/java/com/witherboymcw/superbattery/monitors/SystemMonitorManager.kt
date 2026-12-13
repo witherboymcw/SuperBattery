@@ -9,6 +9,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.PowerManager
 import android.util.Log
+import androidx.annotation.MainThread
 import androidx.core.content.ContextCompat
 import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.source.AudioRinger
@@ -16,16 +17,22 @@ import com.witherboymcw.superbattery.source.BatteryMonitor
 import com.witherboymcw.superbattery.source.ConnectivityMonitor
 import com.witherboymcw.superbattery.source.NetworkTraffic
 import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * SystemMonitorManager is an independent coordinator responsible for orchestrating dedicated
@@ -41,166 +48,138 @@ class SystemMonitorManager(context: Context) {
     private val connectivitySource = ConnectivityMonitor()
     private val ringerSource = AudioRinger()
 
-    private var isMonitoring = false
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private var rootPollingJob: Job? = null
+    private var session: CoroutineScope? = null
+    private var receiver: BroadcastReceiver? = null
 
-    private val _bluetoothState = MutableStateFlow(isBluetoothEnabled())
-    val bluetoothState: StateFlow<Boolean> = _bluetoothState.asStateFlow()
+    // Broadcast delivery is on main, dashboard sampling on I/O. Never mutate a published intent.
+    @Volatile private var latestBatteryIntent: Intent? = null
 
-    private val _ringerModeState = MutableStateFlow(getRingerMode())
-    val ringerModeState: StateFlow<Int> = _ringerModeState.asStateFlow()
+    private val bluetooth = MonitorReading(false, ::isBluetoothEnabled)
+    val bluetoothState = bluetooth.state
+    private val ringer = MonitorReading(AudioManager.RINGER_MODE_NORMAL, ::getRingerMode)
+    val ringerModeState = ringer.state
+    private val ringerMutex = Mutex()
+    private val sim = MonitorReading(false, ::isSimReady)
+    val simState = sim.state
 
-    private val _simState = MutableStateFlow(isSimReady())
-    val simState: StateFlow<Boolean> = _simState.asStateFlow()
+    private val _batteryInfoState = MutableStateFlow<BatteryInfo?>(null)
+    val batteryInfoState: StateFlow<BatteryInfo?> = _batteryInfoState.asStateFlow()
 
-    private val _batteryInfoState = MutableStateFlow(getBatteryInfo())
-    val batteryInfoState: StateFlow<BatteryInfo> = _batteryInfoState.asStateFlow()
-
-    private val _wifiState = MutableStateFlow(isWifiConnected())
-    val wifiState: StateFlow<Boolean> = _wifiState.asStateFlow()
+    private val wifi = MonitorReading(false, ::isWifiConnected)
+    val wifiState = wifi.state
 
     private val _networkSpeedState = MutableStateFlow(NetworkSpeed())
     val networkSpeedState: StateFlow<NetworkSpeed> = _networkSpeedState.asStateFlow()
 
-    private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(ctx: Context, intent: Intent) {
-            when (intent.action) {
-                BluetoothAdapter.ACTION_STATE_CHANGED -> {
-                    val isEnabled = isBluetoothEnabled()
-                    if (_bluetoothState.value != isEnabled) {
-                        _bluetoothState.value = isEnabled
-                    }
-                }
-                AudioManager.RINGER_MODE_CHANGED_ACTION -> {
-                    val mode = getRingerMode()
-                    if (_ringerModeState.value != mode) {
-                        _ringerModeState.value = mode
-                    }
-                }
-                ACTION_SIM_STATE_CHANGED,
-                ACTION_SIM_CARD_STATE_CHANGED -> {
-                    val isReady = isSimReady()
-                    if (_simState.value != isReady) {
-                        _simState.value = isReady
-                    }
-                }
-                Intent.ACTION_BATTERY_CHANGED,
-                Intent.ACTION_POWER_CONNECTED,
-                Intent.ACTION_POWER_DISCONNECTED -> {
-                    val batteryIntent = intent.takeIf { it.action == Intent.ACTION_BATTERY_CHANGED }
-                    if (AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)) {
-                        // Refresh the root snapshot on battery broadcasts even when continuous
-                        // polling is off. The cached snapshot can otherwise miss charging changes.
-                        scope.launch {
-                            val newInfo = batterySource.refreshBatteryInfo(appContext, batteryIntent)
-                            DiscordWebhookHelper.onBatteryInfo(appContext, newInfo)
-                            if (_batteryInfoState.value != newInfo) {
-                                _batteryInfoState.value = newInfo
-                            }
-                        }
-                    } else {
-                        val newInfo = batterySource.getBatteryInfo(appContext, batteryIntent)
-                        if (_batteryInfoState.value != newInfo) {
-                            _batteryInfoState.value = newInfo
-                        }
+    @MainThread
+    fun startMonitoring(enableContinuousPolling: Boolean = true) {
+        if (session != null) return
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val batteryRequests = Channel<Intent?>(Channel.CONFLATED)
+        val listener = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context, intent: Intent) {
+                if (!scope.isActive) return
+                when (intent.action) {
+                    BluetoothAdapter.ACTION_STATE_CHANGED -> bluetooth.refresh(scope)
+                    AudioManager.RINGER_MODE_CHANGED_ACTION -> ringer.refresh(scope)
+                    ACTION_SIM_STATE_CHANGED, ACTION_SIM_CARD_STATE_CHANGED -> refreshSimState()
+                    Intent.ACTION_BATTERY_CHANGED, Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED -> {
+                        latestBatteryIntent = intent.takeIf { it.action == Intent.ACTION_BATTERY_CHANGED }
+                        batteryRequests.trySend(latestBatteryIntent)
                     }
                 }
             }
         }
-    }
-
-    fun startMonitoring(enableContinuousPolling: Boolean = true) {
-        if (isMonitoring) return
-        isMonitoring = true
-
-        networkTrafficSource.resetNetworkStats()
-
-        _bluetoothState.value = isBluetoothEnabled()
-        _ringerModeState.value = getRingerMode()
-        _simState.value = isSimReady()
-        _batteryInfoState.value = getBatteryInfo()
-        _wifiState.value = isWifiConnected()
-
         val filter = IntentFilter().apply {
-            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
-            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
-            addAction(ACTION_SIM_STATE_CHANGED)
-            addAction(ACTION_SIM_CARD_STATE_CHANGED)
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_POWER_CONNECTED)
             addAction(Intent.ACTION_POWER_DISCONNECTED)
+            if (enableContinuousPolling) {
+                addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+                addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
+                addAction(ACTION_SIM_STATE_CHANGED)
+                addAction(ACTION_SIM_CARD_STATE_CHANGED)
+            }
         }
-
-        try {
-            ContextCompat.registerReceiver(
-                appContext,
-                receiver,
-                filter,
-                ContextCompat.RECEIVER_EXPORTED
-            )
-        } catch (e: Exception) {
+        val sticky = try {
+            ContextCompat.registerReceiver(appContext, listener, filter, ContextCompat.RECEIVER_EXPORTED)
+        } catch (e: RuntimeException) {
+            scope.cancel()
             Log.w(TAG, "Failed to register system monitor receiver", e)
-            isMonitoring = false
             return
         }
+        receiver = listener
+        session = scope
+        latestBatteryIntent = sticky?.takeIf { it.action == Intent.ACTION_BATTERY_CHANGED }
+        batteryRequests.trySend(latestBatteryIntent)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            connectivitySource.registerTelephonyCallback(appContext) {
-                val isReady = isSimReady()
-                if (_simState.value != isReady) {
-                    _simState.value = isReady
+        // Serialize reads, keeping only the newest pending event during a slow hardware read.
+        scope.launch {
+            for (intent in batteryRequests) {
+                try {
+                    val useRoot = AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)
+                    val info = withContext(Dispatchers.IO) {
+                        if (useRoot) batterySource.refreshBatteryInfo(appContext, intent)
+                        else batterySource.getBatteryInfo(appContext, intent)
+                    }
+                    if (useRoot) DiscordWebhookHelper.onBatteryInfo(appContext, info)
+                    _batteryInfoState.value = info
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Log.w(TAG, "Battery refresh failed", error)
                 }
             }
         }
+        // The background service consumes only battery events.
+        if (!enableContinuousPolling) return
 
-        connectivitySource.registerWifiCallback(appContext) { isConnected ->
-            if (_wifiState.value != isConnected) {
-                _wifiState.value = isConnected
+        bluetooth.refresh(scope)
+        ringer.refresh(scope)
+        refreshSimState()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            connectivitySource.registerTelephonyCallback(appContext) {
+                if (scope.isActive) refreshSimState()
             }
         }
+        wifi.refresh(scope)
+        connectivitySource.registerWifiCallback(appContext) { connected ->
+            scope.launch { wifi.publish(connected) }
+        }
 
-        updateNetworkSpeed()
-
-        rootPollingJob?.cancel()
-        if (enableContinuousPolling) {
-            rootPollingJob = scope.launch {
-                val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
-                while (isActive && isMonitoring) {
-                    val interval = AppPreferences.getRefreshIntervalMs(appContext)
-                    val isScreenInteractive = powerManager?.isInteractive ?: true
-                    if (isScreenInteractive && AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)) {
-                        val newInfo = batterySource.refreshBatteryInfo(appContext)
-                        DiscordWebhookHelper.onBatteryInfo(appContext, newInfo)
-                        if (_batteryInfoState.value != newInfo) {
-                            _batteryInfoState.value = newInfo
-                        }
-                    }
-                    delay(interval)
+        scope.launch(Dispatchers.IO) {
+            val powerManager = appContext.getSystemService(PowerManager::class.java)
+            while (isActive) {
+                delay(AppPreferences.getRefreshIntervalMs(appContext).coerceAtLeast(MIN_ROOT_POLL_MS))
+                if (!AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)) continue
+                try {
+                    if (powerManager?.isInteractive != false) batteryRequests.trySend(latestBatteryIntent)
+                } catch (e: RuntimeException) {
+                    Log.w(TAG, "Cannot query display power state", e)
                 }
             }
         }
     }
 
+    @MainThread
     fun stopMonitoring() {
-        if (!isMonitoring) return
-        rootPollingJob?.cancel()
-        rootPollingJob = null
-
+        val scope = session ?: return
+        session = null
+        scope.cancel()
+        latestBatteryIntent = null
+        _batteryInfoState.value = null
         try {
-            appContext.unregisterReceiver(receiver)
-        } catch (e: Exception) {
+            receiver?.let { appContext.unregisterReceiver(it) }
+        } catch (e: RuntimeException) {
             Log.w(TAG, "Failed to unregister broadcast receiver", e)
+        } finally {
+            receiver = null
         }
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             connectivitySource.unregisterTelephonyCallback(appContext)
         }
-
         connectivitySource.unregisterWifiCallback(appContext)
         networkTrafficSource.resetNetworkStats()
-
-        isMonitoring = false
     }
 
     fun isWifiConnected(): Boolean = connectivitySource.isWifiConnected(appContext)
@@ -213,25 +192,54 @@ class SystemMonitorManager(context: Context) {
 
     fun isBluetoothEnabled(): Boolean = connectivitySource.isBluetoothEnabled(appContext)
 
+    @MainThread
+    fun refreshSimState() {
+        session?.let { sim.refresh(it) }
+    }
+
     fun isSimReady(): Boolean = connectivitySource.isSimReady(appContext)
 
     fun getRingerMode(): Int = ringerSource.getRingerMode(appContext)
 
-    fun toggleRingerMode(onPermissionRequired: (() -> Unit)? = null): Int {
-        val updated = ringerSource.toggleRingerMode(appContext, onPermissionRequired)
-        _ringerModeState.value = updated
-        return updated
+    @MainThread
+    fun toggleRingerMode(onPermissionRequired: () -> Unit) {
+        session?.launch {
+            ringerMutex.withLock {
+                val result = withContext(Dispatchers.IO) { ringerSource.toggleRingerMode(appContext) }
+                ringer.publish(result.mode)
+                if (result.needsPolicyAccess) onPermissionRequired()
+            }
+        }
     }
 
-    fun getBatteryIntent(): Intent? = batterySource.getBatteryIntent(appContext)
-
-    private fun getBatteryInfo(): BatteryInfo = batterySource.getBatteryInfo(appContext)
-
-    suspend fun getDashboardBatteryInfo(): BatteryInfo = batterySource.getDashboardBatteryInfo(appContext)
+    suspend fun getDashboardBatteryInfo(): BatteryInfo =
+        batterySource.getDashboardBatteryInfo(appContext, latestBatteryIntent)
 
     companion object {
         private const val TAG = "SystemMonitorManager"
+        private const val MIN_ROOT_POLL_MS = 500L
         private const val ACTION_SIM_STATE_CHANGED = "android.intent.action.SIM_STATE_CHANGED"
         private const val ACTION_SIM_CARD_STATE_CHANGED = "android.telephony.action.SIM_CARD_STATE_CHANGED"
+    }
+}
+
+/** Requests and publication run on the owning scope's main dispatcher. Only the read blocks. */
+internal class MonitorReading<T>(initial: T, private val read: () -> T) {
+    private val current = MutableStateFlow(initial)
+    val state = current.asStateFlow()
+    private var pending: Job? = null
+
+    @MainThread
+    fun refresh(scope: CoroutineScope) {
+        pending?.cancel()
+        pending = scope.launch {
+            current.value = withContext(Dispatchers.IO) { read() }
+        }
+    }
+
+    @MainThread
+    fun publish(value: T) {
+        pending?.cancel()
+        current.value = value
     }
 }

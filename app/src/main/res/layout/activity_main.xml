@@ -36,7 +36,7 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:background="@drawable/bg_header_icon_ripple"
-                    android:contentDescription="Ringer Mode"
+                    android:contentDescription="@string/ringer_mode"
                     android:padding="12dp"
                     android:src="@drawable/ic_ringer_sound"
                     app:tint="?attr/colorControlNormal" />
@@ -48,7 +48,7 @@
                     android:layout_marginStart="2dp"
                     android:fontFeatureSettings="tnum"
                     android:gravity="center_vertical"
-                    android:text="00:00:00"
+                    android:text="@string/placeholder_clock"
                     android:textColor="?android:attr/textColorPrimary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -60,7 +60,7 @@
                     android:layout_marginStart="2dp"
                     android:fontFeatureSettings="tnum"
                     android:gravity="center_vertical"
-                    android:text="00"
+                    android:text="@string/placeholder_seconds"
                     android:textColor="?android:attr/textColorPrimary"
                     android:textSize="14sp"
                     android:textStyle="bold"
@@ -152,7 +152,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="end|center_vertical"
                         android:gravity="end"
-                        android:text="—"
+                        android:text="@string/placeholder_dash"
                         android:textColor="?android:attr/textColorSecondary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -163,7 +163,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="end|center_vertical"
                         android:gravity="end"
-                        android:text="—"
+                        android:text="@string/placeholder_dash"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </FrameLayout>
@@ -217,7 +217,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="end|center_vertical"
                         android:gravity="end"
-                        android:text="—"
+                        android:text="@string/placeholder_dash"
                         android:textColor="?android:attr/textColorSecondary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -228,7 +228,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="end|center_vertical"
                         android:gravity="end"
-                        android:text="—"
+                        android:text="@string/placeholder_dash"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </FrameLayout>
@@ -282,7 +282,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="end|center_vertical"
                         android:gravity="end"
-                        android:text="—"
+                        android:text="@string/placeholder_dash"
                         android:textColor="?android:attr/textColorSecondary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -293,7 +293,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="end|center_vertical"
                         android:gravity="end"
-                        android:text="—"
+                        android:text="@string/placeholder_dash"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </FrameLayout>

@@ -62,7 +62,7 @@ internal object BackgroundWidgetUpdater {
         updateJob = scope.launch {
             runPeriodicWidgetUpdates(interval, { AppPreferences.getBackgroundUpdateIntervalSeconds(ctx) }) {
                 try {
-                    BatteryWidget.refreshAllWidgets(ctx)
+                    BatteryWidget.updateAllWidgets(ctx).join()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

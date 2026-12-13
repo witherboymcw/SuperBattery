@@ -2,6 +2,7 @@ package com.witherboymcw.superbattery.monitors
 
 import android.os.BatteryManager
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,7 +39,7 @@ object PersistentRootShell {
     private const val TAG = "PersistentRootShell"
     private const val END_DELIMITER = "__END__"
     private val mutex = Mutex()
-    private val watchdogScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val shellScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     private var process: Process? = null
     private var writer: BufferedWriter? = null
@@ -103,12 +104,19 @@ object PersistentRootShell {
             val currentWriter = writer ?: return@withContext ShellResult(-1, "Shell writer is null")
             val currentReader = reader ?: return@withContext ShellResult(-1, "Shell reader is null")
 
+            val activeProcess = process ?: return@withContext ShellResult(-1, "Shell is unavailable")
             val isFinished = AtomicBoolean(false)
-            val watchdog = watchdogScope.launch {
+            val watchdog = shellScope.launch {
                 delay(timeoutMs + 300L)
                 if (isFinished.compareAndSet(false, true)) {
                     Log.w(TAG, "Watchdog timer triggered for command: $command. Forcing shell cleanup.")
-                    cleanupInternal()
+                    // Closing the buffered reader here can wait on readLine's lock forever.
+                    // Only interrupt this command's process. The mutex owner closes its streams.
+                    try {
+                        activeProcess.destroyForcibly()
+                    } catch (e: RuntimeException) {
+                        Log.w(TAG, "Cannot stop stalled shell", e)
+                    }
                 }
             }
 
@@ -134,22 +142,23 @@ object PersistentRootShell {
                     ShellResult(exitCode, outputLines.joinToString("\n"))
                 }
 
-                isFinished.set(true)
-                watchdog.cancel()
-
-                if (result == null) {
+                if (result == null || !isFinished.compareAndSet(false, true)) {
                     Log.w(TAG, "Command timed out ($timeoutMs ms): $command")
                     cleanupInternal()
                     ShellResult(-1, "Command timed out")
                 } else {
                     result
                 }
+            } catch (cancelled: CancellationException) {
+                cleanupInternal()
+                throw cancelled
             } catch (e: Exception) {
-                isFinished.set(true)
-                watchdog.cancel()
                 Log.w(TAG, "Error executing root command: $command", e)
                 cleanupInternal()
                 ShellResult(-1, e.message ?: "Execution error")
+            } finally {
+                isFinished.set(true)
+                watchdog.cancel()
             }
         }
     }
@@ -192,7 +201,9 @@ object PersistentRootShell {
         )
     }
 
-    fun close() {
-        cleanupInternal()
+    fun closeAsync() {
+        shellScope.launch {
+            mutex.withLock { cleanupInternal() }
+        }
     }
 }

@@ -1,6 +1,7 @@
 package com.witherboymcw.superbattery.battery
 
 import android.content.Context
+import androidx.core.content.withStyledAttributes
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -64,10 +65,10 @@ class BatteryRingView @JvmOverloads constructor(
 
     init {
         if (attrs != null) {
-            val a = context.obtainStyledAttributes(attrs, R.styleable.BatteryRingView, defStyleAttr, 0)
-            startAngle = a.getFloat(R.styleable.BatteryRingView_ringStartAngle, startAngle)
-            maxSweep = a.getFloat(R.styleable.BatteryRingView_ringMaxSweep, maxSweep)
-            a.recycle()
+            context.withStyledAttributes(attrs, R.styleable.BatteryRingView, defStyleAttr, 0) {
+                startAngle = getFloat(R.styleable.BatteryRingView_ringStartAngle, startAngle)
+                maxSweep = getFloat(R.styleable.BatteryRingView_ringMaxSweep, maxSweep)
+            }
         }
         recalculateDotVectors()
     }

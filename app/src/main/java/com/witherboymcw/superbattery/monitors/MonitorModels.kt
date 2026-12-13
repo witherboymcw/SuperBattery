@@ -9,7 +9,8 @@ data class BatteryInfo(
     val level: Int = -1,
     val scale: Int = -1,
     val status: Int = -1,
-    val isCharging: Boolean = false
+    val isCharging: Boolean = false,
+    val isPluggedIn: Boolean = false
 )
 
 /**

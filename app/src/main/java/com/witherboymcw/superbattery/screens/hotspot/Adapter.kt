@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.view.isGone
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageView
@@ -207,7 +208,7 @@ class HotspotClientAdapter(
             currentAlias = client.customAlias,
             onAliasChanged = { newAlias -> onAliasChanged(client, newAlias) },
             onUiTextUpdate = { updatedText ->
-                if (dropdownView.visibility == View.GONE) {
+                if (dropdownView.isGone) {
                     tvName.text = updatedText
                 }
             }

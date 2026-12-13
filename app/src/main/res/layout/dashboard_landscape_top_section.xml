@@ -26,7 +26,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_header_icon_ripple"
-                android:contentDescription="Ringer Mode"
+                android:contentDescription="@string/ringer_mode"
                 android:padding="12dp"
                 android:src="@drawable/ic_ringer_sound"
                 app:tint="?attr/colorControlNormal" />
@@ -38,7 +38,7 @@
                 android:layout_marginStart="2dp"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical"
-                android:text="00:00:00"
+                android:text="@string/placeholder_clock"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -50,7 +50,7 @@
                 android:layout_marginStart="2dp"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical"
-                android:text="00"
+                android:text="@string/placeholder_seconds"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textSize="14sp"
                 android:textStyle="bold"
@@ -232,7 +232,7 @@
                                 android:layout_marginEnd="2dp"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
-                                android:text="↑"
+                                android:text="@string/network_up_arrow"
                                 android:textColor="?android:attr/textColorSecondary"
                                 android:textStyle="bold"
                                 app:autoSizeTextType="uniform"
@@ -303,7 +303,7 @@
                                 android:layout_marginEnd="2dp"
                                 android:gravity="center"
                                 android:includeFontPadding="false"
-                                android:text="↓"
+                                android:text="@string/network_down_arrow"
                                 android:textColor="?android:attr/textColorSecondary"
                                 android:textStyle="bold"
                                 app:autoSizeTextType="uniform"
@@ -357,7 +357,7 @@
                             android:layout_height="14dp"
                             android:layout_gravity="center"
                             android:alpha="0.4"
-                            android:contentDescription="Wi-Fi"
+                            android:contentDescription="@string/wifi"
                             android:src="@drawable/ic_wifi"
                             app:tint="?attr/colorControlNormal" />
                     </FrameLayout>
@@ -373,7 +373,7 @@
                             android:layout_height="14dp"
                             android:layout_gravity="center"
                             android:alpha="0.4"
-                            android:contentDescription="Bluetooth"
+                            android:contentDescription="@string/bluetooth"
                             android:src="@drawable/ic_bluetooth"
                             app:tint="?attr/colorControlNormal" />
                     </FrameLayout>
@@ -390,7 +390,7 @@
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:alpha="0.4"
-                            android:contentDescription="SIM Signal"
+                            android:contentDescription="@string/sim_signal"
                             android:src="@drawable/ic_signal_cellular"
                             app:tint="?attr/colorControlNormal" />
                     </LinearLayout>

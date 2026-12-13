@@ -6,12 +6,12 @@ import androidx.annotation.StringRes
 import com.witherboymcw.superbattery.R
 
 enum class SettingsSection(
-    @IdRes val headerId: Int,
-    @IdRes val dropdownId: Int,
-    @IdRes val arrowId: Int,
-    @StringRes val titleRes: Int,
-    @StringRes val subtitleRes: Int,
-    @IdRes val summaryId: Int?,
+    @param:IdRes val headerId: Int,
+    @param:IdRes val dropdownId: Int,
+    @param:IdRes val arrowId: Int,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val subtitleRes: Int,
+    @param:IdRes val summaryId: Int?,
     val stateKey: String
 ) {
     LANGUAGE(R.id.header_language, R.id.dropdown_language, R.id.arrow_language, R.string.language, R.string.language_subtitle, R.id.selected_language_text, "language_dropdown_open"),
@@ -32,15 +32,16 @@ enum class SettingsSection(
 }
 
 data class OptionSpec<T>(
-    @IdRes val radioId: Int,
+    @param:IdRes val radioId: Int,
     val value: T,
-    @StringRes val labelRes: Int
+    @param:StringRes val labelRes: Int,
+    @param:StringRes val summaryRes: Int
 )
 
 class OptionCardSpec<T>(
     val section: SettingsSection,
     val emoji: String,
-    @IdRes val radioGroupId: Int,
+    @param:IdRes val radioGroupId: Int,
     val options: List<OptionSpec<T>>,
     val read: (Context) -> T,
     val write: (Context, T) -> Unit

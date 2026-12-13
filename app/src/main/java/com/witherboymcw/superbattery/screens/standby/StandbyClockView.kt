@@ -8,25 +8,12 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.util.AttributeSet
-import android.view.GestureDetector
-import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import com.witherboymcw.superbattery.awareness.BatteryMath
+import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.core.MetricColors
-import com.witherboymcw.superbattery.source.BatteryMonitor
-import com.witherboymcw.superbattery.screens.settings.SettingsHelper
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.Calendar
-import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -40,16 +27,18 @@ class StandbyClockView @JvmOverloads constructor(
     private var animProgress: Float = 1.0f // 1.0 = showing seconds, 0.0 = hidden seconds
     private var secondsAnimator: ValueAnimator? = null
 
-    private var batteryPct: Int = 50
-    private var ramPct: Int = 0
+    private var batteryLabel = context.getString(R.string.placeholder_dash)
+    private var ramLabel = batteryLabel
+    private var temperatureLabel = context.getString(R.string.standby_temperature_unknown)
+    private var batteryPct: Int = -1
+    private var ramPct: Int = -1
     private var batteryTempC: Float = 0f
     private var skipWarning: Boolean = false
 
     private val density = resources.displayMetrics.density
-    private val batteryMonitor = BatteryMonitor()
 
     private val calendar = Calendar.getInstance()
-    private val digitCache = Array(60) { String.format(Locale.ROOT, "%02d", it) }
+    private val digitCache = Array(60) { it.toString().padStart(2, '0') }
     
     private var lastSize = 0f
     private var singleDigitWidthHhMm = 0f
@@ -59,7 +48,6 @@ class StandbyClockView @JvmOverloads constructor(
     private var cachedLabelFm: Paint.FontMetrics? = null
     private var colonMeasuredWidth = 0f
     private var colonSlotWidth = 0f
-    private var viewScope: CoroutineScope? = null
 
     // Paints
     private val outerTrackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -129,24 +117,8 @@ class StandbyClockView @JvmOverloads constructor(
     private val outerArcRect = RectF()
     private val innerArcRect = RectF()
 
-    private val gestureDetector by lazy {
-        GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                performClick()
-                toggleSeconds()
-                return true
-            }
-        }, Handler(Looper.getMainLooper()))
-    }
-
-    private val tickRunnable = object : Runnable {
-        override fun run() {
-            updateBatteryInfo()
-            invalidate()
-            val now = System.currentTimeMillis()
-            val delay = 1000L - (now % 1000L)
-            postDelayed(this, delay)
-        }
+    init {
+        isClickable = true
     }
 
     fun setSkipWarning(skip: Boolean) {
@@ -156,61 +128,26 @@ class StandbyClockView @JvmOverloads constructor(
         }
     }
 
-    fun updateMetrics() {
-        try {
-            val info = batteryMonitor.getBatteryInfo(context)
-            val isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(context)
-            val pct = BatteryMath.getBatteryPercentage(
-                isUseSuperBattery,
-                info.level,
-                info.scale,
-                info.voltageMv
-            )
-            val newBatteryPct = pct.coerceIn(0, 100)
-            val newTempC = info.temperatureC
-
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
-            if (am != null) {
-                val currentScope = viewScope
-                if (currentScope != null && currentScope.coroutineContext[kotlinx.coroutines.Job]?.isActive == true) {
-                    currentScope.launch {
-                        try {
-                            var total = 0L
-                            var avail = 0L
-                            withContext(Dispatchers.IO) {
-                                val localMemoryInfo = android.app.ActivityManager.MemoryInfo()
-                                am.getMemoryInfo(localMemoryInfo)
-                                total = localMemoryInfo.totalMem
-                                avail = localMemoryInfo.availMem
-                            }
-                            val used = total - avail
-                            val newRamPct = if (total > 0) {
-                                ((used.toDouble() / total.toDouble()) * 100).toInt().coerceIn(0, 100)
-                            } else ramPct
-
-                            if (newBatteryPct != batteryPct || newTempC != batteryTempC || newRamPct != ramPct) {
-                                batteryPct = newBatteryPct
-                                batteryTempC = newTempC
-                                ramPct = newRamPct
-                                invalidate()
-                            }
-                        } catch (_: Exception) {}
-                    }
-                }
-            } else {
-                if (newBatteryPct != batteryPct || newTempC != batteryTempC) {
-                    batteryPct = newBatteryPct
-                    batteryTempC = newTempC
-                    invalidate()
-                }
-            }
-        } catch (e: Exception) {
-            // Guard against background context issues
+    // The dashboard has already sampled the battery and RAM on its I/O dispatcher.
+    internal fun updateMetrics(percent: Int?, ram: Int, temperature: Float) {
+        val battery = percent?.coerceIn(0, 100) ?: -1
+        val temp = temperature.takeIf { it.isFinite() } ?: 0f
+        if (battery == batteryPct && ram == ramPct && temp == batteryTempC) return
+        if (battery != batteryPct) {
+            batteryPct = battery
+            batteryLabel = if (battery < 0) context.getString(R.string.placeholder_dash)
+                else context.getString(R.string.percent_format, battery)
         }
-    }
-
-    fun updateBatteryInfo() {
-        updateMetrics()
+        if (ram != ramPct) {
+            ramPct = ram
+            ramLabel = context.getString(R.string.percent_format, ram)
+        }
+        if (temp.toInt() != batteryTempC.toInt() || (temp > 0f) != (batteryTempC > 0f)) {
+            temperatureLabel = if (temp > 0f) context.getString(R.string.standby_temperature, temp.toInt())
+                else context.getString(R.string.standby_temperature_unknown)
+        }
+        batteryTempC = temp
+        invalidate()
     }
 
     private fun toggleSeconds() {
@@ -230,36 +167,20 @@ class StandbyClockView @JvmOverloads constructor(
 
     override fun performClick(): Boolean {
         super.performClick()
+        toggleSeconds()
         return true
-    }
-
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.action == MotionEvent.ACTION_UP) {
-            performClick()
-        }
-        gestureDetector.onTouchEvent(event)
-        return true
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        viewScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        updateBatteryInfo()
-        removeCallbacks(tickRunnable)
-        post(tickRunnable)
     }
 
     override fun onDetachedFromWindow() {
-        removeCallbacks(tickRunnable)
         secondsAnimator?.cancel()
-        viewScope?.cancel()
-        viewScope = null
+        secondsAnimator = null
+        animProgress = if (showSeconds) 1f else 0f
         super.onDetachedFromWindow()
     }
 
     private val batteryTier: Int
         get() {
-            if (skipWarning) return 4
+            if (skipWarning || batteryPct < 0) return 4
             return when {
                 batteryPct > 50 -> 4
                 batteryPct in 21..50 -> 2
@@ -296,9 +217,9 @@ class StandbyClockView @JvmOverloads constructor(
             var maxHhMm = 0f
             var maxSs = 0f
             for (i in 0..9) {
-                val str = digitCache[i].substring(1) // Single digit
-                maxHhMm = maxOf(maxHhMm, textHhMmPaint.measureText(str))
-                maxSs = maxOf(maxSs, textSsPaint.measureText(str))
+                val digits = digitCache[i]
+                maxHhMm = maxOf(maxHhMm, textHhMmPaint.measureText(digits, 1, 2))
+                maxSs = maxOf(maxSs, textSsPaint.measureText(digits, 1, 2))
             }
             singleDigitWidthHhMm = maxHhMm
             singleDigitWidthSs = maxSs
@@ -357,9 +278,8 @@ class StandbyClockView @JvmOverloads constructor(
         // ----------------------------------------------------
         val dotRadius = size * 0.01f
         for (i in 0 until 12) {
-            val rad = Math.toRadians((i * 30.0) - 90.0)
-            val dotX = cx + (outerRadius * cos(rad)).toFloat()
-            val dotY = cy + (outerRadius * sin(rad)).toFloat()
+            val dotX = cx + outerRadius * DOT_X[i]
+            val dotY = cy + outerRadius * DOT_Y[i]
             canvas.drawCircle(dotX, dotY, dotRadius, dotPaint)
         }
 
@@ -375,7 +295,7 @@ class StandbyClockView @JvmOverloads constructor(
         innerArcPaint.color = MetricColors.COLOR_BLUE
         canvas.drawArc(innerArcRect, 240f, activeRamSweep, false, innerArcPaint)
 
-        drawArcLabel(canvas, "$ramPct%", 300f, cx, cy, innerRadius)
+        drawArcLabel(canvas, ramLabel, 300f, cx, cy, innerRadius)
 
         // Animated angles for green & orange arcs based on animProgress
         val startGreenArc = 120f + 10f * animProgress
@@ -395,7 +315,7 @@ class StandbyClockView @JvmOverloads constructor(
         innerArcPaint.color = batteryColor
         canvas.drawArc(innerArcRect, startGreenArc, activeGreenSweep, false, innerArcPaint)
 
-        drawArcLabel(canvas, "$batteryPct%", arcGreenTxt, cx, cy, innerRadius)
+        drawArcLabel(canvas, batteryLabel, arcGreenTxt, cx, cy, innerRadius)
 
         // 3C. Bottom-Right Orange Arc (Battery Temperature)
         val orangeSpan = endOrangeArc - startOrangeArc
@@ -407,8 +327,7 @@ class StandbyClockView @JvmOverloads constructor(
         innerArcPaint.color = tempColor
         canvas.drawArc(innerArcRect, startOrangeArc, activeOrangeSweep, false, innerArcPaint)
 
-        val tempStr = if (batteryTempC > 0f) "${batteryTempC.toInt()}°C" else "--°C"
-        drawArcLabel(canvas, tempStr, arcOrangeTxt, cx, cy, innerRadius)
+        drawArcLabel(canvas, temperatureLabel, arcOrangeTxt, cx, cy, innerRadius)
 
         // ----------------------------------------------------
         // 4. Center Digital Clock
@@ -489,6 +408,8 @@ class StandbyClockView @JvmOverloads constructor(
     }
 
     companion object {
+        private val DOT_X = FloatArray(12) { cos(Math.toRadians(it * 30.0 - 90)).toFloat() }
+        private val DOT_Y = FloatArray(12) { sin(Math.toRadians(it * 30.0 - 90)).toFloat() }
         private val COLOR_TRACK_TIER_0 = Color.argb(76, 255, 179, 0)
         private val COLOR_TRACK_NORMAL = Color.argb(76, 128, 128, 128)
         private val COLOR_INNER_TRACK = Color.argb(128, 128, 128, 128)

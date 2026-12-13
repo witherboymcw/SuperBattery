@@ -185,27 +185,18 @@ object CornerAwareness {
      */
     fun calculateDynamicCornerRadius(insets: WindowInsetsCompat?, density: Float): Float {
         val defaultRadius = DEFAULT_CORNER_RADIUS_DP * density
-        var dynamicRadiusPx = defaultRadius
-
-        if (insets != null) {
-            val windowInsets = try { insets.toWindowInsets() } catch (_: Throwable) { null }
-            if (windowInsets != null) {
-                val corner = try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S || Build.VERSION.SDK_INT == 0) {
-                        windowInsets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)
-                    } else null
-                } catch (_: Throwable) { null }
-                if (corner != null) {
-                    val screenRadiusPx = corner.radius.toFloat()
-                    val calculatedRadius = screenRadiusPx - (CORNER_OFFSET_DP * density)
-                    if (calculatedRadius >= defaultRadius) {
-                        dynamicRadiusPx = calculatedRadius
-                    }
-                }
-            }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || insets == null) return defaultRadius
+        val radius = try {
+            insets.toWindowInsets()?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius
+        } catch (e: RuntimeException) {
+            android.util.Log.w(TAG, "Cannot read rounded corner insets", e)
+            null
         }
-        return dynamicRadiusPx
+        return radiusForScreenCorner(radius, density)
     }
+
+    internal fun radiusForScreenCorner(radiusPx: Int?, density: Float): Float =
+        maxOf(DEFAULT_CORNER_RADIUS_DP * density, (radiusPx ?: 0) - CORNER_OFFSET_DP * density)
 
     /**
      * Applies asymmetric corner radius formatting to dashboard cards contained inside a root View.
@@ -238,7 +229,7 @@ object CornerAwareness {
             cardVoltage = cardVoltage,
             cardRam = cardRam,
             cardTemp = cardTemp,
-            insets = insets,
+            dynamicRadiusPx = calculateDynamicCornerRadius(insets, density),
             density = density,
             isPortrait = isPortrait,
             isMiniSquare = isMiniSquare,
@@ -277,7 +268,7 @@ object CornerAwareness {
             cardVoltage = cardVoltage,
             cardRam = cardRam,
             cardTemp = cardTemp,
-            insets = insets,
+            dynamicRadiusPx = calculateDynamicCornerRadius(insets, density),
             density = density,
             isPortrait = isPortrait,
             isMiniSquare = isMiniSquare,
@@ -296,7 +287,7 @@ object CornerAwareness {
         cardVoltage: MaterialCardView?,
         cardRam: MaterialCardView?,
         cardTemp: MaterialCardView?,
-        insets: WindowInsetsCompat?,
+        dynamicRadiusPx: Float,
         density: Float,
         isPortrait: Boolean,
         isMiniSquare: Boolean = false,
@@ -305,7 +296,6 @@ object CornerAwareness {
         cardMiniSquareGraph: MaterialCardView? = null,
     ) {
         val defaultRadius = DEFAULT_CORNER_RADIUS_DP * density
-        val dynamicRadiusPx = calculateDynamicCornerRadius(insets, density)
 
         if (isMiniSquare) {
             val tempBl = if (touchesBottomLeft) dynamicRadiusPx else defaultRadius

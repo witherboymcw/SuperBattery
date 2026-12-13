@@ -28,16 +28,8 @@ class ConnectivityMonitor {
     fun isWifiConnected(context: Context): Boolean {
         return try {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val network = cm?.activeNetwork ?: return false
-                val capabilities = cm.getNetworkCapabilities(network) ?: return false
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
-            } else {
-                @Suppress("DEPRECATION")
-                val info = cm?.activeNetworkInfo
-                @Suppress("DEPRECATION")
-                info != null && info.isConnected && info.type == ConnectivityManager.TYPE_WIFI
-            }
+            val network = cm?.activeNetwork ?: return false
+            cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
         } catch (e: Exception) {
             Log.w(TAG, "Failed to query Wi-Fi state", e)
             false

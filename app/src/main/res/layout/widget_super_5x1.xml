@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/super_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -29,7 +30,8 @@
             android:autoSizeTextType="uniform"
             android:gravity="start"
             android:singleLine="true"
-            android:text="35°C"
+            android:text="@string/placeholder_dash"
+            tools:text="35°C"
             android:textColor="@color/metric_green"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -40,7 +42,8 @@
             android:layout_height="wrap_content"
             android:gravity="start"
             android:singleLine="true"
-            android:text="Clients: 0"
+            android:text="@string/placeholder_dash"
+            tools:text="Clients: 0"
             android:textColor="@color/widget_subtitle"
             android:textSize="14sp" />
     </LinearLayout>
@@ -65,7 +68,8 @@
             android:autoSizeTextType="uniform"
             android:gravity="center"
             android:singleLine="true"
-            android:text="Mon, 24 - 10"
+            android:text="@string/placeholder_dash"
+            tools:text="Mon, 24 - 10"
             android:textColor="@color/metric_green"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -76,7 +80,8 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:singleLine="true"
-            android:text="15 - 09 - 2026 Bính Ngọ"
+            android:text="@string/placeholder_dash"
+            tools:text="15 - 09 - 2026 Bính Ngọ"
             android:textColor="@color/widget_subtitle"
             android:textSize="13sp" />
     </LinearLayout>
@@ -100,7 +105,8 @@
             android:autoSizeTextType="uniform"
             android:gravity="end"
             android:singleLine="true"
-            android:text="85%"
+            android:text="@string/placeholder_dash"
+            tools:text="85%"
             android:textColor="@color/metric_green"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -111,7 +117,8 @@
             android:layout_height="wrap_content"
             android:gravity="end"
             android:singleLine="true"
-            android:text="4150 mV"
+            android:text="@string/placeholder_dash"
+            tools:text="4150 mV"
             android:textColor="@color/widget_subtitle"
             android:textSize="14sp" />
     </LinearLayout>

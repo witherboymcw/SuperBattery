@@ -6,6 +6,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
+import androidx.core.content.withStyledAttributes
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageButton
@@ -74,6 +75,12 @@ class SimpleStringCard {
                 onValuesChanged(currentValues.toMap())
             }
 
+            var textColor = 0
+            var hintColor = 0
+            context.withStyledAttributes(attrs = R.styleable.StringCardColors) {
+                textColor = getColor(R.styleable.StringCardColors_android_textColorPrimary, 0)
+                hintColor = getColor(R.styleable.StringCardColors_android_textColorSecondary, 0)
+            }
             for ((index, field) in fields.withIndex()) {
                 val row = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -98,14 +105,8 @@ class SimpleStringCard {
                     gravity = Gravity.CENTER_VERTICAL
                     setPadding(dp(10), dp(10), dp(10), dp(10))
 
-                    val typedArrayPrimary = context.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary))
-                    setTextColor(typedArrayPrimary.getColor(0, 0))
-                    typedArrayPrimary.recycle()
-
-                    val typedArraySecondary = context.obtainStyledAttributes(intArrayOf(android.R.attr.textColorSecondary))
-                    setHintTextColor(typedArraySecondary.getColor(0, 0))
-                    typedArraySecondary.recycle()
-
+                    setTextColor(textColor)
+                    setHintTextColor(hintColor)
                     textSize = 14f
                     isSingleLine = true
                     // Values are already persisted via onValuesChanged.

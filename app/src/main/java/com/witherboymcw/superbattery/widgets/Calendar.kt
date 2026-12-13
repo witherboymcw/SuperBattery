@@ -12,7 +12,6 @@ import com.witherboymcw.superbattery.core.VietnameseLunarCalendar
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 
 class CalendarWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -20,27 +19,32 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        appWidgetIds.forEach { updateWidget(context, appWidgetManager, it) }
+        val app = context.applicationContext
+        val result = goAsync()
+        calendarQueue.request {
+            updateAllWidgets(app, AppWidgetManager.getInstance(app))
+        }.invokeOnCompletion { result?.finish() }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == BatteryWidget.ACTION_MANUAL_REFRESH) {
             BatteryWidget.handleWidgetTap(context)
-            BatteryWidget.updateAllWidgets(context, AppWidgetManager.getInstance(context))
+            refreshWidgetsAsync(context)
         }
         when (intent.action) {
             Intent.ACTION_DATE_CHANGED,
-            "android.intent.action.TIME_SET",
+            Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_LOCALE_CHANGED -> {
-                val manager = AppWidgetManager.getInstance(context)
-                BatteryWidget.updateAllWidgets(context, manager)
+                refreshWidgetsAsync(context)
             }
         }
     }
 
     companion object {
+        private val calendarQueue = WidgetRefreshQueue()
+
         internal fun updateAllWidgets(context: Context, manager: AppWidgetManager) {
             val ids = manager.getAppWidgetIds(ComponentName(context, CalendarWidgetProvider::class.java))
             if (ids.isEmpty()) return
@@ -85,7 +89,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             val solarFormat = SimpleDateFormat(solarPattern, appLocale).apply {
                 timeZone = now.timeZone
             }
-            val solarText = solarFormat.format(Date())
+            val solarText = solarFormat.format(now.time)
             val lunar = VietnameseLunarCalendar.fromSolar(day, month, year)
             val lunarText = String.format(
                 appLocale,

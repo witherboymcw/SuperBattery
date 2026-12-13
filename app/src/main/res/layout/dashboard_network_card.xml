@@ -74,7 +74,7 @@
                         android:layout_marginEnd="2dp"
                         android:gravity="center"
                         android:includeFontPadding="false"
-                        android:text="↑"
+                        android:text="@string/network_up_arrow"
                         android:textColor="?android:attr/textColorSecondary"
                         android:textStyle="bold"
                         app:autoSizeTextType="uniform"
@@ -145,7 +145,7 @@
                         android:layout_marginEnd="2dp"
                         android:gravity="center"
                         android:includeFontPadding="false"
-                        android:text="↓"
+                        android:text="@string/network_down_arrow"
                         android:textColor="?android:attr/textColorSecondary"
                         android:textStyle="bold"
                         app:autoSizeTextType="uniform"
@@ -199,7 +199,7 @@
                     android:layout_height="16dp"
                     android:layout_gravity="center"
                     android:alpha="0.4"
-                    android:contentDescription="Wi-Fi"
+                    android:contentDescription="@string/wifi"
                     android:src="@drawable/ic_wifi"
                     app:tint="?attr/colorControlNormal" />
             </FrameLayout>
@@ -215,7 +215,7 @@
                     android:layout_height="16dp"
                     android:layout_gravity="center"
                     android:alpha="0.4"
-                    android:contentDescription="Bluetooth"
+                    android:contentDescription="@string/bluetooth"
                     android:src="@drawable/ic_bluetooth"
                     app:tint="?attr/colorControlNormal" />
             </FrameLayout>
@@ -232,7 +232,7 @@
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:alpha="0.4"
-                    android:contentDescription="SIM Signal"
+                    android:contentDescription="@string/sim_signal"
                     android:src="@drawable/ic_signal_cellular"
                     app:tint="?attr/colorControlNormal" />
             </LinearLayout>

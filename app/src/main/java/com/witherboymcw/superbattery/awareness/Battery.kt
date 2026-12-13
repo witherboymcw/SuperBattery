@@ -36,7 +36,7 @@ fun computeBatteryPowerInfo(
     isSamsung: Boolean = false
 ): BatteryPowerInfo? {
     if (voltageMv <= 0) return null
-    if (rawCurrent == Int.MIN_VALUE || rawCurrent == 0) return null
+    if (rawCurrent == Int.MIN_VALUE) return null
 
     var currentUa = kotlin.math.abs(rawCurrent).toFloat()
     if (currentUa in 1.0f..25_000.0f) {
@@ -82,7 +82,7 @@ fun getBatteryPowerInfo(
     val voltageMv = batteryInfo.voltageMv
 
     var rawCurrent = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-    if (rawCurrent == Int.MIN_VALUE || rawCurrent == 0) {
+    if (rawCurrent == Int.MIN_VALUE || (rawCurrent == 0 && !batteryInfo.isPluggedIn)) {
         rawCurrent = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE)
     }
 
@@ -112,7 +112,7 @@ object BatteryMath {
     )
 
     private const val WINDOW_60S_MS = 60_000L
-    private data class VoltageSample(val voltageMv: Int, val timestampMs: Long)
+    private class VoltageSample(val voltageMv: Int, var timestampMs: Long)
     private val voltageHistoryBuffer = java.util.ArrayDeque<VoltageSample>()
 
     fun getBatteryPowerInfo(
@@ -167,21 +167,26 @@ object BatteryMath {
     @Synchronized
     fun getLowestVoltageIn60sWindow(rawMv: Int, sampleTimeMs: Long = SystemClock.elapsedRealtime()): Int {
         if (rawMv <= 0) return rawMv
-        val cutoffTime = sampleTimeMs - WINDOW_60S_MS
-        while (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.first().timestampMs < cutoffTime) {
-            voltageHistoryBuffer.removeFirst()
-        }
-        if (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.last().timestampMs > sampleTimeMs) {
+        if (voltageHistoryBuffer.peekLast()?.let { it.timestampMs > sampleTimeMs } == true) {
             voltageHistoryBuffer.clear()
         }
-        voltageHistoryBuffer.addLast(VoltageSample(rawMv, sampleTimeMs))
-        var minVoltage = rawMv
-        for (sample in voltageHistoryBuffer) {
-            if (sample.voltageMv in 1..<minVoltage) {
-                minVoltage = sample.voltageMv
-            }
+        val cutoffTime = sampleTimeMs - WINDOW_60S_MS
+        while (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.first.timestampMs < cutoffTime) {
+            voltageHistoryBuffer.removeFirst()
         }
-        return minVoltage
+
+        // A newer, lower sample outlives every larger value behind it in the window.
+        // Keep the candidates in ascending order so the first is always the minimum.
+        while (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.last.voltageMv > rawMv) {
+            voltageHistoryBuffer.removeLast()
+        }
+        val last = voltageHistoryBuffer.peekLast()
+        if (last?.voltageMv == rawMv) {
+            last.timestampMs = sampleTimeMs
+        } else {
+            voltageHistoryBuffer.addLast(VoltageSample(rawMv, sampleTimeMs))
+        }
+        return voltageHistoryBuffer.first.voltageMv
     }
 
     @Synchronized

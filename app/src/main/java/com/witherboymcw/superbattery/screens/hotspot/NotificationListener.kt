@@ -2,10 +2,10 @@ package com.witherboymcw.superbattery.screens.hotspot
 
 import android.app.Notification
 import android.app.NotificationManager
-import android.appwidget.AppWidgetManager
 import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
 import android.content.Context
+import androidx.core.content.edit
 import android.content.Intent
 import android.content.IntentFilter
 import android.database.ContentObserver
@@ -83,7 +83,9 @@ object HotspotRuleLoader {
 
 class HotspotNotificationListener : NotificationListenerService() {
 
-    private val listenerScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val widgetOwner = Any()
+    private val listenerScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    @Volatile private var connected = false
     private var stateReceiverRegistered = false
     private var dateFormatObserverRegistered = false
 
@@ -102,10 +104,11 @@ class HotspotNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         Log.d(TAG, "=== CONNECTED ===")
+        connected = true
         connectedListenerRef = WeakReference(this)
         registerStateChangeReceiver()
         registerDateFormatObserver()
-        BackgroundWidgetUpdater.start(this, this)
+        BackgroundWidgetUpdater.start(this, widgetOwner)
         checkHotspotNotification()
     }
 
@@ -122,7 +125,9 @@ class HotspotNotificationListener : NotificationListenerService() {
     }
 
     private fun cleanup() {
-        BackgroundWidgetUpdater.stop(this)
+        connected = false
+        listenerScope.coroutineContext.cancelChildren()
+        BackgroundWidgetUpdater.stop(widgetOwner)
         if (stateReceiverRegistered) {
             try {
                 unregisterReceiver(stateChangeReceiver)
@@ -147,6 +152,7 @@ class HotspotNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        if (!connected) return
         val notification = sbn ?: return
         listenerScope.launch {
             val newStatus = hotspotStatusFromNotification(notification)
@@ -155,6 +161,7 @@ class HotspotNotificationListener : NotificationListenerService() {
                 return@launch
             }
             Log.d(TAG, "Recognized hotspot status: $newStatus")
+            ensureActive()
             if (setCurrentStatus(this@HotspotNotificationListener, newStatus)) {
                 Log.d(TAG, "Status changed -> requesting widget refresh")
                 refreshWidgets()
@@ -163,15 +170,17 @@ class HotspotNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        if (!connected) return
         val removedNotification = sbn ?: return
         listenerScope.launch {
-            if (hotspotStatusFromNotification(removedNotification) != null) {
+            if (hotspotStatusFromNotification(removedNotification) != null && isActive) {
                 checkHotspotNotification(excludingKey = removedNotification.key)
             }
         }
     }
 
     private fun checkHotspotNotification(excludingKey: String? = null) {
+        if (!connected) return
         listenerScope.launch {
             val activeNotifs = try { activeNotifications } catch (e: Exception) { Log.w(TAG, "Failed to read active notifications", e); return@launch }
             if (activeNotifs == null) return@launch
@@ -193,6 +202,7 @@ class HotspotNotificationListener : NotificationListenerService() {
                 }
             } ?: HotspotState.OFF
 
+            ensureActive()
             if (setCurrentStatus(this@HotspotNotificationListener, newStatus)) refreshWidgets()
         }
     }
@@ -269,7 +279,7 @@ class HotspotNotificationListener : NotificationListenerService() {
                 addAction(Intent.ACTION_BATTERY_OKAY)
                 addAction(Intent.ACTION_LOCALE_CHANGED)
                 addAction(Intent.ACTION_DATE_CHANGED)
-                addAction("android.intent.action.TIME_SET")
+                addAction(Intent.ACTION_TIME_CHANGED)
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
             }
     
@@ -293,20 +303,20 @@ class HotspotNotificationListener : NotificationListenerService() {
                 false,
                 dateFormatObserver
             )
+            // If the second URI is unavailable we must still unregister the first.
+            dateFormatObserverRegistered = true
             contentResolver.registerContentObserver(
                 Settings.System.getUriFor("date_format"),
                 false,
                 dateFormatObserver
             )
-            dateFormatObserverRegistered = true
         } catch (e: Exception) {
             Log.w(TAG, "Failed to register date format observer", e)
         }
     }
 
     private fun refreshWidgets() {
-        Log.d(TAG, "Calling BatteryWidget.updateAllWidgets()")
-        BatteryWidget.updateAllWidgets(this, AppWidgetManager.getInstance(this))
+        if (connected) BatteryWidget.updateAllWidgets(applicationContext)
     }
 
     companion object {
@@ -334,16 +344,17 @@ class HotspotNotificationListener : NotificationListenerService() {
         @Synchronized
         internal fun setCurrentStatus(context: Context, status: HotspotState): Boolean {
             val changed = loadCurrentStatus(context) != status
+            if (!changed) return false
             currentStatus = status
-            context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).edit()
-                .putString(KEY_STATE, when (status) {
+            context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).edit {
+                putString(KEY_STATE, when (status) {
                     HotspotState.OFF -> "off"
                     HotspotState.ON_EMPTY -> "on_empty"
                     is HotspotState.ON_CONNECTED -> "on_connected"
                 })
-                .putInt(KEY_CLIENTS, (status as? HotspotState.ON_CONNECTED)?.clients ?: 0)
-                .apply()
-            return changed
+                putInt(KEY_CLIENTS, (status as? HotspotState.ON_CONNECTED)?.clients ?: 0)
+            }
+            return true
         }
 
         @Synchronized

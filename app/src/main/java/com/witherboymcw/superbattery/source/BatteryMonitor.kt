@@ -13,6 +13,8 @@ import com.witherboymcw.superbattery.monitors.PersistentRootShell
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.settings.AppPreferences
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -42,7 +44,7 @@ class BatteryMonitor(
 
         internal fun readVoltageMv(file: File, fallbackMv: Int): Int {
             val raw = try {
-                file.bufferedReader().use { it.readLine()?.trim()?.toIntOrNull() }
+                file.bufferedReader(bufferSize = 32).use { it.readLine()?.trim()?.toIntOrNull() }
             } catch (_: IOException) {
                 null
             } catch (_: SecurityException) {
@@ -56,10 +58,16 @@ class BatteryMonitor(
             return mv.takeIf { it in 1..20_000 }
         }
 
-        @Volatile
-        private var cachedBatteryInfo: BatteryInfo = BatteryInfo()
-        @Volatile
-        private var lastRefreshTimeMs: Long = 0L
+        private const val ROOT_CACHE_TTL_MS = 5_000L
+        private val refreshMutex = Mutex()
+        private data class RootSnapshot(val info: BatteryInfo, val timestamp: Long)
+        @Volatile private var rootSnapshot: RootSnapshot? = null
+
+        private fun cachedReading(maxAgeMs: Long): BatteryInfo? {
+            val cached = rootSnapshot ?: return null
+            val age = SystemClock.elapsedRealtime() - cached.timestamp
+            return cached.info.takeIf { it.voltageMv > 0 && it.level >= 0 && age in 0 until maxAgeMs }
+        }
     }
 
     fun getBatteryIntent(context: Context): Intent? {
@@ -83,7 +91,7 @@ class BatteryMonitor(
             rootAvailable = null
             retryRootAfterMs = 0L
             // The existing override poller already reads the full hardware snapshot.
-            return@withContext getBatteryInfo(context)
+            return@withContext getBatteryInfo(context, intent)
         }
         val directMv = if (canReadVoltage) readVoltageMv(voltageFile, 0) else 0
         val voltage = directMv.takeIf { it > 0 } ?: readDashboardRootVoltage()
@@ -112,19 +120,12 @@ class BatteryMonitor(
         intent: Intent? = null,
         bypassThrottle: Boolean = false
     ): BatteryInfo = withContext(Dispatchers.IO) {
-        val now = SystemClock.elapsedRealtime()
-        val isRootOverride = AppPreferences.isRootOverrideSystemBatteryEnabled(context)
-        if (isRootOverride && !bypassThrottle && cachedBatteryInfo.voltageMv > 0 &&
-            cachedBatteryInfo.level >= 0 && (now - lastRefreshTimeMs) < THROTTLE_INTERVAL_MS
-        ) {
-            return@withContext cachedBatteryInfo
-        }
-
-        val batteryIntent = intent ?: getBatteryIntent(context)
-
-        if (isRootOverride) {
-            val sysfs = PersistentRootShell.readSysfsBattery()
-            if (sysfs != null) {
+        if (AppPreferences.isRootOverrideSystemBatteryEnabled(context)) {
+            refreshMutex.withLock {
+                if (!AppPreferences.isRootOverrideSystemBatteryEnabled(context)) return@withLock
+                if (!bypassThrottle) cachedReading(THROTTLE_INTERVAL_MS)?.let { return@withContext it }
+                val sysfs = PersistentRootShell.readSysfsBattery() ?: return@withLock
+                val batteryIntent = intent ?: getBatteryIntent(context)
                 val rawMv = sysfs.voltageMv
                 val systemLevel = if (sysfs.capacityInt in 0..100) sysfs.capacityInt else (batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1)
                 val isUseSuperBattery = SettingsHelper.isUseSuperBatteryCounter(context)
@@ -136,23 +137,20 @@ class BatteryMonitor(
                     level = finalLevel,
                     scale = 100,
                     status = sysfs.statusInt,
-                    isCharging = sysfs.isCharging
+                    isCharging = sysfs.isCharging,
+                    isPluggedIn = (batteryIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) > 0
                 )
-                cachedBatteryInfo = info
-                lastRefreshTimeMs = now
+                rootSnapshot = RootSnapshot(info, SystemClock.elapsedRealtime())
                 return@withContext info
             }
         }
 
-        parseBatteryIntent(context, batteryIntent, readHardware = true)
+        parseBatteryIntent(context, intent ?: getBatteryIntent(context), readHardware = true)
     }
 
     fun getBatteryInfo(context: Context, intent: Intent? = null): BatteryInfo {
-        if (AppPreferences.isRootOverrideSystemBatteryEnabled(context) &&
-            cachedBatteryInfo.voltageMv > 0 && cachedBatteryInfo.level >= 0 &&
-            SystemClock.elapsedRealtime() - lastRefreshTimeMs < 5_000L
-        ) {
-            return cachedBatteryInfo
+        if (AppPreferences.isRootOverrideSystemBatteryEnabled(context)) {
+            cachedReading(ROOT_CACHE_TTL_MS)?.let { return it }
         }
 
         // Return the sticky system reading until the asynchronous root poll has populated the cache.
@@ -184,7 +182,8 @@ class BatteryMonitor(
             level = finalLevel,
             scale = 100,
             status = status,
-            isCharging = isCharging
+            isCharging = isCharging,
+            isPluggedIn = (batteryIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) > 0
         )
     }
 }

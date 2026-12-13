@@ -29,7 +29,7 @@ class DashboardViewModel(
 
     fun addVoltageSample(voltageMv: Float, timestampMs: Long) {
         metricHistoryManager.addVoltageSample(voltageMv, timestampMs)
-        updateVoltageShiftState()
+        updateVoltageShiftState(timestampMs)
     }
 
     fun addTemperatureSample(temperatureC: Float, timestampMs: Long) {
@@ -40,13 +40,16 @@ class DashboardViewModel(
         metricHistoryManager.addRamSample(usedMb, timestampMs)
     }
 
-    fun updateVoltageShiftState() {
+    private fun updateVoltageShiftState(nowMs: Long) {
+        val visibleStart = nowMs - MetricHistoryManager.VISIBLE_WINDOW_MS
         var hasPointAbove4250 = false
         var hasPointAbove4000 = false
         
         val size = voltageHistory.size
         for (i in 0 until size) {
-            val v = voltageHistory[i].value
+            val sample = voltageHistory[i]
+            if (sample.timestampMs < visibleStart) continue
+            val v = sample.value
             if (v > 4250f) {
                 hasPointAbove4250 = true
                 hasPointAbove4000 = true
@@ -99,9 +102,18 @@ class DashboardViewModel(
         } else 0f
         val isWattsPositive = signedWatts > 0f
 
-        val voltageTitleRes = if (!isUseSuperBattery && isWattsPositive) R.string.charging_true else R.string.voltage_title
+        val voltageTitleRes = when {
+            isWattsPositive -> R.string.charging_true
+            batteryInfo.isPluggedIn && hasPowerInfo && signedWatts <= 0f -> R.string.not_charging
+            else -> R.string.voltage_title
+        }
 
-        if (voltageMv > 0) addVoltageSample(voltageMv.toFloat(), sampleTime)
+        if (voltageMv > 0) {
+            addVoltageSample(voltageMv.toFloat(), sampleTime)
+        } else {
+            metricHistoryManager.prune(voltageHistory, sampleTime)
+            updateVoltageShiftState(sampleTime)
+        }
         addTemperatureSample(temperatureC, sampleTime)
 
         val totalMb = totalMemBytes / (1024L * 1024L)

@@ -57,7 +57,6 @@ internal object SettingsCardLayouts {
         SimpleCheckboxCard.populateRows(activity.findViewById(R.id.dropdown_hardware_preferences), listOf(
             R.id.cb_use_super_battery to R.string.use_super_battery_counter,
             R.id.cb_root_override_system_battery to R.string.root_override_system_battery,
-            R.id.cb_update_dashboard_faster to R.string.update_dashboard_faster,
             R.id.cb_dual_cell_battery to R.string.dual_serial_cell_battery,
             R.id.cb_root_hotspot_monitor to R.string.root_count_clients_without_notification,
         ))

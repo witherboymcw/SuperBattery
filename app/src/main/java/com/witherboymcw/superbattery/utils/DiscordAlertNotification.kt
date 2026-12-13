@@ -75,6 +75,10 @@ internal object DiscordAlertNotification {
                 .build()
             NotificationManagerCompat.from(context).notify(TAG, group.ordinal, notification)
             true
+        } catch (e: SecurityException) {
+            // Permission can change between checking the channel and posting the notification.
+            Log.w(TAG, "Notification permission was revoked", e)
+            false
         } catch (e: Exception) {
             Log.w(TAG, "Local notification failed: ${e.javaClass.simpleName}")
             false

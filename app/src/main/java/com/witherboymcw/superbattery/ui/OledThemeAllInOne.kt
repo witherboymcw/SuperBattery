@@ -59,8 +59,8 @@ object OledDetector {
             (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay
                 ?: (context as? Activity)?.windowManager?.defaultDisplay
         }
-        val wide = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && display?.isWideColorGamut == true
-        val hdr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) display?.hdrCapabilities else null
+        val wide = display?.isWideColorGamut == true
+        val hdr = display?.hdrCapabilities
         val doze = try {
             Settings.Secure.getInt(context.contentResolver, "doze_always_on", 0) != 0
         } catch (e: Exception) {

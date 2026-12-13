@@ -8,7 +8,9 @@ import android.widget.EditText
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.witherboymcw.superbattery.MainActivity
@@ -36,12 +38,12 @@ internal class HotspotViewController : DrawerScreen(
     override fun onPostOpen(activity: ComponentActivity) {
         (activity as? MainActivity)?.let {
             NotchAwareness.updateHotspotHeaderLayout(it)
-            it.hideSystemBars()
+            it.systemBarController.hideSystemBars()
         }
     }
 
     override fun onPostClose(activity: ComponentActivity) {
-        (activity as? MainActivity)?.hideSystemBars()
+        (activity as? MainActivity)?.systemBarController?.hideSystemBars()
     }
 
     fun bind(activity: ComponentActivity, savedInstanceState: Bundle? = null) {
@@ -65,8 +67,8 @@ internal class HotspotViewController : DrawerScreen(
 
         // Swipe left callback to close hotspot container
         swipeContainer.swipeListener = object : SwipeBackFrameLayout.SwipeListener {
-            override fun onSwipeProgress(translationX: Float) {
-                swipeContainer.translationX = translationX
+            override fun onSwipeProgress(translation: Float) {
+                swipeContainer.translationX = translation
             }
 
             override fun onSwipeEnd(shouldClose: Boolean) {
@@ -124,22 +126,23 @@ internal class HotspotViewController : DrawerScreen(
             withContext(Dispatchers.IO) {
                 HotspotManager.loadPersistedClients(appContext)
             }
-            HotspotManager.clientsState.collect { clients ->
-                val sortedList = clients.sortedWith(
-                    compareByDescending<HotspotClient> { it.isCurrentlyOnline }
-                        .thenByDescending { it.lastConnectedTimeMs }
-                )
-                adapter.submitList(sortedList) {
-                    recyclerView?.post {
-                        (hotspotContainer as? NotchAwareFrameLayout)?.updateChildOffsets()
+            activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                HotspotManager.clientsState.collect { clients ->
+                    val sortedList = withContext(Dispatchers.Default) {
+                        clients.sortedWith(CLIENT_ORDER)
                     }
-                }
+                    adapter.submitList(sortedList) {
+                        recyclerView?.post {
+                            (hotspotContainer as? NotchAwareFrameLayout)?.updateChildOffsets()
+                        }
+                    }
 
-                if (isLandscape && sortedList.isNotEmpty()) {
-                    val currentSelected = sortedList.firstOrNull { it.mac.equals(selectedDeviceMac, ignoreCase = true) }
-                        ?: sortedList.first()
-                    selectedDeviceMac = currentSelected.mac
-                    bindLandscapeDetailCard(activity, currentSelected)
+                    if (isLandscape && sortedList.isNotEmpty()) {
+                        val currentSelected = sortedList.firstOrNull { it.mac.equals(selectedDeviceMac, ignoreCase = true) }
+                            ?: sortedList.first()
+                        selectedDeviceMac = currentSelected.mac
+                        bindLandscapeDetailCard(activity, currentSelected)
+                    }
                 }
             }
         }
@@ -249,6 +252,9 @@ internal class HotspotViewController : DrawerScreen(
     }
 
     companion object {
+        private val CLIENT_ORDER = compareByDescending<HotspotClient> { it.isCurrentlyOnline }
+            .thenByDescending { it.lastConnectedTimeMs }
+
         const val KEY_HOTSPOT_SCROLL_POSITION = "key_hotspot_scroll_position"
         const val KEY_HOTSPOT_SCROLL_OFFSET = "key_hotspot_scroll_offset"
         const val KEY_HOTSPOT_SCROLL_Y = "key_hotspot_scroll_y"

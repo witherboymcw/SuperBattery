@@ -6,7 +6,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.provider.Settings
 import android.view.LayoutInflater
@@ -27,34 +27,33 @@ import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.settings.Permissions
 import com.witherboymcw.superbattery.core.dp
 import com.witherboymcw.superbattery.core.getDisplayRotationCompat
-import java.lang.ref.WeakReference
 import kotlin.math.abs
 
 /**
  * Overlay window editor for interactively dragging, sizing, and positioning simulated notch cutouts.
  */
-object NotchOverlayEditor {
-
-    private const val TAG = "NotchOverlayEditor"
+internal class NotchOverlayEditor(private val activity: MainActivity) {
+    private companion object { const val TAG = "NotchOverlayEditor" }
 
     var liveCutoutOverride: NotchGeometry.CutoutInfo? = null
         private set
 
     private var activeSession: EditorSession? = null
 
-    fun dismissNotchPositionOverlay() {
+    fun dismiss() {
         liveCutoutOverride = null
         activeSession?.dismiss()
         activeSession = null
     }
 
-    fun showNotchPositionOverlay(activity: MainActivity, onRefresh: () -> Unit) {
-        dismissNotchPositionOverlay()
+    fun show() {
+        dismiss()
+        if (activity.isFinishing || activity.isDestroyed) return
 
         if (!Permissions.isOverlayEnabled(activity)) {
             try {
                 activity.startActivity(
-                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${activity.packageName}"))
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${activity.packageName}".toUri())
                 )
             } catch (e: Exception) {
                 android.util.Log.w(TAG, "Failed to open overlay permission settings", e)
@@ -62,13 +61,18 @@ object NotchOverlayEditor {
             return
         }
 
-        activeSession = EditorSession(activity, onRefresh).apply { start() }
+        try {
+            val wm = activity.getSystemService(WindowManager::class.java) ?: return
+            val session = EditorSession(wm)
+            session.start()
+            activeSession = session
+        } catch (e: RuntimeException) {
+            android.util.Log.w(TAG, "Cannot initialize notch editor", e)
+        }
     }
 
-    private class EditorSession(activity: MainActivity, private val onRefresh: () -> Unit) {
-        private val activityRef = WeakReference(activity)
-        val context = activity.applicationContext
-        val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private inner class EditorSession(private val wm: WindowManager) {
+        private val context = activity
         val screenWidth: Float
         val screenHeight: Float
         val isLandscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
@@ -105,7 +109,6 @@ object NotchOverlayEditor {
         }
 
         fun start() {
-            val activity = activityRef.get() ?: return
             val radiusPxInitial = context.dp(currentRadiusDp)
             if (isLandscape || rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
                 if (currentY < 0f || isCenter) currentY = screenHeight / 2f
@@ -136,10 +139,7 @@ object NotchOverlayEditor {
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-                else
-                    @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
@@ -152,15 +152,8 @@ object NotchOverlayEditor {
                 }
             }
 
-            try {
-                if (!isAttached) {
-                    wm.addView(overlayView, params)
-                    isAttached = true
-                }
-            } catch (e: Exception) {
-                android.util.Log.w(TAG, "Failed to attach notch editor overlay", e)
-                isAttached = false
-            }
+            wm.addView(overlayView, params)
+            isAttached = true
         }
 
         fun dismiss() {
@@ -217,18 +210,14 @@ object NotchOverlayEditor {
             }
             liveCutoutOverride = NotchGeometry.CutoutInfo(pos, leftBound, rightBound)
             updateCutoutLayout()
-            onRefresh()
+            NotchAwareness.updateAllHeaders(activity)
         }
 
         private fun commitToPrefs() {
             liveCutoutOverride = null
-            AppPreferences.setNotchCenter(context, isCenter)
-            AppPreferences.setNotchX(context, currentX)
-            AppPreferences.setNotchY(context, currentY)
-            AppPreferences.setNotchRadius(context, currentRadiusDp)
-            AppPreferences.setNotchPillWidth(context, currentPillDp)
+            AppPreferences.setNotchGeometry(context, isCenter, currentX, currentY, currentRadiusDp, currentPillDp)
             updateCutoutLayout()
-            onRefresh()
+            NotchAwareness.updateAllHeaders(activity)
         }
 
         private fun setupControls() {
@@ -239,11 +228,11 @@ object NotchOverlayEditor {
 
             radioCenter.isChecked = isCenter
             radioManual.isChecked = !isCenter
-            tvSizeVal.text = "${currentRadiusDp.toInt()} dp"
+            tvSizeVal.text = context.getString(R.string.summary_notch_size, currentRadiusDp.toInt())
             seekBarSize.max = NotchGeometry.MAX_NOTCH_RADIUS.toInt()
             seekBarSize.progress = currentRadiusDp.toInt()
 
-            tvPillVal.text = "${currentPillDp.toInt()} dp"
+            tvPillVal.text = context.getString(R.string.summary_notch_pill, currentPillDp.toInt())
             seekBarPill.max = NotchGeometry.MAX_NOTCH_PILL_WIDTH.toInt()
             seekBarPill.progress = currentPillDp.toInt()
 
@@ -256,7 +245,7 @@ object NotchOverlayEditor {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) {
                         currentRadiusDp = progress.toFloat().coerceIn(NotchGeometry.MIN_NOTCH_RADIUS, NotchGeometry.MAX_NOTCH_RADIUS)
-                        tvSizeVal.text = "${currentRadiusDp.toInt()} dp"
+                        tvSizeVal.text = context.getString(R.string.summary_notch_size, currentRadiusDp.toInt())
                         refreshPreview()
                     }
                 }
@@ -268,7 +257,7 @@ object NotchOverlayEditor {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) {
                         currentPillDp = progress.toFloat().coerceIn(NotchGeometry.MIN_NOTCH_PILL_WIDTH, NotchGeometry.MAX_NOTCH_PILL_WIDTH)
-                        tvPillVal.text = "${currentPillDp.toInt()} dp"
+                        tvPillVal.text = context.getString(R.string.summary_notch_pill, currentPillDp.toInt())
                         refreshPreview()
                     }
                 }
@@ -278,7 +267,7 @@ object NotchOverlayEditor {
 
             btnSave.setOnClickListener {
                 commitToPrefs()
-                dismissNotchPositionOverlay()
+                this@NotchOverlayEditor.dismiss()
             }
         }
 
@@ -290,7 +279,7 @@ object NotchOverlayEditor {
                     val newRadius = (currentRadiusDp * scaleFactor).coerceIn(NotchGeometry.MIN_NOTCH_RADIUS, NotchGeometry.MAX_NOTCH_RADIUS)
                     if (abs(newRadius - currentRadiusDp) > 0.1f) {
                         currentRadiusDp = newRadius
-                        tvSizeVal.text = "${currentRadiusDp.toInt()} dp"
+                        tvSizeVal.text = context.getString(R.string.summary_notch_size, currentRadiusDp.toInt())
                         seekBarSize.progress = currentRadiusDp.toInt()
                         refreshPreview()
                     }

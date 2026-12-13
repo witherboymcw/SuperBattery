@@ -63,7 +63,6 @@ internal object DrawerNavigationHelper {
                     containerHotspot?.translationX = targetVal
                 } else if (direction == DashboardLayout.SwipeDirection.TOP_TO_STANDBY) {
                     val containerStandby = activity.findViewById<View>(R.id.standby_container)
-                    standbyViewController.prepareForSwipe(activity)
                     containerStandby?.visibility = View.VISIBLE
                     containerStandby?.translationY = targetVal
                 }

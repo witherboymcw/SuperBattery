@@ -1,6 +1,5 @@
 package com.witherboymcw.superbattery.screens.settings
 
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -57,12 +56,12 @@ internal class SettingsViewController : DrawerScreen(
     override fun onPostOpen(activity: ComponentActivity) {
         (activity as? MainActivity)?.let {
             NotchAwareness.updateSettingsHeaderLayout(it)
-            it.hideSystemBars()
+            it.systemBarController.hideSystemBars()
         }
     }
 
     override fun onPostClose(activity: ComponentActivity) {
-        (activity as? MainActivity)?.hideSystemBars()
+        (activity as? MainActivity)?.systemBarController?.hideSystemBars()
     }
 
     fun flushThickChinCommit() {
@@ -86,15 +85,12 @@ internal class SettingsViewController : DrawerScreen(
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
 
         SettingsCardLayouts.prepare(activity)
-        val settingsContainer = activity.findViewById<View>(R.id.settings_container)
-        if (settingsContainer != null) {
-            OledThemeAllInOne.applyThemeToAllCards(settingsContainer, activity)
-        }
+        val swipeContainer = activity.findViewById<android.view.ViewGroup>(R.id.settings_container) ?: return
+        OledThemeAllInOne.applyThemeToAllCards(swipeContainer, activity)
 
         val mainActivity = activity as? MainActivity
         mainActivity?.let { ChinAwareness.checkFoldableChinVisibility(it) }
 
-        val swipeContainer = activity.findViewById<android.view.ViewGroup>(R.id.settings_container) ?: return
         swipeContainer.isClickable = true
         swipeContainer.isFocusable = true
 
@@ -105,10 +101,10 @@ internal class SettingsViewController : DrawerScreen(
 
         // Swipe right callback from SwipeBackFrameLayout
         (swipeContainer as? SwipeBackFrameLayout)?.swipeListener = object : SwipeBackFrameLayout.SwipeListener {
-            override fun onSwipeProgress(translationX: Float) {
-                swipeContainer.translationX = translationX
+            override fun onSwipeProgress(translation: Float) {
+                swipeContainer.translationX = translation
                 val widthVal = swipeContainer.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                val progress = (1f - (translationX / widthVal)).coerceIn(0f, 1f)
+                val progress = (1f - (translation / widthVal)).coerceIn(0f, 1f)
                 val settingsBtn = (activity as? SettingsHost)?.settingsActionButton ?: mainActivity?.dashboardViews?.btnSettings
                 settingsBtn?.rotation = progress * 90f
             }
@@ -151,7 +147,6 @@ internal class SettingsViewController : DrawerScreen(
             // Bind each component card
             pCard.bind(savedInstanceState)
             hwCard.bind(savedInstanceState) {
-                mainActivity.updateDashboard()
                 mainActivity.refreshWidgets()
             }
             chinCard.bind(savedInstanceState)
@@ -247,7 +242,7 @@ internal class SettingsViewController : DrawerScreen(
                 AppPreferences.setBatteryType(activity, option.value)
                 // Keep the separate Battery Type card in sync, even in the two-column layout.
                 activity.findViewById<RadioGroup>(R.id.battery_type_radio_group)?.check(option.radioId)
-                activity.findViewById<TextView>(R.id.selected_battery_type_text)?.setText(option.labelRes)
+                activity.findViewById<TextView>(R.id.selected_battery_type_text)?.setText(option.summaryRes)
                 AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, true)
                 syncOvervoltageWarning(activity)
             }
@@ -298,6 +293,7 @@ internal class SettingsViewController : DrawerScreen(
                 dropdownView = dropdownDiscordWarnings,
                 arrowView = arrowDiscordWarnings,
                 summaryTextView = summaryDiscordWarnings,
+                summaryRes = R.string.summary_discord_warnings,
                 savedInstanceStateKey = "discord_warnings_dropdown_open",
                 savedInstanceState = savedInstanceState,
                 items = discordCheckboxItems,
@@ -312,15 +308,7 @@ internal class SettingsViewController : DrawerScreen(
 
         fun setupScrollFlush(view: View?) {
             view ?: return
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                view.setOnScrollChangeListener { _, _, _, _, _ ->
-                    thickChinCard?.flushCommit()
-                }
-            } else {
-                view.viewTreeObserver?.addOnScrollChangedListener {
-                    thickChinCard?.flushCommit()
-                }
-            }
+            view.setOnScrollChangeListener { _, _, _, _, _ -> thickChinCard?.flushCommit() }
         }
 
         setupScrollFlush(settingsScrollView)
@@ -366,17 +354,15 @@ internal class SettingsViewController : DrawerScreen(
 
         val savedScrollY = savedInstanceState?.getInt(KEY_SETTINGS_SCROLL_Y, -1) ?: -1
         if (savedScrollY >= 0) {
-            val scrollView = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_view)
-                ?: activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_left)
+            val scrollView = settingsScrollView ?: settingsScrollLeft
             scrollView?.post {
                 scrollView.scrollTo(0, savedScrollY)
             }
         }
         val savedRightScrollY = savedInstanceState?.getInt(KEY_SETTINGS_SCROLL_RIGHT_Y, -1) ?: -1
         if (savedRightScrollY >= 0) {
-            val rightScrollView = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_right)
-            rightScrollView?.post {
-                rightScrollView.scrollTo(0, savedRightScrollY)
+            settingsScrollRight?.post {
+                settingsScrollRight.scrollTo(0, savedRightScrollY)
             }
         }
     }
@@ -398,7 +384,8 @@ internal class SettingsViewController : DrawerScreen(
                 activity.findViewById<CheckBox>(R.id.cb_discord_notify_full_battery),
                 activity.findViewById<CheckBox>(R.id.cb_discord_notify_overheated_battery),
                 overvoltage
-            )
+            ),
+            R.string.summary_discord_warnings
         )
     }
 
@@ -415,7 +402,10 @@ internal class SettingsViewController : DrawerScreen(
 
         val currentValue = spec.read(activity)
         val options = spec.options.map { option ->
-            OptionItem(option.radioId, option.value, activity.getString(option.labelRes))
+            OptionItem(
+                option.radioId, option.value,
+                activity.getString(option.labelRes), activity.getString(option.summaryRes)
+            )
         }
 
         SimpleOptionCard.populateRows(radioGroup, options)

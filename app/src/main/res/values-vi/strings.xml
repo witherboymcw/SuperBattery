@@ -13,6 +13,7 @@
     <string name="battery_details_widget_description">Nhiệt độ pin và thiết bị kết nối</string>
     <string name="calendar_widget_description">Lịch âm dương</string>
     <string name="super_widget_description">Nhiệt độ, lịch âm dương và trạng thái pin</string>
+    <string name="action_done">Xong</string>
     <string name="hotspot_radio_off">Đã tắt</string>
     <string name="hotspot_clients_count">Số TBKN: %1$d</string>
     <string name="low_voltage_channel">Điện áp pin thấp</string>
@@ -33,6 +34,12 @@
     <string name="dashboard_title">Bảng điều khiển</string>
     <string name="metric_battery">Pin</string>
     <string name="network_stats">Mạng</string>
+    <string name="ringer_mode">Chế độ chuông</string>
+    <string name="sim_signal">Tín hiệu SIM</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="standby_solar_pattern">\'Ngày\' d \'Tháng\' M \'Năm\' yyyy</string>
+    <string name="standby_lunar_format">Ngày %1$s tháng %2$s%3$s, Năm %4$s</string>
+    <string name="standby_leap_month">(Nhuận)</string>
     <string name="network_upload">Tải lên</string>
     <string name="network_download">Tải xuống</string>
 
@@ -41,6 +48,7 @@
 
     <string name="network_unavailable">Không khả dụng</string>
     <string name="voltage_title">Điện áp</string>
+    <string name="not_charging">Đang không sạc</string>
     <string name="charging_true">Đang sạc</string>
     <string name="ram_title">RAM</string>
 
@@ -48,25 +56,26 @@
     <string name="temperature_title">Nhiệt độ pin</string>
     <string name="temp_status_nominal">Bình thường</string>
     <string name="temp_status_hot">Nóng</string>
-    <string name="temp_status_critical">Báo động</string>
+    <string name="temp_status_critical">Quá nhiệt</string>
 
     <string name="waiting_for_samples">Đang thu thập dữ liệu…</string>
     <string name="settings">Cài đặt</string>
     <string name="language_subtitle">Chọn ngôn ngữ hiển thị</string>
-    <string name="update_frequency">⏱️ Chu kì cập nhật</string>
+    <string name="update_frequency">⏱️ Chu kì cập nhật bảng điều khiển</string>
     <string name="update_frequency_subtitle">Chu kì cập nhật dữ liệu</string>
     <string name="background_update_interval">⏳ Khoảng thời gian cập nhật nền</string>
     <string name="background_update_interval_subtitle">Cập nhật widget định kỳ; 0 để tắt</string>
     <string name="background_update_interval_off">Tắt</string>
     <string name="background_update_interval_one_hour">1h</string>
+    <string name="update_screen_refresh_rate">Tần số quét màn hình</string>
+    <string name="update_thirty_per_second">30 lần mỗi giây</string>
     <string name="update_every_half_second">0,5 giây</string>
     <string name="update_every_second">1 giây</string>
     <string name="update_every_two_seconds">2 giây</string>
     <string name="use_super_battery_counter">Sử dụng bộ đếm Super Battery</string>
-    <string name="use_super_battery_counter_subtitle">Tính % pin từ điện áp thực tế thay vì dùng % từ HĐH</string>
+    <string name="use_super_battery_counter_subtitle" formatted="false">Tính % pin từ điện áp thực tế thay vì dùng % từ HĐH</string>
     <string name="hardware_preferences">⚙️ Cấu hình sâu</string>
     <string name="hardware_preferences_subtitle">Chỉ thay đổi nếu bạn hiểu về thiết bị của mình</string>
-    <string name="update_dashboard_faster">Cập nhật bảng điều khiển nhanh hơn (tốn pin hơn)</string>
     <string name="dual_serial_cell_battery">Pin nối tiếp 2 cell (Dual cell)</string>
     <string name="root_override_system_battery">(Root) Ghi đè phần trăm pin hệ thống</string>
     <string name="voltage_unit_header">⚡ Đơn vị điện áp</string>
@@ -98,7 +107,7 @@
     <string name="overvoltage_setup_modded_question">Thiết bị của bạn có sử dụng pin đã độ hoặc thay đổi không?</string>
     <string name="overvoltage_setup_identify_title">Xác định loại pin</string>
     <string name="overvoltage_setup_modded_instructions">Hãy xác định điện áp danh định của pin đang sử dụng trước khi bật cảnh báo này. Kiểm tra thông số pin hoặc hỏi nhà sản xuất.</string>
-    <string name="overvoltage_setup_stock_instructions">Sạc thiết bị đến 100% bằng phương thức sạc thông thường được thiết bị hỗ trợ. Tiếp tục cắm sạc khoảng 15 phút rồi kiểm tra điện áp trên bảng điều khiển.\n\nChọn 3.2V (LFP) nếu điện áp gần 3650 mV hơn, 3.7V (Standard Li-ion) nếu gần 4200 mV hơn, hoặc 3.85V (LiHV) nếu gần 4400 mV hơn.\n\nĐây là điện áp ước tính của một cell pin. Không vượt qua giới hạn sạc của thiết bị. Nếu bảng điều khiển hiển thị tổng điện áp của nhiều cell hoặc bạn không chắc chắn, hãy kiểm tra thông số pin.</string>
+    <string name="overvoltage_setup_stock_instructions" formatted="false">Sạc thiết bị đến 100% bằng phương thức sạc thông thường được thiết bị hỗ trợ. Tiếp tục cắm sạc khoảng 15 phút rồi kiểm tra điện áp trên bảng điều khiển.\n\nChọn 3.2V (LFP) nếu điện áp gần 3650 mV hơn, 3.7V (Standard Li-ion) nếu gần 4200 mV hơn, hoặc 3.85V (LiHV) nếu gần 4400 mV hơn.\n\nĐây là điện áp ước tính của một cell pin. Không vượt qua giới hạn sạc của thiết bị. Nếu bảng điều khiển hiển thị tổng điện áp của nhiều cell hoặc bạn không chắc chắn, hãy kiểm tra thông số pin.</string>
     <string name="overvoltage_setup_yes">Có</string>
     <string name="overvoltage_setup_no">Không</string>
     <string name="overvoltage_setup_ok">OK</string>
@@ -150,7 +159,8 @@
     <string name="thick_chin_default">Mặc định (16 dp)</string>
     <string name="thick_chin_min_label">Mức 0 (16 dp)</string>
     <string name="thick_chin_max_label">Mức 256 (0 dp)</string>
-    <string name="thick_chin_summary">Mức %1$d/256 (Bớt: %2$s | Đáy: %3$s)</string>
+
+    <string name="thick_chin_summary">Mức %1$d/256 (Bớt: %2$s | Đáy: 0 dp - dính cạnh)</string>
     <string name="thick_chin_summary_edge">Mức %1$d/256 (Bớt: %2$s | Đáy: 0 dp - dính cạnh)</string>
     <string name="thick_chin_edge">-%1$s (Dính cạnh)</string>
     <string name="assume_oled_header">🖥️ Ép kiểu OLED</string>
@@ -190,4 +200,44 @@
     <string name="hotspot_root_required">Yêu cầu quyền Root để thực thi lệnh iptables</string>
     <string name="mini_square">Mini Square</string>
     <string name="author_name">WitherBoyMCW</string>
+
+    <!-- Right-hand settings card summaries -->
+    <string name="summary_battery_type_other">Không</string>
+    <string name="summary_battery_type_32v">3,2V</string>
+    <string name="summary_battery_type_37v">3,7V</string>
+    <string name="summary_battery_type_385v">3,85V</string>
+    <string name="summary_language_system">Hệ thống</string>
+    <string name="summary_language_vietnamese">Tiếng Việt</string>
+    <string name="summary_language_simplified_chinese">Trung</string>
+    <string name="summary_language_english_us">Anh Mĩ</string>
+    <string name="summary_language_english_uk">Anh Anh</string>
+
+    <string name="summary_update_screen_refresh_rate">Màn hình</string>
+
+    <string name="summary_update_every_half_second">0,5s</string>
+
+
+    <string name="summary_theme_system">Hệ thống</string>
+    <string name="summary_theme_light">Sáng</string>
+    <string name="summary_theme_dark">Tối</string>
+
+
+
+
+
+
+
+
+    <string name="summary_assume_oled_opt_none">Tự động</string>
+
+
+    <string name="summary_notch_mode_system">Tự động</string>
+    <string name="summary_notch_mode_force">Thủ công</string>
+    <string name="summary_notch_mode_ignore">Bỏ qua</string>
+
+
+
+
+
+
 </resources>

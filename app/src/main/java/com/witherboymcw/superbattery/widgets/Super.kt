@@ -21,24 +21,21 @@ class SuperWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        val pending = goAsync()
-        BatteryWidget.updateAllWidgetsAsync(context, appWidgetManager) { pending.finish() }
+        refreshWidgetsAsync(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == BatteryWidget.ACTION_MANUAL_REFRESH) {
             BatteryWidget.handleWidgetTap(context)
-            val pending = goAsync()
-            BatteryWidget.updateAllWidgetsAsync(context, AppWidgetManager.getInstance(context)) { pending.finish() }
+            refreshWidgetsAsync(context)
         }
         when (intent.action) {
             Intent.ACTION_DATE_CHANGED,
-            "android.intent.action.TIME_SET",
+            Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_LOCALE_CHANGED -> {
-                val pending = goAsync()
-                BatteryWidget.updateAllWidgetsAsync(context, AppWidgetManager.getInstance(context)) { pending.finish() }
+                refreshWidgetsAsync(context)
             }
         }
     }
@@ -80,10 +77,10 @@ class SuperWidgetProvider : AppWidgetProvider() {
                     R.id.super_lunar_date,
                     "EEE, dd - MM"
                 )
-                setTextViewText(R.id.super_battery_percent, "$percent%")
+                setTextViewText(R.id.super_battery_percent, context.getString(R.string.percent_format, percent))
                 setTextColor(R.id.super_battery_percent, BatteryMath.percentageColor(percent))
                 val voltageUnit = SettingsHelper.getVoltageUnit(context)
-                setTextViewText(R.id.super_voltage, if (voltage > 0) SettingsHelper.formatVoltage(voltage, voltageUnit) else "—")
+                setTextViewText(R.id.super_voltage, if (voltage > 0) SettingsHelper.formatVoltage(voltage, voltageUnit) else context.getString(R.string.placeholder_dash))
             }
             val tapIntent = Intent(context, WidgetTapTrampolineActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
