@@ -113,7 +113,7 @@ class SimpleSeekbarCard {
             // A drag can preview values without saving, while buttons and keyboard
             // changes commit each step. Callers decide whether previews have side effects.
             var dragging = false
-            fun setValue(value: Int) {
+            fun setSeekBarValue(value: Int) {
                 val clamped = value.coerceIn(min, max)
                 seekBar.progress = clamped
                 valueTextView?.text = valueFormatter(clamped)
@@ -152,15 +152,15 @@ class SimpleSeekbarCard {
                 R.id.btn_seekbar_plus_10 to 10
             )
             increments.forEach { (id, delta) ->
-                setupRepeatButton(controls.findViewById(id), delta, ::setValue, { seekBar.progress })
+                setupRepeatButton(controls.findViewById(id), delta, ::setSeekBarValue, { seekBar.progress })
             }
             controls.findViewById<TextView>(R.id.seekbar_quick_min).apply {
                 text = minLabel
-                setOnClickListener { setValue(min) }
+                setOnClickListener { setSeekBarValue(min) }
             }
             controls.findViewById<TextView>(R.id.seekbar_quick_max).apply {
                 text = maxLabel
-                setOnClickListener { setValue(max) }
+                setOnClickListener { setSeekBarValue(max) }
             }
         }
 
