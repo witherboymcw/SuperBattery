@@ -35,49 +35,64 @@
             android:orientation="vertical"
             app:layout_constraintGuide_end="24dp" />
 
-        <ImageView
-            android:id="@+id/iv_network_wifi"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:alpha="0.4"
-            android:contentDescription="@string/wifi"
-            android:src="@drawable/ic_wifi"
-            app:layout_constraintBottom_toTopOf="@id/iv_network_bluetooth"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/network_icons_guideline"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="?attr/colorControlNormal" />
-
-        <ImageView
-            android:id="@+id/iv_network_bluetooth"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:alpha="0.4"
-            android:contentDescription="@string/bluetooth"
-            android:src="@drawable/ic_bluetooth"
-            app:layout_constraintBottom_toBottomOf="@id/layout_sim_signals"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/network_icons_guideline"
-            app:layout_constraintTop_toBottomOf="@id/iv_network_wifi"
-            app:tint="?attr/colorControlNormal" />
-
         <LinearLayout
-            android:id="@+id/layout_sim_signals"
-            android:layout_width="24dp"
-            android:layout_height="16dp"
-            android:gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/network_icons_guideline">
+            app:layout_constraintStart_toStartOf="@id/network_icons_guideline"
+            app:layout_constraintTop_toTopOf="parent">
 
-            <ImageView
-                android:id="@+id/iv_network_sim_1"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:alpha="0.4"
-                android:contentDescription="@string/sim_signal"
-                android:src="@drawable/ic_signal_cellular"
-                app:tint="?attr/colorControlNormal" />
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/iv_network_wifi"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:alpha="0.4"
+                    android:contentDescription="@string/wifi"
+                    android:src="@drawable/ic_wifi"
+                    app:tint="?attr/colorControlNormal" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/iv_network_bluetooth"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:alpha="0.4"
+                    android:contentDescription="@string/bluetooth"
+                    android:src="@drawable/ic_bluetooth"
+                    app:tint="?attr/colorControlNormal" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/layout_sim_signals"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/iv_network_sim_1"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:alpha="0.4"
+                    android:contentDescription="@string/sim_signal"
+                    android:src="@drawable/ic_signal_cellular"
+                    app:tint="?attr/colorControlNormal" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Upload row -->
