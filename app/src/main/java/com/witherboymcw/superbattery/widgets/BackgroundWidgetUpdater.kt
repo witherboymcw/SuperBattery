@@ -13,6 +13,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A single periodic widget updater shared by the existing background services.
@@ -77,7 +78,7 @@ internal object BackgroundWidgetUpdater {
 internal suspend fun runPeriodicWidgetUpdates(
     intervalSeconds: Int,
     currentInterval: () -> Int,
-    wait: suspend (Long) -> Unit = { delay(it) },
+    wait: suspend (Long) -> Unit = { delay(it.milliseconds) },
     refresh: suspend () -> Unit
 ) {
     if (intervalSeconds <= 0) return

@@ -155,8 +155,7 @@ class HotspotNotificationListener : NotificationListenerService() {
         if (!connected) return
         val notification = sbn ?: return
         listenerScope.launch {
-            val newStatus = hotspotStatusFromNotification(notification)
-            if (newStatus == null) {
+            val newStatus = hotspotStatusFromNotification(notification) ?: run {
                 Log.d(TAG, "Notification not recognized as hotspot status")
                 return@launch
             }
@@ -182,8 +181,12 @@ class HotspotNotificationListener : NotificationListenerService() {
     private fun checkHotspotNotification(excludingKey: String? = null) {
         if (!connected) return
         listenerScope.launch {
-            val activeNotifs = try { activeNotifications } catch (e: Exception) { Log.w(TAG, "Failed to read active notifications", e); return@launch }
-            if (activeNotifs == null) return@launch
+            val activeNotifs = try {
+                activeNotifications
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to read active notifications", e)
+                return@launch
+            } ?: return@launch
             val statuses = activeNotifs.asSequence()
                 .filterNotNull()
                 .filterNot { it.key == excludingKey }
@@ -237,7 +240,7 @@ class HotspotNotificationListener : NotificationListenerService() {
         try {
             extras.keySet()?.forEach { key ->
                 try {
-                    when (val value = extras.get(key)) {
+                    when (val value = extras[key]) {
                         is CharSequence -> appendText(value)
                         is Array<*> -> value.filterIsInstance<CharSequence>().forEach { appendText(it) }
                         is Iterable<*> -> value.filterIsInstance<CharSequence>().forEach { appendText(it) }

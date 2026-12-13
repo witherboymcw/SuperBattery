@@ -58,7 +58,7 @@ class BackgroundUpdateIntervalTest {
 
         assertEquals(0, AppPreferences.getBackgroundUpdateIntervalSeconds(context))
 
-        AppPreferences.setUseSuperBatteryCounter(context, false)
+        AppPreferences.setUseSuperBatteryCounter(context, useSuper = false)
         verify(editor).putBoolean(AppPreferences.KEY_USE_SUPER_BATTERY_COUNTER, false)
         verify(editor).putInt(AppPreferences.KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, 0)
         verify(editor, times(1)).apply()

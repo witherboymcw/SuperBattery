@@ -532,7 +532,7 @@ internal class StandbyViewController : DrawerScreen(
         }
 
         if (luxHistory.isNotEmpty()) {
-            val avgLux = luxHistory.sumOf { it.second.toDouble() }.toFloat() / luxHistory.size
+            val avgLux = luxHistory.sumOf { (_, lux) -> lux.toDouble() }.toFloat() / luxHistory.size
             val timeSpan = now - luxHistory.first().first
             if (timeSpan >= 200L && avgLux >= 5.0f) {
                 val dropRatio = (avgLux - currentLux) / avgLux
@@ -580,27 +580,15 @@ internal class StandbyViewController : DrawerScreen(
 
     private fun updateCombinedSensorState() {
         val newActive = isSensorTriggerActive()
-        if (isCombinedTriggerActive != newActive) {
-            isCombinedTriggerActive = newActive
+        when {
+            isCombinedTriggerActive != newActive -> isCombinedTriggerActive = newActive
+            !newActive -> return
+        }
 
-            if (newActive) {
-                remainingExtraBounces = -1
-                fadeInIndicator()
-                if (!isBouncing) {
-                    startBounceLoopIfNeeded()
-                }
-            } else {
-                remainingExtraBounces = kotlin.random.Random.nextInt(3, 5)
-                if (!isBouncing) {
-                    startBounceLoopIfNeeded()
-                }
-            }
-        } else if (newActive) {
-            remainingExtraBounces = -1
-            fadeInIndicator()
-            if (!isBouncing) {
-                startBounceLoopIfNeeded()
-            }
+        remainingExtraBounces = if (newActive) -1 else kotlin.random.Random.nextInt(3, 5)
+        if (newActive) fadeInIndicator()
+        if (!isBouncing) {
+            startBounceLoopIfNeeded()
         }
     }
 
@@ -720,11 +708,8 @@ internal class StandbyViewController : DrawerScreen(
                 isBouncing = false
 
                 val stillActive = isCombinedTriggerActive
-                if (stillActive) {
-                    remainingExtraBounces = -1
-                    bounceHandler.removeCallbacks(bounceRunnable)
-                    bounceHandler.postDelayed(bounceRunnable, 1500L)
-                } else if (remainingExtraBounces > 0) {
+                if (stillActive) remainingExtraBounces = -1
+                if (stillActive || remainingExtraBounces > 0) {
                     bounceHandler.removeCallbacks(bounceRunnable)
                     bounceHandler.postDelayed(bounceRunnable, 1500L)
                 } else {

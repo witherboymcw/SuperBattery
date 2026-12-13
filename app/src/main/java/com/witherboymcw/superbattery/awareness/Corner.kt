@@ -113,8 +113,7 @@ object CornerAwareness {
             if (headerView != null && headerView.isAttachedToWindow && headerView.width > 0) {
                 val loc = IntArray(2)
                 headerView.getLocationOnScreen(loc)
-                val headerLeft = loc[0]
-                val headerTop = loc[1]
+                val (headerLeft, headerTop) = loc
                 val headerRight = headerLeft + headerView.width
                 val headerBottom = headerTop + headerView.height
 
@@ -297,30 +296,34 @@ object CornerAwareness {
     ) {
         val defaultRadius = DEFAULT_CORNER_RADIUS_DP * density
 
-        if (isMiniSquare) {
-            val tempBl = if (touchesBottomLeft) dynamicRadiusPx else defaultRadius
-            val graphBr = if (touchesBottomRight) dynamicRadiusPx else defaultRadius
+        when {
+            isMiniSquare -> {
+                val tempBl = if (touchesBottomLeft) dynamicRadiusPx else defaultRadius
+                val graphBr = if (touchesBottomRight) dynamicRadiusPx else defaultRadius
 
-            setCorners(cardBattery, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardNetwork, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardVoltage, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardRam, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardTemp, defaultRadius, defaultRadius, defaultRadius, tempBl)
+                setCorners(cardBattery, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardNetwork, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardVoltage, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardRam, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardTemp, defaultRadius, defaultRadius, defaultRadius, tempBl)
 
-            val targetGraphCard = cardMiniSquareGraph ?: cardVoltage
-            setCorners(targetGraphCard, defaultRadius, defaultRadius, graphBr, defaultRadius)
-        } else if (isPortrait) {
-            setCorners(cardBattery, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardNetwork, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardVoltage, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardRam, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardTemp, defaultRadius, defaultRadius, dynamicRadiusPx, dynamicRadiusPx)
-        } else {
-            setCorners(cardBattery, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardNetwork, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
-            setCorners(cardVoltage, defaultRadius, defaultRadius, defaultRadius, dynamicRadiusPx)
-            setCorners(cardRam, defaultRadius, dynamicRadiusPx, defaultRadius, defaultRadius)
-            setCorners(cardTemp, defaultRadius, defaultRadius, dynamicRadiusPx, defaultRadius)
+                val targetGraphCard = cardMiniSquareGraph ?: cardVoltage
+                setCorners(targetGraphCard, defaultRadius, defaultRadius, graphBr, defaultRadius)
+            }
+            isPortrait -> {
+                setCorners(cardBattery, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardNetwork, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardVoltage, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardRam, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardTemp, defaultRadius, defaultRadius, dynamicRadiusPx, dynamicRadiusPx)
+            }
+            else -> {
+                setCorners(cardBattery, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardNetwork, defaultRadius, defaultRadius, defaultRadius, defaultRadius)
+                setCorners(cardVoltage, defaultRadius, defaultRadius, defaultRadius, dynamicRadiusPx)
+                setCorners(cardRam, defaultRadius, dynamicRadiusPx, defaultRadius, defaultRadius)
+                setCorners(cardTemp, defaultRadius, defaultRadius, dynamicRadiusPx, defaultRadius)
+            }
         }
     }
 

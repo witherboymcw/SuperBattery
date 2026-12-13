@@ -8,8 +8,6 @@
 
     <string name="calendar_widget_name">Calendar</string>
     <string name="super_widget_name">Super Widget</string>
-    <string name="appwidget_text">SKIBIDI</string>
-    <string name="add_widget">Drop! Hot brotato!</string>
     <string name="app_widget_description">Juice level and raw voltage flexing</string>
     <string name="battery_details_widget_description">How cooked the battery is and who is leeching your hotspot</string>
 
@@ -27,12 +25,7 @@
     <string name="critical_percent_message">Only %1$d%% juice left, it\'s so over</string>
     <string name="critical_temperature_title">Battery is on fire fr</string>
     <string name="critical_temperature_message">Battery reached %1$s, stop cooking my guy</string>
-    <string name="notification_access_title">Let us spot the Fanum Taxers</string>
-    <string name="notification_access_disabled">Give us the notification pass to count leeching NPCs.</string>
-    <string name="notification_access_enabled">Notification pass secured. Leech counter is locked in.</string>
     <string name="grant_notification_access">Unlock notification rizz</string>
-    <string name="manage_notification_access">🔑 Bro is listening in 4K</string>
-    <string name="notification_access_settings_unavailable">Settings completely ghosted, massive L.</string>
     <string name="notification_listener_label">Super Battery Fanum Tax detector</string>
     <string name="dashboard_title">Telemetry</string>
     <string name="metric_battery">Juice</string>
@@ -43,11 +36,6 @@
     <string name="standby_solar_pattern">MMMM d, yyyy</string>
     <string name="standby_lunar_format">%2$s %1$s%3$s, %4$s</string>
     <string name="standby_leap_month">(Leap)</string>
-    <string name="network_upload">Upload</string>
-    <string name="network_download">Download</string>
-
-
-
 
     <string name="network_unavailable">Good luck with that</string>
     <string name="voltage_title">Potential</string>
@@ -76,7 +64,6 @@
     <string name="update_every_second">Locked in</string>
     <string name="update_every_two_seconds">Chilling in Ohio</string>
     <string name="use_super_battery_counter">Use Super Battery raw juice</string>
-    <string name="use_super_battery_counter_subtitle">Trust raw juice voltage over phone NPC math</string>
     <string name="hardware_preferences">⚙️ Skibidi Tweak</string>
     <string name="hardware_preferences_subtitle">Only touch if you\'re a real sigma Chad</string>
     <string name="dual_serial_cell_battery">Dual cell mega juice pack</string>
@@ -153,7 +140,6 @@
     <string name="perm_notification_access">Spy hotspot clients</string>
     <string name="perm_phone_state">SIM signal flex</string>
     <string name="perm_overlay">Draw over everything</string>
-    <string name="theme">Vibe</string>
     <string name="theme_header">🎨 Vibe</string>
     <string name="theme_subtitle">Flex your ton-sur-ton aesthetic</string>
     <string name="theme_light">Flashbang (Light)</string>
@@ -161,13 +147,7 @@
 
     <string name="thick_chin_header">📱 Mow Mewing Chin</string>
     <string name="thick_chin_subtitle">Help poof out gigachad chins</string>
-    <string name="thick_chin_default">Default (16 dp)</string>
-    <string name="thick_chin_min_label">Level 0 (16 dp)</string>
-    <string name="thick_chin_max_label">Level 256 (0 dp)</string>
 
-    <string name="thick_chin_summary">Level %1$d/256 (Reduced: %2$s | Bottom: 0 dp - edge maxxing)</string>
-    <string name="thick_chin_summary_edge">Level %1$d/256 (Reduced: %2$s | Bottom: 0 dp - edge maxxing)</string>
-    <string name="thick_chin_edge">-%1$s (Edging)</string>
     <string name="assume_oled_header">🖥️ Assume OLED</string>
     <string name="assume_oled_subtitle">Automatic OLED screen detection</string>
     <string name="assume_oled_opt_none">Auto (Default Rizz)</string>
@@ -192,19 +172,12 @@
     <string name="status_allowed">Allowed Rizz</string>
     <string name="status_denied">Banned / L</string>
     <string name="status_offline">Ghosted</string>
-    <string name="hotspot_device_details">Device Stats</string>
     <string name="hotspot_status_header">Access Pass</string>
     <string name="hotspot_alias_header">Bro Nickname</string>
     <string name="hotspot_alias_hint">Type new rizz name…</string>
-    <string name="btn_rename">✏️ New Rizz Name</string>
     <string name="btn_remove_alias">🗑️ Reset Name</string>
-    <string name="dialog_rename_title">Rename Bro</string>
-    <string name="dialog_rename_message">New alias for %1$s:</string>
-    <string name="btn_save">Save</string>
     <string name="btn_cancel">Nah</string>
     <string name="hotspot_root_required">Root power needed to block bros</string>
-    <string name="mini_square">Mini Square</string>
-    <string name="author_name">WitherBoyMCW</string>
 
     <!-- Right-hand settings card summaries -->
     <string name="summary_battery_type_other">Empty</string>

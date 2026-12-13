@@ -10,6 +10,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 class MonitorReadingTest {
     @Test
@@ -24,7 +25,7 @@ class MonitorReadingTest {
         val session = Job()
         try {
             reading.refresh(CoroutineScope(coroutineContext + session))
-            withTimeout(5_000L) { started.await() }
+            withTimeout(5_000L.milliseconds) { started.await() }
             reading.publish(2)
         } finally {
             release.countDown()
@@ -39,14 +40,14 @@ class MonitorReadingTest {
         val started = CompletableDeferred<Unit>()
         val release = CountDownLatch(1)
         val session = Job()
-        val reading = MonitorReading(false) {
+        val reading = MonitorReading(initial = false) {
             started.complete(Unit)
             release.await(5, TimeUnit.SECONDS)
             true
         }
         try {
             reading.refresh(CoroutineScope(coroutineContext + session))
-            withTimeout(5_000L) { started.await() }
+            withTimeout(5_000L.milliseconds) { started.await() }
         } finally {
             session.cancel()
             release.countDown()
@@ -54,7 +55,7 @@ class MonitorReadingTest {
         }
         assertEquals(false, reading.state.value)
         reading.refresh(this)
-        withTimeout(5_000L) { reading.state.first { it } }
+        withTimeout(5_000L.milliseconds) { reading.state.first { it } }
         assertEquals(true, reading.state.value)
     }
 }

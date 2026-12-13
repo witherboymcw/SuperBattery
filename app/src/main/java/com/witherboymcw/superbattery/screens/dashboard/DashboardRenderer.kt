@@ -195,17 +195,15 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
             previous.netRxTotalBytes == state.netRxTotalBytes && previous.netRxSpeedBps == state.netRxSpeedBps
         ) return
 
-        if (!state.isNetworkSupported) {
-            val unavail = activity.getString(R.string.network_unavailable)
-            views.tvNetTxTotal?.text = unavail
-            views.tvNetTxSpeed?.text = dash
-            views.tvNetRxTotal?.text = unavail
-            views.tvNetRxSpeed?.text = dash
-        } else {
-            views.tvNetTxTotal?.text = Formatters.formatByteSize(state.netTxTotalBytes)
-            views.tvNetTxSpeed?.text = activity.getString(R.string.network_rate, Formatters.formatByteSize(state.netTxSpeedBps))
-            views.tvNetRxTotal?.text = Formatters.formatByteSize(state.netRxTotalBytes)
-            views.tvNetRxSpeed?.text = activity.getString(R.string.network_rate, Formatters.formatByteSize(state.netRxSpeedBps))
-        }
+        val supported = state.isNetworkSupported
+        val unavailable = if (supported) null else activity.getString(R.string.network_unavailable)
+        views.tvNetTxTotal?.text = if (supported) Formatters.formatByteSize(state.netTxTotalBytes) else unavailable
+        views.tvNetTxSpeed?.text = if (supported) {
+            activity.getString(R.string.network_rate, Formatters.formatByteSize(state.netTxSpeedBps))
+        } else dash
+        views.tvNetRxTotal?.text = if (supported) Formatters.formatByteSize(state.netRxTotalBytes) else unavailable
+        views.tvNetRxSpeed?.text = if (supported) {
+            activity.getString(R.string.network_rate, Formatters.formatByteSize(state.netRxSpeedBps))
+        } else dash
     }
 }

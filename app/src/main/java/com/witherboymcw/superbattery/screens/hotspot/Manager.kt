@@ -170,8 +170,7 @@ object HotspotManager {
 
         discoveredClients.forEach { (macLower, info) ->
             val existing = clientMap[macLower]
-            val ip = info.first
-            val hostname = info.second
+            val (ip, hostname) = info
 
             if (existing == null) {
                 val newClient = HotspotClient(
@@ -222,7 +221,11 @@ object HotspotManager {
         val appContext = context.applicationContext
         val currentClients = synchronized(this) { clientMap.values.toList() }
         val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(appContext)
-        _clientsState.value = if (isRootEnabled) currentClients else if (currentClients.isNotEmpty()) currentClients else getInitialDemoClients()
+        _clientsState.value = if (isRootEnabled || currentClients.isNotEmpty()) {
+            currentClients
+        } else {
+            getInitialDemoClients()
+        }
 
         scope.launch {
             val array = JSONArray()

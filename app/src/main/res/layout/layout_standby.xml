@@ -3,10 +3,7 @@
     android:id="@+id/standby_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black"
-    android:clickable="true"
-    android:focusable="true"
-    android:visibility="gone">
+    style="@style/SwipePanel.Standby">
 
     <FrameLayout
         android:id="@+id/standby_content_holder"

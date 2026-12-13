@@ -56,10 +56,11 @@ object RefreshRateAwareness {
      * integer (such as 60 or 120), falling back to [DEFAULT_REFRESH_RATE_HZ] for invalid values.
      */
     fun normalizeRefreshRate(refreshRateHz: Float): Int {
-        if (!refreshRateHz.isFinite() || refreshRateHz <= 0f) {
-            return DEFAULT_REFRESH_RATE_HZ
+        return if (!refreshRateHz.isFinite() || refreshRateHz <= 0f) {
+            DEFAULT_REFRESH_RATE_HZ
+        } else {
+            refreshRateHz.roundToInt().coerceAtLeast(1)
         }
-        return refreshRateHz.roundToInt().coerceAtLeast(1)
     }
 
     /**
@@ -67,7 +68,7 @@ object RefreshRateAwareness {
      * [DEFAULT_REFRESH_RATE_HZ] if unavailable.
      */
     fun getCurrentRefreshRateHz(display: Display?): Float {
-        if (display == null) return DEFAULT_REFRESH_RATE_HZ.toFloat()
+        display ?: return DEFAULT_REFRESH_RATE_HZ.toFloat()
         val modeRate = try {
             display.mode?.refreshRate
         } catch (e: Exception) {
@@ -136,7 +137,7 @@ object RefreshRateAwareness {
      * Returns the sorted list of distinct refresh rates (in whole Hz) supported by [display].
      */
     fun getSupportedRefreshRates(display: Display?): List<Int> {
-        if (display == null) return emptyList()
+        display ?: return emptyList()
         return try {
             display.supportedModes
                 .asSequence()

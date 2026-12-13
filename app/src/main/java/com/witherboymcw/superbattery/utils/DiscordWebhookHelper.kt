@@ -22,6 +22,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlin.time.Duration.Companion.milliseconds
 
 object DiscordWebhookHelper {
     private const val TAG = "DiscordWebhook"
@@ -80,9 +81,9 @@ object DiscordWebhookHelper {
 
     init {
         scope.launch {
-            for (sample in samples) {
+            for ((context, info) in samples) {
                 try {
-                    processBatteryInfo(sample.context, sample.info)
+                    processBatteryInfo(context, info)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -142,7 +143,7 @@ object DiscordWebhookHelper {
             lastCredentials = credentials
             lastFailedAttempt.clear()
         }
-        if (credentials == null) return
+        credentials ?: return
 
         if (DiscordBatteryWarning.hasChargeReading(info)) {
             val warning = classifyAutomaticWarning(context, info, DiscordWarningGroup.LOW_BATTERY)
@@ -197,13 +198,13 @@ object DiscordWebhookHelper {
         val now = SystemClock.elapsedRealtime()
         val dueAt = now + waitMs.coerceAtLeast(0L)
         if (lane.recheckJob?.isActive == true &&
-            lane.recheckDueAtMs > now && lane.recheckDueAtMs <= dueAt
+            now < dueAt && lane.recheckDueAtMs in (now + 1L)..dueAt
         ) return
 
         lane.cancelRecheck()
         lane.recheckDueAtMs = dueAt
         lane.recheckJob = scope.launch {
-            delay(waitMs.coerceAtLeast(0L))
+            delay(waitMs.coerceAtLeast(0L).milliseconds)
             while (isActive) {
                 try {
                     val fresh = BatteryMonitor().refreshBatteryInfo(context, bypassThrottle = true)
@@ -216,7 +217,7 @@ object DiscordWebhookHelper {
 
                 // If the read failed or the conflated sample was replaced before the
                 // worker handled it, retry without sending anything on invalid data.
-                delay(DiscordAlertEscalation.INTERVAL_MS)
+                delay(DiscordAlertEscalation.INTERVAL_MS.milliseconds)
             }
         }
     }

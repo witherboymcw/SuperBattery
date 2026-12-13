@@ -51,8 +51,7 @@ class SimpleStringCard {
                 onHeaderClick
             )
 
-            inputsContainer?.removeAllViews()
-            if (inputsContainer == null) return
+            inputsContainer?.removeAllViews() ?: return
 
             val context = inputsContainer.context
             fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()

@@ -4,12 +4,9 @@
     android:id="@+id/hotspot_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:clickable="true"
     android:clipChildren="false"
-    android:focusable="true"
     android:focusableInTouchMode="true"
-    android:visibility="gone">
+    style="@style/SwipePanel">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -140,6 +137,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginBottom="4dp"
+                                android:baselineAligned="false"
                                 android:orientation="horizontal">
 
                                 <TextView
@@ -167,6 +165,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="38dp"
                                 android:gravity="center_vertical"
+                                android:baselineAligned="false"
                                 android:orientation="horizontal">
 
                                 <RadioButton
@@ -206,6 +205,7 @@
                                 android:layout_height="38dp"
                                 android:layout_marginTop="6dp"
                                 android:gravity="center_vertical"
+                                android:baselineAligned="false"
                                 android:orientation="horizontal">
 
                                 <RadioButton

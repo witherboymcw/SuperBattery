@@ -6,11 +6,12 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 class WidgetRefreshQueueTest {
     @Test
     fun burstsShareOneFollowUpWithoutLosingBroadcastCompletions() = runBlocking {
-        withTimeout(5_000L) {
+        withTimeout(5_000L.milliseconds) {
             val queue = WidgetRefreshQueue(this)
             val started = CompletableDeferred<Unit>()
             val finish = CompletableDeferred<Unit>()

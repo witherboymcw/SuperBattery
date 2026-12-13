@@ -113,7 +113,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        setIntent(intent)
+        this.intent = intent
         dashboardSubScreenManager.handleWidgetIntent(intent)
     }
 

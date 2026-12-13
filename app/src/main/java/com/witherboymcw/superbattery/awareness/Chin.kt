@@ -145,13 +145,8 @@ object ChinAwareness {
         val isStatusBarVisible = rootInsets?.isVisible(WindowInsetsCompat.Type.statusBars()) ?: true
         val shouldClockMorph = isMiniSquare && touches.touchesTopEdge && touches.touchesLeftEdge && isStatusBarVisible
 
-        if (shouldClockMorph) {
-            activity.dashboardViews.tvHeaderClock?.visibility = View.GONE
-            activity.dashboardViews.tvHeaderSeconds?.visibility = View.VISIBLE
-        } else {
-            activity.dashboardViews.tvHeaderClock?.visibility = View.VISIBLE
-            activity.dashboardViews.tvHeaderSeconds?.visibility = View.GONE
-        }
+        activity.dashboardViews.tvHeaderClock?.visibility = if (shouldClockMorph) View.GONE else View.VISIBLE
+        activity.dashboardViews.tvHeaderSeconds?.visibility = if (shouldClockMorph) View.VISIBLE else View.GONE
 
         val paddingResult = calculateChinPadding(
             density = density,

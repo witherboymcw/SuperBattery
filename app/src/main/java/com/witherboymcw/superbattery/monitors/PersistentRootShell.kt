@@ -18,6 +18,7 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.time.Duration.Companion.milliseconds
 
 data class ShellResult(
     val exitCode: Int,
@@ -65,7 +66,7 @@ object PersistentRootShell {
     }
 
     private fun isProcessAlive(p: Process?): Boolean {
-        if (p == null) return false
+        p ?: return false
         return try {
             p.exitValue()
             false
@@ -107,7 +108,7 @@ object PersistentRootShell {
             val activeProcess = process ?: return@withContext ShellResult(-1, "Shell is unavailable")
             val isFinished = AtomicBoolean(false)
             val watchdog = shellScope.launch {
-                delay(timeoutMs + 300L)
+                delay((timeoutMs + 300L).milliseconds)
                 if (isFinished.compareAndSet(false, true)) {
                     Log.w(TAG, "Watchdog timer triggered for command: $command. Forcing shell cleanup.")
                     // Closing the buffered reader here can wait on readLine's lock forever.
@@ -121,9 +122,9 @@ object PersistentRootShell {
             }
 
             try {
-                val result = withTimeoutOrNull(timeoutMs) {
+                val result = withTimeoutOrNull(timeoutMs.milliseconds) {
                     currentWriter.write("$command 2>&1\n")
-                    currentWriter.write("echo $END_DELIMITER\$?\n")
+                    currentWriter.write($$"echo $$END_DELIMITER$?\n")
                     currentWriter.flush()
 
                     val outputLines = mutableListOf<String>()
@@ -171,13 +172,13 @@ object PersistentRootShell {
         val lines = result.output.lines().map { it.trim() }.filter { it.isNotEmpty() }
         if (lines.size < 3) return@withContext null
 
-        val rawVoltage = lines[0].toIntOrNull() ?: return@withContext null
+        val (voltage, temperature, statusStr) = lines
+        val rawVoltage = voltage.toIntOrNull() ?: return@withContext null
         val voltageMv = if (rawVoltage > 100_000) rawVoltage / 1000 else rawVoltage
 
-        val rawTemp = lines[1].toFloatOrNull() ?: return@withContext null
+        val rawTemp = temperature.toFloatOrNull() ?: return@withContext null
         val tempC = rawTemp / 10f
 
-        val statusStr = lines[2]
         val isCharging = statusStr.equals("Charging", ignoreCase = true) ||
                 statusStr.equals("Full", ignoreCase = true)
 

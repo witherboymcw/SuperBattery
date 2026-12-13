@@ -41,7 +41,7 @@ val expectedCertificate = getSecret("KEY_CERT_SHA256")
 android {
     namespace = "com.witherboymcw.superbattery"
     compileSdk {
-        version = release(36)
+        version = release(37)
     }
 
     defaultConfig {

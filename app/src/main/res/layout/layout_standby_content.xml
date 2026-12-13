@@ -1,21 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/standby_virtual_box"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:layout_gravity="center"
-    android:visibility="visible">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/standby_virtual_box"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_gravity="center"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
         android:paddingTop="32dp"
         android:paddingBottom="32dp">
 
         <include
+            android:id="@id/standby_clock_view"
             layout="@layout/layout_square_clock"
             android:layout_width="0dp"
             android:layout_height="0dp"
@@ -28,6 +26,7 @@
             app:layout_constraintVertical_bias="0.3" />
 
         <include
+            android:id="@id/standby_date_container"
             layout="@layout/layout_standby_date"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -51,4 +50,4 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</FrameLayout>
+</merge>

@@ -40,10 +40,8 @@ class HardwarePreferences(private val activity: MainActivity) {
 
         if (isRootOverrideSystemBattery) {
             cbUseSuperBatt?.isChecked = true
-            cbUseSuperBatt?.isEnabled = false
-        } else {
-            cbUseSuperBatt?.isEnabled = true
         }
+        cbUseSuperBatt?.isEnabled = !isRootOverrideSystemBattery
 
         val items = listOf(
             CheckboxItemSpec(
@@ -83,11 +81,9 @@ class HardwarePreferences(private val activity: MainActivity) {
 
                         if (success) {
                             if (isChecked) {
-                                SimpleCheckboxCard.setCheckedWithoutListener(cbUseSuperBatt, true)
-                                cbUseSuperBatt?.isEnabled = false
-                            } else {
-                                cbUseSuperBatt?.isEnabled = true
+                                SimpleCheckboxCard.setCheckedWithoutListener(cbUseSuperBatt, checked = true)
                             }
+                            cbUseSuperBatt?.isEnabled = !isChecked
                             BackgroundUpdateInterval.updateVisibility(activity)
                             onHardwarePrefChanged()
                         } else {

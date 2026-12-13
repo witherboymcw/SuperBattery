@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The single and dual pane screens have different views and need separate bindings. -->
+    <item type="layout" name="layout_settings">@layout/layout_settings_two_column</item>
+    <item type="layout" name="layout_hotspot">@layout/layout_hotspot_two_column</item>
+</resources>

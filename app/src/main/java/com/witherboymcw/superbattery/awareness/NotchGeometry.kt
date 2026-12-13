@@ -104,13 +104,12 @@ object NotchGeometry {
                 val cX = if (isRight) {
                     if (cachedX >= 0f && cachedX > hostWidth / 2f) cachedX else hostWidth - radiusPx
                 } else {
-                    if (cachedX >= 0f && cachedX < hostWidth / 2f) cachedX else radiusPx
+                    if (cachedX in 0f..<(hostWidth / 2f)) cachedX else radiusPx
                 }
 
                 val halfW = radiusPx
                 val halfH = radiusPx + pillWidthPx / 2f
                 tempRect.set(cX - halfW, cY - halfH, cX + halfW, cY + halfH)
-                return tempRect
             } else {
                 val cX = if (isCenter || cachedX < 0f) hostWidth / 2f else cachedX
                 val cY = if (cachedY < 0f) radiusPx else cachedY
@@ -119,17 +118,14 @@ object NotchGeometry {
                 val halfHeight = radiusPx
 
                 tempRect.set(cX - halfWidth, cY - halfHeight, cX + halfWidth, cY + halfHeight)
-                return tempRect
             }
-        } else {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                hostView.rootWindowInsets?.displayCutout?.boundingRects?.firstOrNull()?.let { rect ->
-                    tempRect.set(rect)
-                    return tempRect
-                }
-            }
+            return tempRect
         }
-        return null
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        val rect = hostView.rootWindowInsets?.displayCutout?.boundingRects?.firstOrNull() ?: return null
+        tempRect.set(rect)
+        return tempRect
     }
 
     fun getCutoutInfo(context: Context, rootViewGroup: View, liveCutoutOverride: CutoutInfo? = null): CutoutInfo {

@@ -3,7 +3,6 @@ package com.witherboymcw.superbattery.screens.dashboard
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
@@ -66,10 +65,6 @@ class HistoryGraphView @JvmOverloads constructor(
         textSize = axisTextSizePx()
         color = 0xff888888.toInt()
     }
-    private val plotBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = Color.TRANSPARENT
-    }
 
     private val renderPath = Path()
     private val fontMetrics = Paint.FontMetrics()
@@ -106,13 +101,6 @@ class HistoryGraphView @JvmOverloads constructor(
     private var nowMs = SystemClock.elapsedRealtime()
     private var hasCustomColors = false
 
-    fun setPlotBackgroundColor(color: Int) {
-        if (plotBgPaint.color != color) {
-            plotBgPaint.color = color
-            invalidate()
-        }
-    }
-
     fun setHistory(
         samples: Collection<Sample>,
         minValue: Float,
@@ -140,7 +128,7 @@ class HistoryGraphView @JvmOverloads constructor(
         var idx = 0
         while (idx < numPoints) {
             val s = points[idx]
-            val transformed = if (valueTransform == null) s.value else valueTransform.apply(s.value)
+            val transformed = valueTransform?.apply(s.value) ?: s.value
             transformedValues[idx] = transformed
             if (valueColor != null) {
                 sampleColors[idx] = valueColor.color(transformed)
@@ -242,10 +230,6 @@ class HistoryGraphView @JvmOverloads constructor(
         secondsPerWindow: Long,
         plotWidth: Float
     ) {
-        if (plotBgPaint.color != Color.TRANSPARENT) {
-            canvas.drawRect(left, top, right, bottom, plotBgPaint)
-        }
-
         // Y-axis grid lines
         for (i in 0..4) {
             val fraction = i / 4f
@@ -462,8 +446,8 @@ internal fun selectGraphPoints(
         output.add(ordered[first])
         val earlier = minOf(low, high)
         val later = maxOf(low, high)
-        if (earlier > first && earlier < next - 1) output.add(ordered[earlier])
-        if (later > earlier && later < next - 1) output.add(ordered[later])
+        if (earlier in (first + 1)..<(next - 1)) output.add(ordered[earlier])
+        if (later in (earlier + 1)..<(next - 1)) output.add(ordered[later])
         if (next - 1 > first) output.add(ordered[next - 1])
         first = next
     }

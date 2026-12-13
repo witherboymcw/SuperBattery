@@ -75,12 +75,12 @@ class DashboardViewModelTest {
             sampleTime = 1000L
         ).voltageTitleRes
 
-        assertEquals(R.string.charging_true, title(true, 2f))
-        assertEquals(R.string.not_charging, title(true, 0f))
-        assertEquals(R.string.not_charging, title(true, -2f))
-        assertEquals(R.string.voltage_title, title(false, -2f))
-        assertEquals(R.string.voltage_title, title(false, 0f))
-        assertEquals(R.string.voltage_title, title(true, null))
+        assertEquals(R.string.charging_true, title(plugged = true, watts = 2f))
+        assertEquals(R.string.not_charging, title(plugged = true, watts = 0f))
+        assertEquals(R.string.not_charging, title(plugged = true, watts = -2f))
+        assertEquals(R.string.voltage_title, title(plugged = false, watts = -2f))
+        assertEquals(R.string.voltage_title, title(plugged = false, watts = 0f))
+        assertEquals(R.string.voltage_title, title(plugged = true, watts = null))
     }
 
     @Test

@@ -180,9 +180,8 @@ class StandbyClockView @JvmOverloads constructor(
 
     private val batteryTier: Int
         get() {
-            if (skipWarning || batteryPct < 0) return 4
             return when {
-                batteryPct > 50 -> 4
+                skipWarning || batteryPct !in 0..50 -> 4
                 batteryPct in 21..50 -> 2
                 batteryPct in 11..20 -> 1
                 else -> 0
@@ -244,9 +243,9 @@ class StandbyClockView @JvmOverloads constructor(
         val innerRadius = outerRadius - 20f * density
 
         calendar.timeInMillis = System.currentTimeMillis()
-        val hour = calendar.get(Calendar.HOUR_OF_DAY)
-        val minute = calendar.get(Calendar.MINUTE)
-        val second = calendar.get(Calendar.SECOND)
+        val hour = calendar[Calendar.HOUR_OF_DAY]
+        val minute = calendar[Calendar.MINUTE]
+        val second = calendar[Calendar.SECOND]
 
         // ----------------------------------------------------
         // 1. Outer 60-Second Progress Ring

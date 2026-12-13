@@ -24,8 +24,8 @@ internal enum class PowerInput(val key: String?) {
         // Use shell builtins in the persistent session. Missing OEM-specific nodes are optional.
         private const val READ_INPUT = "{ " +
             "for node in wireless/online dock/online ac/online usb/online pc_port/online usb/present battery/status; do " +
-            "path=/sys/class/power_supply/\$node; " +
-            "if [ -r \"\$path\" ] && read -r value < \"\$path\"; then echo \"\$node=\$value\"; fi; " +
+                $$"path=/sys/class/power_supply/$node; " +
+                $$"if [ -r \"$path\" ] && read -r value < \"$path\"; then echo \"$node=$value\"; fi; " +
             "done; }"
 
         suspend fun read(): PowerInput? {

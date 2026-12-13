@@ -55,7 +55,7 @@ class BatteryTypePreferencesTest {
             fixture.enable()
             assertTrue(fixture.enabled())
             assertEquals(type, AppPreferences.getBatteryType(fixture.context))
-            fixture.enable(false)
+            fixture.enable(enabled = false)
             assertFalse(fixture.enabled())
         }
     }

@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class DashboardSubScreenManager(
     private val activity: MainActivity,
@@ -75,11 +76,12 @@ internal class DashboardSubScreenManager(
     }
 
     fun onRequestPermissionsResult(requestCode: Int) {
-        if (requestCode == MainActivity.NOTIFICATION_PERMISSION_REQUEST) {
-            activity.updatePermissionStatuses()
-        } else if (requestCode == MainActivity.PHONE_STATE_PERMISSION_REQUEST) {
-            activity.updatePermissionStatuses()
-            activity.systemMonitorManager.refreshSimState()
+        when (requestCode) {
+            MainActivity.NOTIFICATION_PERMISSION_REQUEST -> activity.updatePermissionStatuses()
+            MainActivity.PHONE_STATE_PERMISSION_REQUEST -> {
+                activity.updatePermissionStatuses()
+                activity.systemMonitorManager.refreshSimState()
+            }
         }
     }
 
@@ -119,7 +121,7 @@ internal class DashboardSubScreenManager(
                 .collect { layoutInfo ->
                     val hasFoldingFeature = layoutInfo.displayFeatures.any { it is FoldingFeature }
                     if (hasFoldingFeature) {
-                        FoldableAwareness.markFoldingFeatureDetected(true)
+                        FoldableAwareness.markFoldingFeatureDetected(detected = true)
                         activity.applyThickChinPadding()
                         updateFoldableUiState()
                     }
@@ -138,7 +140,7 @@ internal class DashboardSubScreenManager(
             activity.dashboardViews.tvHeaderClock?.text = clockFormat.format(reusableDate)
             activity.dashboardViews.tvHeaderSeconds?.text = secondsFormat.format(reusableDate)
             standbyViewController.onClockTick(reusableDate.time)
-            delay(1_000L - System.currentTimeMillis() % 1_000L)
+            delay((1_000L - System.currentTimeMillis() % 1_000L).milliseconds)
         }
     }
 

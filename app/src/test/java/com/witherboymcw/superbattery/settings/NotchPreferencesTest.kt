@@ -16,7 +16,7 @@ class NotchPreferencesTest {
         whenever(context.getSharedPreferences(AppPreferences.PREFS_NAME, Context.MODE_PRIVATE)).thenReturn(prefs)
         whenever(prefs.edit()).thenReturn(editor)
 
-        AppPreferences.setNotchGeometry(context, false, 200f, 40f, 12f, 24f)
+        AppPreferences.setNotchGeometry(context, centered = false, x = 200f, y = 40f, radius = 12f, pillWidth = 24f)
 
         verify(prefs).edit()
         verify(editor).putBoolean(AppPreferences.KEY_NOTCH_IS_CENTER, false)

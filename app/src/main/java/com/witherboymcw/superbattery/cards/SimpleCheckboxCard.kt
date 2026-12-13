@@ -78,7 +78,7 @@ class SimpleCheckboxCard {
         }
 
         fun setCheckedWithoutListener(checkBox: CheckBox?, checked: Boolean) {
-            if (checkBox == null) return
+            checkBox ?: return
             val listener = checkBox.getTag(R.id.tag_checkbox_listener) as? CompoundButton.OnCheckedChangeListener
             checkBox.setOnCheckedChangeListener(null)
             checkBox.isChecked = checked

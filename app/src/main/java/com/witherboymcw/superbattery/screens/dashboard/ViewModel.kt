@@ -50,19 +50,20 @@ class DashboardViewModel(
             val sample = voltageHistory[i]
             if (sample.timestampMs < visibleStart) continue
             val v = sample.value
-            if (v > 4250f) {
-                hasPointAbove4250 = true
-                hasPointAbove4000 = true
-                break // Since if it's > 4250, it's also > 4000
-            } else if (v > 4000f) {
-                hasPointAbove4000 = true
+            when {
+                v > 4250f -> {
+                    hasPointAbove4250 = true
+                    hasPointAbove4000 = true
+                    break
+                }
+                v > 4000f -> hasPointAbove4000 = true
             }
         }
 
-        if (!isVoltageShiftedHigh && hasPointAbove4250) {
-            isVoltageShiftedHigh = true
-        } else if (isVoltageShiftedHigh && !hasPointAbove4000) {
-            isVoltageShiftedHigh = false
+        isVoltageShiftedHigh = when {
+            !isVoltageShiftedHigh && hasPointAbove4250 -> true
+            isVoltageShiftedHigh && !hasPointAbove4000 -> false
+            else -> return
         }
     }
 

@@ -119,7 +119,9 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
                 if (currentY < 0f) currentY = radiusPxInitial
             }
 
-            overlayView = LayoutInflater.from(activity).inflate(R.layout.overlay_notch_editor, null)
+            // Use the content frame for XML layout params. WindowManager attaches the overlay separately.
+            val parent = activity.findViewById<FrameLayout>(android.R.id.content)
+            overlayView = LayoutInflater.from(activity).inflate(R.layout.overlay_notch_editor, parent, false)
             cutoutView = overlayView.findViewById(R.id.cutout_view)
             cutoutDrawable = GradientDrawable().apply {
                 setColor(Color.BLACK)
@@ -145,10 +147,12 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT
             ).apply {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    } else {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    }
                 }
             }
 

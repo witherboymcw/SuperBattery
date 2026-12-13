@@ -58,7 +58,7 @@ class MiniSquareGraphController(
 
         val primaryColor = MaterialColors.getColor(
             activity,
-            com.google.android.material.R.attr.colorPrimary,
+            androidx.appcompat.R.attr.colorPrimary,
             Color.BLUE
         )
         val outlineColor = MaterialColors.getColor(

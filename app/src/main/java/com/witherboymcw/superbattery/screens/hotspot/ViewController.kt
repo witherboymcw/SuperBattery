@@ -191,7 +191,7 @@ internal class HotspotViewController : DrawerScreen(
             if (client.isDenied) {
                 detailRadioAllowed.isChecked = true
                 detailRadioDenied?.isChecked = false
-                HotspotManager.updateClientStatus(activity, client.mac, false)
+                HotspotManager.updateClientStatus(activity, client.mac, isDenied = false)
                 container?.updateChildOffsets()
             } else {
                 detailRadioAllowed.isChecked = true
@@ -203,7 +203,7 @@ internal class HotspotViewController : DrawerScreen(
             if (!client.isDenied) {
                 detailRadioDenied.isChecked = true
                 detailRadioAllowed?.isChecked = false
-                HotspotManager.updateClientStatus(activity, client.mac, true)
+                HotspotManager.updateClientStatus(activity, client.mac, isDenied = true)
                 container?.updateChildOffsets()
             } else {
                 detailRadioDenied.isChecked = true

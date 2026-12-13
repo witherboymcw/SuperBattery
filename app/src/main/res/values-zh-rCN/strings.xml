@@ -5,8 +5,6 @@
     <string name="battery_details_widget_name">电池详情</string>
     <string name="calendar_widget_name">日历</string>
     <string name="super_widget_name">大组件</string>
-    <string name="appwidget_text">示例</string>
-    <string name="add_widget">添加小组件</string>
     <string name="app_widget_description">电池电量百分比与电压</string>
     <string name="battery_details_widget_description">电池温度与已连接设备</string>
     <string name="calendar_widget_description">公历与农历日期</string>
@@ -22,12 +20,7 @@
     <string name="critical_percent_message">当前电池电量为 %1$d%%</string>
     <string name="critical_temperature_title">电池温度告急</string>
     <string name="critical_temperature_message">电池温度为 %1$s</string>
-    <string name="notification_access_title">热点计数器访问权限</string>
-    <string name="notification_access_disabled">请允许读取系统通知以统计已连接设备。</string>
-    <string name="notification_access_enabled">已开启通知读取权限，计数器现已更新。</string>
     <string name="grant_notification_access">开启通知读取权限</string>
-    <string name="manage_notification_access">🔑 通知读取权限</string>
-    <string name="notification_access_settings_unavailable">无法在此设备上打开通知读取权限设置。</string>
     <string name="notification_listener_label">大电池客户端计数器</string>
     <string name="dashboard_title">仪表盘</string>
     <string name="metric_battery">电池</string>
@@ -38,8 +31,6 @@
     <string name="standby_solar_pattern">yyyy年M月d日</string>
     <string name="standby_lunar_format">%4$s年 %3$s%2$s月 %1$s</string>
     <string name="standby_leap_month">闰</string>
-    <string name="network_upload">上传</string>
-    <string name="network_download">下载</string>
     <string name="network_unavailable">不可用</string>
     <string name="voltage_title">电压</string>
     <string name="not_charging">未充电</string>
@@ -64,7 +55,6 @@
     <string name="update_every_second">每 1 秒</string>
     <string name="update_every_two_seconds">每 2 秒</string>
     <string name="use_super_battery_counter">使用大电池计数器</string>
-    <string name="use_super_battery_counter_subtitle">使用原始电压计算百分比而非系统报告</string>
     <string name="hardware_preferences">⚙️ 高级偏好设置</string>
     <string name="hardware_preferences_subtitle">仅在明确了解操作后果时修改</string>
     <string name="dual_serial_cell_battery">串联双电池 (Dual cell)</string>
@@ -136,7 +126,6 @@
     <string name="perm_notification_access">热点客户端读取器</string>
     <string name="perm_phone_state">蜂窝网络 SIM 状态</string>
     <string name="perm_overlay">悬浮窗权限</string>
-    <string name="theme">主题</string>
     <string name="theme_header">🎨 主题</string>
     <string name="theme_subtitle">自定义应用外观和颜色模式</string>
     <string name="theme_light">浅色</string>
@@ -144,13 +133,7 @@
 
     <string name="thick_chin_header">📱 下巴加宽修复</string>
     <string name="thick_chin_subtitle">为宽下巴设备减少底部内边距</string>
-    <string name="thick_chin_default">默认 (16 dp)</string>
-    <string name="thick_chin_min_label">等级 0 (16 dp)</string>
-    <string name="thick_chin_max_label">等级 256 (0 dp)</string>
 
-    <string name="thick_chin_summary">等级 %1$d/256 (已减少: %2$s | 底部: 0 dp - 贴合边缘)</string>
-    <string name="thick_chin_summary_edge">等级 %1$d/256 (已减少: %2$s | 底部: 0 dp - 贴合边缘)</string>
-    <string name="thick_chin_edge">-%1$s (贴边)</string>
 
     <string name="assume_oled_header">🖥️ 强制 OLED 识别</string>
     <string name="assume_oled_subtitle">自动 OLED 屏幕检测</string>
@@ -176,19 +159,12 @@
     <string name="status_allowed">允许</string>
     <string name="status_denied">已拒绝</string>
     <string name="status_offline">离线</string>
-    <string name="hotspot_device_details">设备详情</string>
     <string name="hotspot_status_header">访问状态</string>
     <string name="hotspot_alias_header">别名</string>
     <string name="hotspot_alias_hint">输入别名…</string>
-    <string name="btn_rename">✏️ 重命名</string>
     <string name="btn_remove_alias">🗑️ 移除别名</string>
-    <string name="dialog_rename_title">重命名设备</string>
-    <string name="dialog_rename_message">为 %1$s 输入自定义别名：</string>
-    <string name="btn_save">保存</string>
     <string name="btn_cancel">取消</string>
     <string name="hotspot_root_required">需要 Root 权限以修改防火墙规则</string>
-    <string name="mini_square">小口</string>
-    <string name="author_name">小黑子</string>
 
     <!-- Right-hand settings card summaries -->
     <string name="summary_battery_type_other">空的</string>

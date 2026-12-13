@@ -1,7 +1,9 @@
 package com.witherboymcw.superbattery.awareness
 
+import androidx.core.view.WindowInsetsCompat
 import org.junit.Test
 import org.junit.Assert.*
+import org.mockito.Mockito
 
 class CornerAwarenessTest {
     @Test
@@ -15,7 +17,10 @@ class CornerAwarenessTest {
 
     @Test
     fun preAndroid12UsesDefaultWithoutReadingPlatformCorners() {
-        val insets = org.mockito.kotlin.mock<androidx.core.view.WindowInsetsCompat>()
+        // AndroidX initializes CONSUMED via a platform builder unavailable in local JVM tests.
+        val insets = Mockito.mockConstruction(WindowInsetsCompat.Builder::class.java) { builder, _ ->
+            org.mockito.kotlin.whenever(builder.build()).thenReturn(WindowInsetsCompat(null))
+        }.use { org.mockito.kotlin.mock<WindowInsetsCompat>() }
         assertEquals(24f, CornerAwareness.calculateDynamicCornerRadius(insets, 2f), 0.001f)
         org.mockito.kotlin.verifyNoInteractions(insets)
     }

@@ -4,11 +4,8 @@
     android:id="@+id/hotspot_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:clickable="true"
     android:clipChildren="false"
-    android:focusable="true"
-    android:visibility="gone">
+    style="@style/SwipePanel">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/hotspot_recycler_view"

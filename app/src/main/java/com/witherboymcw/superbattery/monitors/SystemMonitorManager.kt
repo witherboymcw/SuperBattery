@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * SystemMonitorManager is an independent coordinator responsible for orchestrating dedicated
@@ -54,18 +55,18 @@ class SystemMonitorManager(context: Context) {
     // Broadcast delivery is on main, dashboard sampling on I/O. Never mutate a published intent.
     @Volatile private var latestBatteryIntent: Intent? = null
 
-    private val bluetooth = MonitorReading(false, ::isBluetoothEnabled)
+    private val bluetooth = MonitorReading(initial = false, read = ::isBluetoothEnabled)
     val bluetoothState = bluetooth.state
     private val ringer = MonitorReading(AudioManager.RINGER_MODE_NORMAL, ::getRingerMode)
     val ringerModeState = ringer.state
     private val ringerMutex = Mutex()
-    private val sim = MonitorReading(false, ::isSimReady)
+    private val sim = MonitorReading(initial = false, read = ::isSimReady)
     val simState = sim.state
 
     private val _batteryInfoState = MutableStateFlow<BatteryInfo?>(null)
     val batteryInfoState: StateFlow<BatteryInfo?> = _batteryInfoState.asStateFlow()
 
-    private val wifi = MonitorReading(false, ::isWifiConnected)
+    private val wifi = MonitorReading(initial = false, read = ::isWifiConnected)
     val wifiState = wifi.state
 
     private val _networkSpeedState = MutableStateFlow(NetworkSpeed())
@@ -150,7 +151,7 @@ class SystemMonitorManager(context: Context) {
         scope.launch(Dispatchers.IO) {
             val powerManager = appContext.getSystemService(PowerManager::class.java)
             while (isActive) {
-                delay(AppPreferences.getRefreshIntervalMs(appContext).coerceAtLeast(MIN_ROOT_POLL_MS))
+                delay(AppPreferences.getRefreshIntervalMs(appContext).coerceAtLeast(MIN_ROOT_POLL_MS).milliseconds)
                 if (!AppPreferences.isRootOverrideSystemBatteryEnabled(appContext)) continue
                 try {
                     if (powerManager?.isInteractive != false) batteryRequests.trySend(latestBatteryIntent)

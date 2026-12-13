@@ -93,7 +93,7 @@ class HotspotClientAdapter(
     }
 
     override fun getItemCount(): Int {
-        val baseCount = super.getItemCount()
+        val baseCount = super.itemCount
         return if (hasHeader) baseCount + 1 else baseCount
     }
 
@@ -183,13 +183,12 @@ class HotspotClientAdapter(
                     expandedMacs.remove(macKey)
                     clientHolder.dropdownView.visibility = View.GONE
                     clientHolder.ivArrow.animate().rotation(0f).setDuration(200L).start()
-                    clientHolder.tvName.text = client.displayName
                 } else {
                     expandedMacs.add(macKey)
                     clientHolder.dropdownView.visibility = View.VISIBLE
                     clientHolder.ivArrow.animate().rotation(180f).setDuration(200L).start()
-                    clientHolder.tvName.text = client.deviceName
                 }
+                clientHolder.tvName.text = if (expanded) client.displayName else client.deviceName
                 onClientClick(client)
             }
 

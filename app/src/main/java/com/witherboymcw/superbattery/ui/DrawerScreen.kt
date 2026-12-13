@@ -31,19 +31,19 @@ open class DrawerScreen(
     private val signMultiplier: Float
         get() = if (slideDirection == SlideDirection.FROM_RIGHT) 1f else -1f
 
-    val backCallback = object : OnBackPressedCallback(false) {
+    val backCallback = object : OnBackPressedCallback(enabled = false) {
         private var initialSize = 0f
 
         override fun handleOnBackStarted(backEvent: BackEventCompat) {
             val activity = activityRef ?: return
             val container = activity.findViewById<View>(containerId) ?: return
             onBackPreviewStarted(activity)
-            if (slideDirection == SlideDirection.FROM_TOP) {
-                initialSize = container.height.toFloat().takeIf { it > 0f }
+            initialSize = if (slideDirection == SlideDirection.FROM_TOP) {
+                container.height.toFloat().takeIf { it > 0f }
                     ?: activityRef?.resources?.displayMetrics?.heightPixels?.toFloat()
                     ?: Motion.FALLBACK_WIDTH
             } else {
-                initialSize = container.width.toFloat().takeIf { it > 0f } ?: Motion.FALLBACK_WIDTH
+                container.width.toFloat().takeIf { it > 0f } ?: Motion.FALLBACK_WIDTH
             }
         }
 
@@ -223,11 +223,9 @@ open class DrawerScreen(
     protected open fun onPostClose(activity: ComponentActivity) {}
 
     private fun resolveActionButton(activity: ComponentActivity): View? {
-        if (actionButtonId == null) return null
-        val byId = activity.findViewById<View>(actionButtonId)
-        if (byId != null) return byId
-        // If the host implements SettingsHost, fall back to its declared button
-        return (activity as? SettingsHost)?.settingsActionButton
+        actionButtonId ?: return null
+        return activity.findViewById<View>(actionButtonId)
+            ?: (activity as? SettingsHost)?.settingsActionButton
     }
 
     private fun animateActionButtonOnOpen(activity: ComponentActivity, duration: Long = 280L) {

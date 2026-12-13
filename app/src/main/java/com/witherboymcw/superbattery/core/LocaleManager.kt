@@ -52,11 +52,10 @@ object LocaleManager {
     )
 
     fun normalizeLanguageTag(tag: String?): String {
-        if (tag == null) return SupportedLanguage.SYSTEM.tag
-        val lowerTag = tag.lowercase()
-        if (lowerTag !in VALID_LANGS) return SupportedLanguage.SYSTEM.tag
-        if (lowerTag in BRAINROT_TAGS) return SupportedLanguage.BRAINROT.tag
+        val lowerTag = tag?.lowercase() ?: return SupportedLanguage.SYSTEM.tag
         return when (lowerTag) {
+            !in VALID_LANGS -> SupportedLanguage.SYSTEM.tag
+            in BRAINROT_TAGS -> SupportedLanguage.BRAINROT.tag
             "en", "en-us", "en-rus" -> SupportedLanguage.ENGLISH_US.tag
             "en-gb", "en-rgb" -> SupportedLanguage.ENGLISH_UK.tag
             "zh", "zh-cn", "zh-rcn", "zh-hans", "zh-hans-cn" -> SupportedLanguage.CHINESE_SIMPLIFIED.tag
@@ -115,14 +114,15 @@ object LocaleManager {
     fun getAppLocale(context: Context): Locale {
         val savedLang = AppPreferences.getAppLanguage(context)
         val normalized = normalizeLanguageTag(savedLang)
-        if (normalized == SupportedLanguage.SYSTEM.tag || normalized.isEmpty()) {
-            return when (getSystemPrimaryLanguage()) {
+        return if (normalized == SupportedLanguage.SYSTEM.tag || normalized.isEmpty()) {
+            when (getSystemPrimaryLanguage()) {
                 "vi" -> Locale.forLanguageTag(SupportedLanguage.VIETNAMESE.tag)
                 "zh" -> Locale.forLanguageTag(SupportedLanguage.CHINESE_SIMPLIFIED.tag)
                 else -> Locale.forLanguageTag(SupportedLanguage.ENGLISH_US.tag)
             }
+        } else {
+            Locale.forLanguageTag(normalized)
         }
-        return Locale.forLanguageTag(normalized)
     }
 
     fun getLocalizedContext(context: Context): Context {

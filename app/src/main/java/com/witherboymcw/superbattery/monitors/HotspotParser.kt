@@ -2,14 +2,17 @@ package com.witherboymcw.superbattery.monitors
 
 object HotspotParser {
     fun parseHostapdLine(line: String): Pair<String, String>? {
-        if (line.contains("AP-STA-CONNECTED")) {
-            val mac = line.substringAfter("AP-STA-CONNECTED").trim().substringBefore(" ")
-            if (mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) return Pair("CONNECTED", mac)
-        } else if (line.contains("AP-STA-DISCONNECTED")) {
-            val mac = line.substringAfter("AP-STA-DISCONNECTED").trim().substringBefore(" ")
-            if (mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) return Pair("DISCONNECTED", mac)
+        return when {
+            line.contains("AP-STA-CONNECTED") -> {
+                val mac = line.substringAfter("AP-STA-CONNECTED").trim().substringBefore(" ")
+                if (mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) Pair("CONNECTED", mac) else null
+            }
+            line.contains("AP-STA-DISCONNECTED") -> {
+                val mac = line.substringAfter("AP-STA-DISCONNECTED").trim().substringBefore(" ")
+                if (mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) Pair("DISCONNECTED", mac) else null
+            }
+            else -> null
         }
-        return null
     }
 
     fun parseDnsmasqLeaseLine(line: String): Triple<String, String, String>? {
@@ -17,7 +20,8 @@ object HotspotParser {
         if (line.matches(Regex("^[0-9]+\\s+([0-9a-fA-F:]+)\\s+([0-9.]+)\\s+(.+)\\s+(.+)$"))) {
             val parts = line.split("\\s+".toRegex())
             if (parts.size >= 4) {
-                return Triple(parts[1], parts[2], parts[3])
+                val (_, mac, ip, hostname) = parts
+                return Triple(mac, ip, hostname)
             }
         }
         return null
@@ -46,9 +50,7 @@ object HotspotParser {
         // 192.168.228.247 0x1 0x2 8e:23:55:4f:58:4a * wlan1
         val parts = line.trim().split("\\s+".toRegex())
         if (parts.size >= 6) {
-            val ip = parts[0]
-            val flags = parts[2]
-            val mac = parts[3]
+            val (ip, _, flags, mac) = parts
             val device = parts[5]
 
             if (flags != "0x0" && mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) {
@@ -64,8 +66,7 @@ object HotspotParser {
 
     fun parseDumpsysTetheringClients(line: String): List<Pair<String, String>> {
         return DUMPSYS_CLIENT_REGEX.findAll(line).map { match ->
-            val ip = match.groupValues[1]
-            val mac = match.groupValues[2]
+            val (ip, mac) = match.destructured
             Pair(mac, ip)
         }.toList()
     }
@@ -81,9 +82,8 @@ object HotspotParser {
 
     fun parseNetworkStackDhcpLine(line: String): Triple<String, String, String>? {
         val match = NETWORK_STACK_DHCP_REGEX.find(line) ?: return null
-        val mac = match.groupValues[1]
-        val ip = match.groupValues[2]
-        val rawHostname = match.groupValues[3].trim().replace("-", " ")
+        val (mac, ip, hostnameField) = match.destructured
+        val rawHostname = hostnameField.trim().replace("-", " ")
         val hostname = if (rawHostname.equals("null", ignoreCase = true) || rawHostname.isBlank()) {
             "Unknown Device"
         } else {

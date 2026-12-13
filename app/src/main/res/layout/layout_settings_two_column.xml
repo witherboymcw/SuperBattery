@@ -2,16 +2,11 @@
 <com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:viewBindingIgnore="true"
     android:id="@+id/settings_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:clickable="true"
     android:clipChildren="false"
-    android:focusable="true"
-    android:visibility="gone">
+    style="@style/SwipePanel">
     <!-- Bố cục 2 cột chia đôi cho chế độ xoay ngang (không có header bar chung ở trên) -->
     <LinearLayout
         android:layout_width="match_parent"

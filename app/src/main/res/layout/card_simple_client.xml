@@ -10,12 +10,8 @@
         android:id="@+id/header_hotspot_device"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?android:attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="16dp">
+        android:baselineAligned="false"
+        style="@style/SelectableCardRow">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -75,6 +71,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <RadioButton
@@ -120,6 +117,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center_vertical"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <EditText

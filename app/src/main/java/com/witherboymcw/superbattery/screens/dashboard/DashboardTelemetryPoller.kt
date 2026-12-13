@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 class DashboardTelemetryPoller(
     private val activity: ComponentActivity,
@@ -40,14 +41,14 @@ class DashboardTelemetryPoller(
             activity.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 refreshIntervalState.collectLatest { intervalMs ->
                     var deadline = SystemClock.elapsedRealtimeNanos()
-                    while (isActive) {
+                    while (this@repeatOnLifecycle.isActive) {
                         val period = DashboardPolling.periodNanos(intervalMs) {
                             RefreshRateAwareness.getCurrentRefreshRateHz(activity)
                         }
                         pollDashboard()
                         val now = SystemClock.elapsedRealtimeNanos()
                         deadline = DashboardPolling.nextDeadline(deadline, period, now)
-                        delay((deadline - now + 999_999L) / 1_000_000L)
+                        delay(((deadline - now + 999_999L) / 1_000_000L).milliseconds)
                     }
                 }
             }

@@ -5,8 +5,6 @@
     <string name="battery_details_widget_name">Battery Details</string>
     <string name="calendar_widget_name">Calendar</string>
     <string name="super_widget_name">Super Widget</string>
-    <string name="appwidget_text">EXAMPLE</string>
-    <string name="add_widget">Add widget</string>
     <string name="app_widget_description">Battery percentage and voltage</string>
     <string name="battery_details_widget_description">Battery temperature and connected devices</string>
     <string name="calendar_widget_description">Gregorian and Vietnamese lunar dates</string>
@@ -22,12 +20,7 @@
     <string name="critical_percent_message">Battery charge is %1$d%%</string>
     <string name="critical_temperature_title">Battery temperature is critical</string>
     <string name="critical_temperature_message">Battery temperature is %1$s</string>
-    <string name="notification_access_title">Hotspot counter access</string>
-    <string name="notification_access_disabled">Allow us to read system notifications to count clients.</string>
-    <string name="notification_access_enabled">Notification access enabled. The counter will now update.</string>
     <string name="grant_notification_access">Enable notification access</string>
-    <string name="manage_notification_access">🔑 Notification access</string>
-    <string name="notification_access_settings_unavailable">Could not open notification access settings on this device.</string>
     <string name="notification_listener_label">Super Battery client counter</string>
     <string name="dashboard_title">Dashboard</string>
     <string name="metric_battery">Battery</string>
@@ -38,8 +31,6 @@
     <string name="standby_solar_pattern">MMMM d, yyyy</string>
     <string name="standby_lunar_format">%2$s %1$s%3$s, %4$s</string>
     <string name="standby_leap_month">(Leap)</string>
-    <string name="network_upload">Upload</string>
-    <string name="network_download">Download</string>
     <string name="network_unavailable">Unavailable</string>
     <string name="voltage_title">Voltage</string>
     <string name="not_charging">Not Charging</string>
@@ -64,7 +55,6 @@
     <string name="update_every_second">1 second</string>
     <string name="update_every_two_seconds">2 seconds</string>
     <string name="use_super_battery_counter">Use Super Battery counter</string>
-    <string name="use_super_battery_counter_subtitle">Display battery percentage calculated by raw voltage instead of OS report</string>
     <string name="hardware_preferences">⚙️ Deep Preferences</string>
     <string name="hardware_preferences_subtitle">Only touch if you know what you\'re doing</string>
     <string name="dual_serial_cell_battery">Dual serial cell battery</string>
@@ -137,20 +127,13 @@
     <string name="perm_notification_access">Hotspot client reader</string>
     <string name="perm_phone_state">Mobile SIM state</string>
     <string name="perm_overlay">System overlay</string>
-    <string name="theme">Theme</string>
     <string name="theme_header">🎨 Theme</string>
     <string name="theme_subtitle">Customise app appearance and colour mode</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="thick_chin_header">📱 Thick Chin Fix</string>
     <string name="thick_chin_subtitle">Reduce bottom padding for devices with thick chins</string>
-    <string name="thick_chin_default">Default (16 dp)</string>
-    <string name="thick_chin_min_label">Level 0 (16 dp)</string>
-    <string name="thick_chin_max_label">Level 256 (0 dp)</string>
 
-    <string name="thick_chin_summary">Level %1$d/256 (Reduced: %2$s | Bottom: 0 dp - touching edge)</string>
-    <string name="thick_chin_summary_edge">Level %1$d/256 (Reduced: %2$s | Bottom: 0 dp - touching edge)</string>
-    <string name="thick_chin_edge">-%1$s (Edge)</string>
     <string name="assume_oled_header">🖥️ Assume OLED</string>
     <string name="assume_oled_subtitle">Automatic OLED screen detection</string>
     <string name="assume_oled_opt_none">Default (Auto)</string>
@@ -173,19 +156,12 @@
     <string name="status_allowed">Allowed</string>
     <string name="status_denied">Denied</string>
     <string name="status_offline">Offline</string>
-    <string name="hotspot_device_details">Device Details</string>
     <string name="hotspot_status_header">Access Status</string>
     <string name="hotspot_alias_header">Alias</string>
     <string name="hotspot_alias_hint">Enter alias…</string>
-    <string name="btn_rename">✏️ Rename</string>
     <string name="btn_remove_alias">🗑️ Remove Alias</string>
-    <string name="dialog_rename_title">Rename Device</string>
-    <string name="dialog_rename_message">Enter custom alias for %1$s:</string>
-    <string name="btn_save">Save</string>
     <string name="btn_cancel">Cancel</string>
     <string name="hotspot_root_required">Root permission required to change firewall rules</string>
-    <string name="mini_square">Mini Square</string>
-    <string name="author_name">WitherBoyMCW</string>
 
     <!-- Right-hand settings card summaries -->
     <string name="summary_battery_type_other">Empty</string>

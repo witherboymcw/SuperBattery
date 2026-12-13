@@ -128,8 +128,7 @@ object BatteryMath {
     }
 
     fun getSystemBatteryPercentage(batteryIntent: android.content.Intent?): Int {
-        if (batteryIntent == null) return 0
-        val level = batteryIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: return 0
         val scale = batteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
         return getSystemBatteryPercentage(level, scale)
     }
@@ -207,15 +206,15 @@ object BatteryMath {
             val mid = (low + high) ushr 1
             val vHigh = DISCHARGE_VOLTAGES[mid]
             val vLow = DISCHARGE_VOLTAGES[mid + 1]
-            if (voltageMv in vLow..vHigh) {
-                val pHigh = 100 - mid
-                val pLow = pHigh - 1
-                val ratio = (voltageMv - vLow).toFloat() / (vHigh - vLow)
-                return (pLow + ratio * (pHigh - pLow)).toInt()
-            } else if (voltageMv > vHigh) {
-                high = mid - 1
-            } else {
-                low = mid + 1
+            when {
+                voltageMv in vLow..vHigh -> {
+                    val pHigh = 100 - mid
+                    val pLow = pHigh - 1
+                    val ratio = (voltageMv - vLow).toFloat() / (vHigh - vLow)
+                    return (pLow + ratio * (pHigh - pLow)).toInt()
+                }
+                voltageMv > vHigh -> high = mid - 1
+                else -> low = mid + 1
             }
         }
         return 0

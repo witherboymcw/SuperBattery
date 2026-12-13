@@ -28,6 +28,7 @@
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
             android:gravity="center_vertical"
+            android:baselineAligned="false"
             android:orientation="horizontal"
             android:paddingStart="16dp"
             android:paddingTop="12dp"
@@ -102,6 +103,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="4dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <TextView
@@ -129,6 +131,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
                 android:gravity="center_vertical"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <RadioButton
@@ -168,6 +171,7 @@
                 android:layout_height="38dp"
                 android:layout_marginTop="4dp"
                 android:gravity="center_vertical"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <RadioButton

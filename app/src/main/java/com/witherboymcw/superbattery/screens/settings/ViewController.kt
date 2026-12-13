@@ -243,7 +243,7 @@ internal class SettingsViewController : DrawerScreen(
                 // Keep the separate Battery Type card in sync, even in the two-column layout.
                 activity.findViewById<RadioGroup>(R.id.battery_type_radio_group)?.check(option.radioId)
                 activity.findViewById<TextView>(R.id.selected_battery_type_text)?.setText(option.summaryRes)
-                AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, true)
+                AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, enabled = true)
                 syncOvervoltageWarning(activity)
             }
             overvoltageSetup = setup
@@ -277,7 +277,7 @@ internal class SettingsViewController : DrawerScreen(
                     onCheckedChange = { enabled ->
                         if (enabled && !AppPreferences.isKnownBatteryType(AppPreferences.getBatteryType(activity))) {
                             // Leave it off throughout the wizard, including Back and outside-tap cancellation.
-                            AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, false)
+                            AppPreferences.setDiscordNotifyOvervoltagedBatteryEnabled(activity, enabled = false)
                             syncOvervoltageWarning(activity)
                             setup.showBatteryTypePicker()
                         } else {

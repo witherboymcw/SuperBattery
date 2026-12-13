@@ -53,18 +53,21 @@ class BatteryMonitorService : Service() {
         if (!AppPreferences.isRootOverrideSystemBatteryEnabled(app)) {
             DiscordWebhookHelper.onBatteryInfo(app, info)
         }
-        if (info.voltageMv in 1..LOW_VOLTAGE_MV && !info.isCharging) {
-            if (DiscordWebhookHelper.handlesLocalAlert(app, info, DiscordBatteryWarning.CRITICAL)) {
-                LowVoltageNotification.suppressForDiscord(app)
-            } else {
-                LowVoltageNotification.send(app, info.voltageMv)
+        when {
+            info.voltageMv in 1..LOW_VOLTAGE_MV && !info.isCharging -> {
+                if (DiscordWebhookHelper.handlesLocalAlert(app, info, DiscordBatteryWarning.CRITICAL)) {
+                    LowVoltageNotification.suppressForDiscord(app)
+                } else {
+                    LowVoltageNotification.send(app, info.voltageMv)
+                }
             }
-        } else if (info.voltageMv >= RECOVERY_MV || info.isCharging) {
-            LowVoltageNotification.clearAlertState(app)
+            info.voltageMv >= RECOVERY_MV || info.isCharging -> {
+                LowVoltageNotification.clearAlertState(app)
+            }
         }
         app.sendBroadcast(Intent(app, BatteryWidget::class.java).apply {
             action = BatteryWidget.ACTION_AUTO_UPDATE
-            setPackage(app.packageName)
+            `package` = app.packageName
         })
     }
 
