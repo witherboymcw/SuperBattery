@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Build
+import android.util.Log
 import android.view.RoundedCorner
 import android.view.View
 import androidx.core.view.WindowInsetsCompat
@@ -94,9 +95,9 @@ object CornerAwareness {
 
             val windowTouches = checkWindowScreenTouches(currentBounds, maxBounds)
 
-            val headerView = activity.findViewById<View>(R.id.home_header_container)
-                ?: activity.findViewById<View>(R.id.dashboard_title)
-            if (headerView != null && headerView.isAttachedToWindow && headerView.width > 0) {
+            val headerView: View? = activity.findViewById(R.id.home_header_container)
+                ?: activity.findViewById(R.id.dashboard_title)
+            if ((headerView != null && headerView.isAttachedToWindow && headerView.width > 0)) {
                 val loc = IntArray(2)
                 headerView.getLocationOnScreen(loc)
                 val (headerLeft, headerTop) = loc
@@ -106,10 +107,10 @@ object CornerAwareness {
                 val tolerance = 2
                 val viewRotation = (headerView.rotation % 360f + 360f) % 360f
 
-                val touchesTopEdgeLine = when {
-                    viewRotation in 45f..135f -> headerLeft <= (maxBounds.left + tolerance)
-                    viewRotation in 135f..225f -> headerBottom >= (maxBounds.bottom - tolerance)
-                    viewRotation in 225f..315f -> headerRight >= (maxBounds.right - tolerance)
+                val touchesTopEdgeLine = when (viewRotation) {
+                    in 45f..135f -> headerLeft <= (maxBounds.left + tolerance)
+                    in 135f..225f -> headerBottom >= (maxBounds.bottom - tolerance)
+                    in 225f..315f -> headerRight >= (maxBounds.right - tolerance)
                     else -> headerTop <= (maxBounds.top + tolerance)
                 }
 
@@ -120,7 +121,7 @@ object CornerAwareness {
 
             windowTouches
         } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to calculate screen touches", e)
+            Log.w(TAG, "Failed to calculate screen touches", e)
             WindowTouches(touchesTopEdge = true, touchesBottomLeft = true, touchesBottomRight = true)
         }
     }
@@ -135,7 +136,7 @@ object CornerAwareness {
         val radius = try {
             insets.toWindowInsets()?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius
         } catch (e: RuntimeException) {
-            android.util.Log.w(TAG, "Cannot read rounded corner insets", e)
+            Log.w(TAG, "Cannot read rounded corner insets", e)
             null
         }
         return radiusForScreenCorner(radius, density)

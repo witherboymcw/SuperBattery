@@ -6,6 +6,7 @@ import com.witherboymcw.superbattery.settings.AppPreferences
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import org.mockito.ArgumentMatchers
 import org.mockito.Mockito.*
 
 class HotspotManagerTest {
@@ -31,10 +32,10 @@ class HotspotManagerTest {
         `when`(appContext.getSharedPreferences("hotspot_manager_prefs", Context.MODE_PRIVATE)).thenReturn(prefs)
         
         `when`(prefs.edit()).thenReturn(editor)
-        `when`(editor.putString(anyString(), org.mockito.ArgumentMatchers.any())).thenReturn(editor)
+        `when`(editor.putString(anyString(), ArgumentMatchers.any())).thenReturn(editor)
         `when`(editor.putBoolean(anyString(), anyBoolean())).thenReturn(editor)
         `when`(editor.apply()).then {}
-        `when`(prefs.getString(anyString(), org.mockito.ArgumentMatchers.nullable(String::class.java))).thenReturn(null)
+        `when`(prefs.getString(anyString(), ArgumentMatchers.nullable(String::class.java))).thenReturn(null)
         `when`(prefs.getBoolean(AppPreferences.KEY_ROOT_HOTSPOT_MONITOR, false)).thenReturn(true)
         
         // Clear static state for isolation

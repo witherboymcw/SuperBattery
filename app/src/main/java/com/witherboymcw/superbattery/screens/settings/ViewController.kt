@@ -12,6 +12,7 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
+import com.witherboymcw.superbattery.settings.optionCards
 import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
 import com.witherboymcw.superbattery.awareness.ChinAwareness
 import com.witherboymcw.superbattery.awareness.NotchAwareness
@@ -36,6 +37,7 @@ import com.witherboymcw.superbattery.cards.OptionCardHeader
 import com.witherboymcw.superbattery.ui.SettingsHost
 import com.witherboymcw.superbattery.cards.SimpleOptionCard
 import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
+import kotlin.math.abs
 
 internal class SettingsViewController : DrawerScreen(
     containerId = R.id.settings_container,
@@ -118,7 +120,7 @@ internal class SettingsViewController : DrawerScreen(
                 } else {
                     swipeContainer.animate()?.cancel()
                     val widthVal = swipeContainer.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                    val remainingDistance = kotlin.math.abs(swipeContainer.translationX)
+                    val remainingDistance = abs(swipeContainer.translationX)
                     val ratio = (remainingDistance / widthVal).coerceIn(0f, 1f)
                     val duration = (ratio * 250L).toLong().coerceIn(100L, 250L)
 
@@ -157,7 +159,7 @@ internal class SettingsViewController : DrawerScreen(
         }
 
         // Setup single-choice cards data-driven
-        com.witherboymcw.superbattery.settings.optionCards.forEach { spec ->
+        optionCards.forEach { spec ->
             bindOptionCard(activity, savedInstanceState, spec)
         }
         
@@ -379,11 +381,11 @@ internal class SettingsViewController : DrawerScreen(
             AppPreferences.isDiscordNotifyOvervoltagedBatteryEnabled(activity),
         )
         SimpleCheckboxCard.updateSummary(
-            activity.findViewById<TextView>(R.id.selected_discord_warnings_text),
+            activity.findViewById(R.id.selected_discord_warnings_text),
             listOf(
-                activity.findViewById<CheckBox>(R.id.cb_discord_notify_low_battery),
-                activity.findViewById<CheckBox>(R.id.cb_discord_notify_full_battery),
-                activity.findViewById<CheckBox>(R.id.cb_discord_notify_overheated_battery),
+                activity.findViewById(R.id.cb_discord_notify_low_battery),
+                activity.findViewById(R.id.cb_discord_notify_full_battery),
+                activity.findViewById(R.id.cb_discord_notify_overheated_battery),
                 overvoltage,
             ),
             R.string.summary_discord_warnings,

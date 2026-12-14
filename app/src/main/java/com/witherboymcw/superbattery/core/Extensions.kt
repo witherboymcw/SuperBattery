@@ -26,11 +26,9 @@ fun View.dp(value: Float): Float {
     )
 }
 
-fun View.dp(value: Int): Float = dp(value.toFloat())
-
 fun Context.getDisplayRotationCompat(): Int {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        display?.rotation ?: Surface.ROTATION_0
+        display.rotation
     } else {
         @Suppress("DEPRECATION")
         (getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay?.rotation ?: Surface.ROTATION_0

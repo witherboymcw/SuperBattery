@@ -156,9 +156,9 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
                     for (j in 0 until scrollContent.childCount) {
                         val card = scrollContent.getChildAt(j)
                         val lp = card.layoutParams as? MarginLayoutParams
-                        if (lp != null && lp.rightMargin != reductionPx) {
-                            lp.rightMargin = reductionPx
-                            card.layoutParams = lp
+                        lp?.takeIf { it.rightMargin != reductionPx }?.let { params ->
+                            params.rightMargin = reductionPx
+                            card.layoutParams = params
                         }
 
                         card.getLocationOnScreen(tempCardLoc)
@@ -179,9 +179,9 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
                         val hotspotTitle: View? = card.findViewById(R.id.tv_hotspot_title)
                         if (hotspotTitle != null) continue
                         val lp = card.layoutParams as? MarginLayoutParams
-                        if (lp != null && lp.rightMargin != reductionPx) {
-                            lp.rightMargin = reductionPx
-                            card.layoutParams = lp
+                        lp?.takeIf { it.rightMargin != reductionPx }?.let { params ->
+                            params.rightMargin = reductionPx
+                            card.layoutParams = params
                         }
 
                         card.getLocationOnScreen(tempCardLoc)
@@ -202,8 +202,7 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
 
     private fun resetAllChildTranslations(viewGroup: ViewGroup) {
         for (i in 0 until viewGroup.childCount) {
-            val child = viewGroup.getChildAt(i)
-            when (child) {
+            when (val child = viewGroup.getChildAt(i)) {
                 is ScrollView, is NestedScrollView -> {
                     val scrollContent = child.getChildAt(0) as? ViewGroup ?: continue
                     for (j in 0 until scrollContent.childCount) {
@@ -211,9 +210,9 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
                         if (card.id == R.id.tv_settings_title || card.id == R.id.tv_hotspot_title) continue
                         card.translationX = 0f
                         val lp = card.layoutParams as? MarginLayoutParams
-                        if (lp != null && lp.rightMargin != 0) {
-                            lp.rightMargin = 0
-                            card.layoutParams = lp
+                        lp?.takeIf { it.rightMargin != 0 }?.let { params ->
+                            params.rightMargin = 0
+                            card.layoutParams = params
                         }
                     }
                 }

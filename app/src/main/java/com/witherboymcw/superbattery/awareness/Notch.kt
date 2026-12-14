@@ -12,6 +12,7 @@ import androidx.core.view.doOnNextLayout
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.core.dp
+import com.witherboymcw.superbattery.settings.AppPreferences
 
 typealias CutoutInfo = NotchGeometry.CutoutInfo
 
@@ -68,7 +69,7 @@ object NotchAwareness {
         val dashboardTitle = activity.findViewById<TextView>(R.id.dashboard_title) ?: return
 
         if (!dashboardTitle.isShown) return
-        if (homeHeader.width <= 0 || dashboardTitle.width <= 0) {
+        if ((homeHeader.width <= 0 || dashboardTitle.width <= 0)) {
             dashboardTitle.doOnNextLayout { if (it.width > 0) updateHomeHeaderLayout(activity) }
             return
         }
@@ -163,7 +164,7 @@ object NotchAwareness {
         val context = hostView.context
         val rect = getNotchRect(context, hostView, sharedTempRect) ?: return
 
-        if (com.witherboymcw.superbattery.settings.AppPreferences.getNotchCustomMode(context, MODE_SYSTEM) == MODE_FORCE) {
+        if (AppPreferences.getNotchCustomMode(context, MODE_SYSTEM) == MODE_FORCE) {
             val cornerRadius = minOf(rect.width(), rect.height()) / 2f
             canvas.drawRoundRect(rect, cornerRadius, cornerRadius, notchPaint)
         }

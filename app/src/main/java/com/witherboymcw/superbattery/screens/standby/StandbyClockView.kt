@@ -159,7 +159,7 @@ class StandbyClockView @JvmOverloads constructor(
             interpolator = DecelerateInterpolator()
             addUpdateListener { anim ->
                 val progress: Float? = anim.animatedValue as? Float
-                if (progress != null) animProgress = progress
+                progress?.let { animProgress = it }
                 invalidate()
             }
             start()

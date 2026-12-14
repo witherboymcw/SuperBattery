@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.SeekBar
 import android.widget.TextView
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.cards.SimpleSeekbarCard
@@ -30,7 +31,7 @@ object BackgroundUpdateInterval {
             dropdown?.visibility = View.GONE
             val controls = dropdown?.findViewById<View>(R.id.seekbar_controls)
             if (controls != null) {
-                val seekBar = controls.findViewById<android.widget.SeekBar>(R.id.card_simple_seekbar_seekbar)
+                val seekBar = controls.findViewById<SeekBar>(R.id.card_simple_seekbar_seekbar)
                 seekBar?.progress = 0
             }
             valueText?.text = format(0)

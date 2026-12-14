@@ -34,11 +34,12 @@ class BatteryWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         val action = intent.action
 
-        if (action == ACTION_MANUAL_REFRESH ||
-            action == ACTION_AUTO_UPDATE ||
-            action == Intent.ACTION_POWER_CONNECTED ||
-            action == Intent.ACTION_POWER_DISCONNECTED ||
-            action == Intent.ACTION_SCREEN_ON
+        if (
+            (action == ACTION_MANUAL_REFRESH ||
+                action == ACTION_AUTO_UPDATE ||
+                action == Intent.ACTION_POWER_CONNECTED ||
+                action == Intent.ACTION_POWER_DISCONNECTED ||
+                action == Intent.ACTION_SCREEN_ON)
         ) {
             if (action == ACTION_MANUAL_REFRESH) {
                 handleWidgetTap(context)

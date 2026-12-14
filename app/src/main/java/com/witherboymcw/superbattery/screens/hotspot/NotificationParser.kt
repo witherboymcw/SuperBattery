@@ -1,5 +1,6 @@
 package com.witherboymcw.superbattery.screens.hotspot
 
+import android.util.Log
 import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState
 
 /**
@@ -74,7 +75,7 @@ object HotspotNotificationParser {
                 try {
                     regex.containsMatchIn(notificationTitle)
                 } catch (e: Exception) {
-                    android.util.Log.w(TAG, "Failed to match notification title with rule ${rule.oem}", e)
+                    Log.w(TAG, "Failed to match notification title with rule ${rule.oem}", e)
                     notificationTitle.contains("hotspot", ignoreCase = true) ||
                             notificationTitle.contains("tethering", ignoreCase = true) ||
                             notificationTitle.contains("chia sẻ", ignoreCase = true) ||

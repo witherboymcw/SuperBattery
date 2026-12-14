@@ -9,6 +9,7 @@ import com.witherboymcw.superbattery.screens.hotspot.HotspotViewController
 import com.witherboymcw.superbattery.screens.settings.SettingsViewController
 import com.witherboymcw.superbattery.screens.standby.StandbyViewController
 import com.witherboymcw.superbattery.ui.Motion
+import kotlin.math.abs
 
 /**
  * Helper responsible for orchestrating DashboardLayout swipe gestures
@@ -90,7 +91,7 @@ internal object DrawerNavigationHelper {
                             val containerSettings = activity.findViewById<View>(R.id.settings_container)
                             settingsViewController.isOpen = false
                             containerSettings?.animate()?.cancel()
-                            val remainingDistance = kotlin.math.abs(screenWidth - (containerSettings?.translationX ?: screenWidth))
+                            val remainingDistance = abs(screenWidth - (containerSettings?.translationX ?: screenWidth))
                             val ratio = (remainingDistance / screenWidth).coerceIn(0f, 1f)
                             val duration = (ratio * 250L).toLong().coerceIn(100L, 250L)
                             containerSettings?.animate()
@@ -116,7 +117,7 @@ internal object DrawerNavigationHelper {
                             val containerHotspot = activity.findViewById<View>(R.id.hotspot_container)
                             hotspotViewController.isOpen = false
                             containerHotspot?.animate()?.cancel()
-                            val remainingDistance = kotlin.math.abs(-screenWidth - (containerHotspot?.translationX ?: -screenWidth))
+                            val remainingDistance = abs(-screenWidth - (containerHotspot?.translationX ?: -screenWidth))
                             val ratio = (remainingDistance / screenWidth).coerceIn(0f, 1f)
                             val duration = (ratio * 250L).toLong().coerceIn(100L, 250L)
                             containerHotspot?.animate()
@@ -135,7 +136,7 @@ internal object DrawerNavigationHelper {
                             val containerStandby = activity.findViewById<View>(R.id.standby_container)
                             standbyViewController.isOpen = false
                             containerStandby?.animate()?.cancel()
-                            val remainingDistance = kotlin.math.abs(-screenHeight - (containerStandby?.translationY ?: -screenHeight))
+                            val remainingDistance = abs(-screenHeight - (containerStandby?.translationY ?: -screenHeight))
                             val ratio = (remainingDistance / screenHeight).coerceIn(0f, 1f)
                             val duration = (ratio * 250L).toLong().coerceIn(100L, 250L)
                             containerStandby?.animate()

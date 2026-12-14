@@ -18,6 +18,7 @@ import com.witherboymcw.superbattery.ui.OledThemeAllInOne
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout
 import com.witherboymcw.superbattery.awareness.NotchAwareness
+import com.witherboymcw.superbattery.utils.Formatters
 
 class HotspotClientDiffCallback : DiffUtil.ItemCallback<HotspotClient>() {
     override fun areItemsTheSame(oldItem: HotspotClient, newItem: HotspotClient): Boolean {
@@ -138,8 +139,8 @@ class HotspotClientAdapter(
             clientHolder.tvName.text = if (isExpanded) client.deviceName else client.displayName
 
             clientHolder.tvIp.text = context.getString(R.string.hotspot_ip_address, client.ipAddress)
-            clientHolder.tvData.text = context.getString(R.string.hotspot_data_used, com.witherboymcw.superbattery.utils.Formatters.formatByteSize(client.totalDataBytes))
-            clientHolder.tvTime.text = context.getString(R.string.hotspot_connected_time, com.witherboymcw.superbattery.utils.Formatters.formatConnectedTime(context, client.lastConnectedTimeMs, client.isCurrentlyOnline))
+            clientHolder.tvData.text = context.getString(R.string.hotspot_data_used, Formatters.formatByteSize(client.totalDataBytes))
+            clientHolder.tvTime.text = context.getString(R.string.hotspot_connected_time, Formatters.formatConnectedTime(context, client.lastConnectedTimeMs, client.isCurrentlyOnline))
 
             if (client.isDenied) {
                 clientHolder.radioDenied.isChecked = true
@@ -198,7 +199,7 @@ class HotspotClientAdapter(
 
     private fun ClientViewHolder.bindTextWatcher(client: HotspotClient) {
         textWatcher?.let { etAlias.removeTextChangedListener(it) }
-        textWatcher = com.witherboymcw.superbattery.utils.Formatters.bindAliasTextWatcher(
+        textWatcher = Formatters.bindAliasTextWatcher(
             etAlias = etAlias,
             btnRemoveAlias = btnRemoveAlias,
             deviceName = client.deviceName,

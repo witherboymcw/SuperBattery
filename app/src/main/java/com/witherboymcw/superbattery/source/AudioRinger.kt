@@ -26,7 +26,7 @@ class AudioRinger {
 
     fun toggleRingerMode(context: Context): ToggleResult {
         return try {
-            val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            val audio = (context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager)
                 ?: return ToggleResult(AudioManager.RINGER_MODE_NORMAL)
             val target = when (audio.ringerMode) {
                 AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE

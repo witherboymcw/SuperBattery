@@ -27,7 +27,7 @@ internal object VietnameseLunarCalendar {
 
     @Synchronized
     fun fromSolar(day: Int, month: Int, year: Int): LunarDate {
-        if (day == cachedSolarDay && month == cachedSolarMonth && year == cachedSolarYear) {
+        if ((day == cachedSolarDay && month == cachedSolarMonth && year == cachedSolarYear)) {
             cachedLunarDate?.let { return it }
         }
         val date = computeFromSolar(day, month, year)
@@ -149,7 +149,7 @@ internal object VietnameseLunarCalendar {
 
     private fun leapMonthOffset(month11: Int): Int {
         val k = ((month11 - 2415021.076998695) / SYNODIC_MONTH + 0.5).toInt()
-        var lastArc = 0
+        var lastArc: Int
         var i = 1
         var arc = sunLongitude(newMoonDay(k + i))
         do {

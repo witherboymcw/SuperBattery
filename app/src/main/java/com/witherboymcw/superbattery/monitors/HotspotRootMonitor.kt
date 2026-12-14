@@ -7,6 +7,10 @@ import android.content.IntentFilter
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.witherboymcw.superbattery.screens.hotspot.HotspotManager
+import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener
+import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState
+import com.witherboymcw.superbattery.settings.AppPreferences
+import com.witherboymcw.superbattery.widgets.BatteryWidget
 import kotlinx.coroutines.*
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -46,23 +50,23 @@ object HotspotRootMonitor {
     private fun updateNotificationListenerState(isEnabled: Boolean) {
         val ctx = appContext ?: return
         val changed = if (!isEnabled) {
-            com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.setCurrentStatus(
+            HotspotNotificationListener.setCurrentStatus(
                 ctx,
-                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.OFF,
+                HotspotState.OFF,
             )
         } else {
             val count = HotspotManager.getActiveClientCount()
             val state = if (count > 0) {
-                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.OnConnected(count)
+                HotspotState.OnConnected(count)
             } else {
-                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.OnEmpty
+                HotspotState.OnEmpty
             }
-            com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.setCurrentStatus(ctx, state)
+            HotspotNotificationListener.setCurrentStatus(ctx, state)
         }
         // Scanning clients is independent of periodic widget refreshes.
         // A real hotspot status/count change is still an event-driven refresh.
         if (changed) {
-            com.witherboymcw.superbattery.widgets.BatteryWidget.updateAllWidgets(ctx)
+            BatteryWidget.updateAllWidgets(ctx)
         }
     }
 
@@ -73,7 +77,7 @@ object HotspotRootMonitor {
 
     fun evaluateSettings() {
         val ctx = appContext ?: return
-        val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(ctx)
+        val isRootEnabled = AppPreferences.isRootHotspotMonitorEnabled(ctx)
 
         if (isRootEnabled) {
             if (!isRegistered) {

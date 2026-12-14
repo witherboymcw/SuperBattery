@@ -22,7 +22,10 @@ import com.witherboymcw.superbattery.awareness.NotchAwareness
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
 import com.witherboymcw.superbattery.ui.OledThemeAllInOne
+import com.witherboymcw.superbattery.utils.Formatters
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -33,7 +36,7 @@ internal class HotspotViewController : DrawerScreen(
     private var selectedDeviceMac: String? = null
     private var activeDetailTextWatcher: TextWatcher? = null
     private var boundDetailMac: String? = null
-    private var clientsJob: kotlinx.coroutines.Job? = null
+    private var clientsJob: Job? = null
 
     override fun onPostOpen(activity: ComponentActivity) {
         (activity as? MainActivity)?.let {
@@ -77,7 +80,7 @@ internal class HotspotViewController : DrawerScreen(
                 } else {
                     swipeContainer.animate()?.cancel()
                     val widthVal = swipeContainer.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                    val remainingDistance = kotlin.math.abs(swipeContainer.translationX)
+                    val remainingDistance = abs(swipeContainer.translationX)
                     val ratio = (remainingDistance / widthVal).coerceIn(0f, 1f)
                     val duration = (ratio * 250L).toLong().coerceIn(100L, 250L)
 
@@ -179,11 +182,11 @@ internal class HotspotViewController : DrawerScreen(
         detailIp?.text = activity.getString(R.string.hotspot_ip_address, client.ipAddress)
         detailData?.text = activity.getString(
             R.string.hotspot_data_used,
-            com.witherboymcw.superbattery.utils.Formatters.formatByteSize(client.totalDataBytes),
+            Formatters.formatByteSize(client.totalDataBytes),
         )
         detailTime?.text = activity.getString(
             R.string.hotspot_connected_time,
-            com.witherboymcw.superbattery.utils.Formatters.formatConnectedTime(
+            Formatters.formatConnectedTime(
                 activity,
                 client.lastConnectedTimeMs,
                 client.isCurrentlyOnline,
@@ -233,7 +236,7 @@ internal class HotspotViewController : DrawerScreen(
         activeDetailTextWatcher?.let { detailEtAlias?.removeTextChangedListener(it) }
 
         if (detailEtAlias != null && detailBtnRemoveAlias != null) {
-            activeDetailTextWatcher = com.witherboymcw.superbattery.utils.Formatters.bindAliasTextWatcher(
+            activeDetailTextWatcher = Formatters.bindAliasTextWatcher(
                 etAlias = detailEtAlias,
                 btnRemoveAlias = detailBtnRemoveAlias,
                 deviceName = client.deviceName,

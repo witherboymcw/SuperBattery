@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.monitors.DeviceConnectionCounter
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
@@ -76,6 +77,6 @@ class BatteryDetailsWidget : AppWidgetProvider() {
         }
 
         internal fun temperatureColor(tempCelsius: Float): Int =
-            com.witherboymcw.superbattery.core.MetricColors.getTemperatureColor(tempCelsius)
+            MetricColors.getTemperatureColor(tempCelsius)
     }
 }

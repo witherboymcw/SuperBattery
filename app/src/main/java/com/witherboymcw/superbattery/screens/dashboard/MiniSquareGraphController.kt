@@ -2,7 +2,6 @@ package com.witherboymcw.superbattery.screens.dashboard
 
 import android.app.Activity
 import android.graphics.Color
-import android.view.View
 import androidx.core.view.isVisible
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
@@ -98,7 +97,6 @@ class MiniSquareGraphController(
     fun applyGraphBackgrounds(theme: String) {
         val isOled = theme == OledThemeAllInOne.OPTION_OLED
         OledThemeAllInOne.applyGraphTheme(
-            activity,
             dashboardViews.voltageGraph,
             dashboardViews.ramGraph,
             dashboardViews.tempGraph,

@@ -2,9 +2,14 @@ package com.witherboymcw.superbattery.awareness
 
 import android.content.Context
 import android.os.BatteryManager
+import android.os.Build
 import android.os.SystemClock
+import com.witherboymcw.superbattery.core.MetricColors
+import com.witherboymcw.superbattery.monitors.BatteryInfo
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.source.BatteryMonitor
+import java.util.ArrayDeque
+import kotlin.math.abs
 
 data class BatteryPowerInfo(
     val isCharging: Boolean,
@@ -23,8 +28,8 @@ fun computeBatteryPowerInfo(
     if (voltageMv <= 0) return null
     if (rawCurrent == Int.MIN_VALUE) return null
 
-    var currentUa = kotlin.math.abs(rawCurrent).toFloat()
-    if (currentUa in 1.0f..25_000.0f) {
+    var currentUa = abs(rawCurrent).toFloat()
+    if ((currentUa in 1.0f..25_000.0f)) {
         currentUa *= 1000f
     }
 
@@ -57,7 +62,7 @@ fun computeBatteryPowerInfo(
 fun getBatteryPowerInfo(
     context: Context,
     isDualCell: Boolean = SettingsHelper.isDualCellBattery(context),
-    batteryInfoOverride: com.witherboymcw.superbattery.monitors.BatteryInfo? = null,
+    batteryInfoOverride: BatteryInfo? = null,
 ): BatteryPowerInfo? {
     val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager ?: return null
     val batteryInfo = batteryInfoOverride
@@ -71,7 +76,7 @@ fun getBatteryPowerInfo(
         rawCurrent = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE)
     }
 
-    val isSamsung = android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+    val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
     return computeBatteryPowerInfo(
         isPluggedCharging = isPluggedCharging,
         voltageMv = voltageMv,
@@ -98,7 +103,7 @@ object BatteryMath {
 
     private const val WINDOW_60S_MS = 60_000L
     private class VoltageSample(val voltageMv: Int, var timestampMs: Long)
-    private val voltageHistoryBuffer = java.util.ArrayDeque<VoltageSample>()
+    private val voltageHistoryBuffer = ArrayDeque<VoltageSample>()
 
     fun getSystemBatteryPercentage(level: Int, scale: Int): Int {
         return if (level >= 0 && scale > 0) {
@@ -174,5 +179,5 @@ object BatteryMath {
         return 0
     }
 
-    fun percentageColor(percent: Int): Int = com.witherboymcw.superbattery.core.MetricColors.getBatteryStatusColor(percent)
+    fun percentageColor(percent: Int): Int = MetricColors.getBatteryStatusColor(percent)
 }

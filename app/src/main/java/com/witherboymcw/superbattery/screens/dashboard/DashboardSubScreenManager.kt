@@ -3,16 +3,21 @@ package com.witherboymcw.superbattery.screens.dashboard
 import android.os.Bundle
 import android.content.Intent
 import android.provider.Settings
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.ScrollView
 import android.widget.Toast
+import androidx.asynclayoutinflater.view.AsyncLayoutInflater
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import com.witherboymcw.superbattery.MainActivity
@@ -24,7 +29,10 @@ import com.witherboymcw.superbattery.awareness.NotchAwareness
 import com.witherboymcw.superbattery.screens.hotspot.HotspotViewController
 import com.witherboymcw.superbattery.screens.settings.SettingsViewController
 import com.witherboymcw.superbattery.screens.standby.StandbyViewController
+import com.witherboymcw.superbattery.settings.AppPreferences
+import com.witherboymcw.superbattery.settings.SettingsSection
 import com.witherboymcw.superbattery.ui.OledThemeAllInOne
+import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
 import com.witherboymcw.superbattery.utils.DrawerNavigationHelper
 import com.witherboymcw.superbattery.widgets.BatteryWidget
 import kotlinx.coroutines.CancellationException
@@ -97,11 +105,11 @@ internal class DashboardSubScreenManager(
         settingsViewController.unbind()
         hotspotViewController.unbind()
         standbyViewController.unbind()
-        (activity.findViewById<View>(R.id.settings_container) as? com.witherboymcw.superbattery.ui.SwipeBackFrameLayout)
+        (activity.findViewById<View>(R.id.settings_container) as? SwipeBackFrameLayout)
             ?.swipeListener = null
-        (activity.findViewById<View>(R.id.hotspot_container) as? com.witherboymcw.superbattery.ui.SwipeBackFrameLayout)
+        (activity.findViewById<View>(R.id.hotspot_container) as? SwipeBackFrameLayout)
             ?.swipeListener = null
-        (activity.findViewById<View>(R.id.standby_container) as? com.witherboymcw.superbattery.ui.SwipeBackFrameLayout)
+        (activity.findViewById<View>(R.id.standby_container) as? SwipeBackFrameLayout)
             ?.swipeListener = null
         activity.notchOverlayEditor.dismiss()
     }
@@ -130,7 +138,7 @@ internal class DashboardSubScreenManager(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            android.util.Log.w(TAG, "Failed to observe window layout changes", error)
+            Log.w(TAG, "Failed to observe window layout changes", error)
         }
     }
 
@@ -150,7 +158,7 @@ internal class DashboardSubScreenManager(
 
     private fun loadRefreshInterval() {
         activity.refreshIntervalMs =
-            com.witherboymcw.superbattery.settings.AppPreferences.getRefreshIntervalMs(activity)
+            AppPreferences.getRefreshIntervalMs(activity)
     }
 
     fun bindLayout() {
@@ -260,7 +268,7 @@ internal class DashboardSubScreenManager(
             activity.window.decorView.post {
                 if (isCurrentRoot()) {
                     val layoutRes = if (isMiniSquare) R.layout.layout_settings_single_column else R.layout.layout_settings
-                    androidx.asynclayoutinflater.view.AsyncLayoutInflater(activity)
+                    AsyncLayoutInflater(activity)
                         .inflate(layoutRes, rootContainer) { view, _, _ ->
                             if (isCurrentRoot()) {
                                 rootContainer.addView(view)
@@ -292,7 +300,7 @@ internal class DashboardSubScreenManager(
             activity.window.decorView.post {
                 if (isCurrentRoot()) {
                     val layoutRes = if (isMiniSquare) R.layout.layout_hotspot_single_column else R.layout.layout_hotspot
-                    androidx.asynclayoutinflater.view.AsyncLayoutInflater(activity)
+                    AsyncLayoutInflater(activity)
                         .inflate(layoutRes, rootContainer) { view, _, _ ->
                             if (isCurrentRoot()) {
                                 rootContainer.addView(view)
@@ -320,7 +328,7 @@ internal class DashboardSubScreenManager(
         } else {
             activity.window.decorView.post {
                 if (isCurrentRoot()) {
-                    androidx.asynclayoutinflater.view.AsyncLayoutInflater(activity)
+                    AsyncLayoutInflater(activity)
                         .inflate(R.layout.layout_standby, rootContainer) { view, _, _ ->
                             if (isCurrentRoot()) {
                                 rootContainer.addView(view)
@@ -353,22 +361,22 @@ internal class DashboardSubScreenManager(
             outState.putBoolean(KEY_STANDBY_OPEN, true)
         }
 
-        com.witherboymcw.superbattery.settings.SettingsSection.entries.forEach { section ->
+        SettingsSection.entries.forEach { section ->
             if (activity.findViewById<View>(section.dropdownId)?.isVisible == true) {
                 outState.putBoolean(section.stateKey, true)
             }
         }
-        val scrollView = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_view)
+        val scrollView = activity.findViewById<ScrollView>(R.id.settings_scroll_view)
             ?: activity.findViewById(R.id.settings_scroll_left)
         outState.putInt(SettingsViewController.KEY_SETTINGS_SCROLL_Y, scrollView.scrollY)
-        val rightScrollView = activity.findViewById<android.widget.ScrollView>(R.id.settings_scroll_right)
+        val rightScrollView = activity.findViewById<ScrollView>(R.id.settings_scroll_right)
         rightScrollView?.let {
             outState.putInt(SettingsViewController.KEY_SETTINGS_SCROLL_RIGHT_Y, it.scrollY)
         }
         val hotspotRecyclerView =
-            activity.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.hotspot_recycler_view)
+            activity.findViewById<RecyclerView>(R.id.hotspot_recycler_view)
         val hotspotLayoutManager =
-            hotspotRecyclerView?.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager
+            hotspotRecyclerView?.layoutManager as? LinearLayoutManager
         if (hotspotLayoutManager != null) {
             val firstPosition = hotspotLayoutManager.findFirstVisibleItemPosition()
             val firstChild = hotspotLayoutManager.findViewByPosition(firstPosition)
@@ -439,7 +447,7 @@ internal class DashboardSubScreenManager(
                 try {
                     activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                 } catch (error: Exception) {
-                    android.util.Log.w(TAG, "Failed to open notification policy settings", error)
+                    Log.w(TAG, "Failed to open notification policy settings", error)
                 }
             }
         }

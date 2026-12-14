@@ -238,7 +238,7 @@ object OledThemeAllInOne {
     /**
      * The view background covers the plot as well as the axes.
      */
-    fun applyGraphTheme(context: Context, vararg graphs: HistoryGraphView?, isOled: Boolean = isOledThemeActive(context)) {
+    fun applyGraphTheme(vararg graphs: HistoryGraphView?, isOled: Boolean) {
         val bg = if (isOled) Color.BLACK else Color.TRANSPARENT
         graphs.forEach { graph -> graph?.setBackgroundColor(bg) }
     }

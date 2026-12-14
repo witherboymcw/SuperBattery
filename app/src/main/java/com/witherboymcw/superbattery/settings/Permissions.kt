@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import android.os.Build
 import android.os.Bundle
@@ -56,7 +57,7 @@ class Permissions(private val activity: MainActivity) {
             AppPreferences.isOverlayEnabled(context) && Settings.canDrawOverlays(context)
 
         private fun hasNotificationAccess(context: Context): Boolean =
-            context.packageName in androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context)
+            context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
     }
 
     private var headerSuperPermissions: View? = null

@@ -301,7 +301,7 @@ object DiscordWebhookHelper {
                 BatteryMonitor().refreshBatteryInfo(context, bypassThrottle = true)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 scheduleRecheck(context, lane, DiscordAlertEscalation.INTERVAL_MS)
                 return
             }

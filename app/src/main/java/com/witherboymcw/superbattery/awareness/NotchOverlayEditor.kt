@@ -2,9 +2,12 @@ package com.witherboymcw.superbattery.awareness
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.util.DisplayMetrics
+import android.util.Log
 import androidx.core.net.toUri
 import android.os.Build
 import android.provider.Settings
@@ -55,7 +58,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
                     Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${activity.packageName}".toUri()),
                 )
             } catch (e: Exception) {
-                android.util.Log.w(TAG, "Failed to open overlay permission settings", e)
+                Log.w(TAG, "Failed to open overlay permission settings", e)
             }
             return
         }
@@ -66,7 +69,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
             session.start()
             activeSession = session
         } catch (e: RuntimeException) {
-            android.util.Log.w(TAG, "Cannot initialize notch editor", e)
+            Log.w(TAG, "Cannot initialize notch editor", e)
         }
     }
 
@@ -74,7 +77,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
         private val context = activity
         val screenWidth: Float
         val screenHeight: Float
-        val isLandscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val isLandscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val rotation = context.getDisplayRotationCompat()
 
         var isCenter = AppPreferences.isNotchCenter(context)
@@ -99,7 +102,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
                 screenWidth = bounds.width().toFloat()
                 screenHeight = bounds.height().toFloat()
             } else {
-                val dm = android.util.DisplayMetrics()
+                val dm = DisplayMetrics()
                 @Suppress("DEPRECATION")
                 wm.defaultDisplay.getRealMetrics(dm)
                 screenWidth = dm.widthPixels.toFloat()
@@ -164,7 +167,7 @@ internal class NotchOverlayEditor(private val activity: MainActivity) {
                 try {
                     wm.removeViewImmediate(overlayView)
                 } catch (e: Exception) {
-                    android.util.Log.w(TAG, "Failed to remove notch editor overlay", e)
+                    Log.w(TAG, "Failed to remove notch editor overlay", e)
                 } finally {
                     isAttached = false
                 }

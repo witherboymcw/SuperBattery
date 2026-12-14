@@ -39,9 +39,8 @@ class DiscordBatteryWarningTest {
 
     @Test
     fun selectedWarningsIncludeBothTiersOfEachGroup() {
-        assertEquals(
-            emptyList<DiscordBatteryWarning>(),
-            DiscordBatteryWarning.selected(low = false, full = false, overheated = false, overvoltaged = false)
+        assertTrue(
+            DiscordBatteryWarning.selected(low = false, full = false, overheated = false, overvoltaged = false).isEmpty()
         )
         assertEquals(
             listOf(DiscordBatteryWarning.LOW, DiscordBatteryWarning.CRITICAL),

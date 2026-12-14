@@ -7,11 +7,11 @@ import com.witherboymcw.superbattery.R
  */
 object MetricColors {
     const val COLOR_GREEN: Int = -16718218
-    val COLOR_ORANGE: Int = 0xFFFF9100.toInt()
-    val COLOR_AMBER: Int = 0xFFFFB300.toInt()
-    val COLOR_RED: Int = 0xFFFF5252.toInt()
-    val COLOR_BLUE: Int = 0xFF007AFF.toInt()
-    val COLOR_GRAY: Int = 0xFF8E8E93.toInt()
+    const val COLOR_ORANGE: Int = 0xFFFF9100.toInt()
+    const val COLOR_AMBER: Int = 0xFFFFB300.toInt()
+    const val COLOR_RED: Int = 0xFFFF5252.toInt()
+    const val COLOR_BLUE: Int = 0xFF007AFF.toInt()
+    const val COLOR_GRAY: Int = 0xFF8E8E93.toInt()
 
     /**
      * 3-tier color logic for voltage graph points/samples:

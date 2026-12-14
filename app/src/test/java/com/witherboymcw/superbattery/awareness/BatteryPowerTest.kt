@@ -1,12 +1,13 @@
 package com.witherboymcw.superbattery.awareness
 
+import kotlin.random.Random
 import org.junit.Test
 import org.junit.Assert.*
 
 class BatteryPowerTest {
     @Test
     fun rollingMinimumMatchesFullScanAcrossExpiryDuplicatesAndClockReset() {
-        val random = kotlin.random.Random(42)
+        val random = Random(42)
         val history = ArrayDeque<Pair<Long, Int>>()
         BatteryMath.resetForTesting()
         try {

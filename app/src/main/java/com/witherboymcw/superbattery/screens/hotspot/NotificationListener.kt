@@ -20,6 +20,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.widgets.BatteryWidget
 import com.witherboymcw.superbattery.widgets.BackgroundWidgetUpdater
 import kotlinx.coroutines.*
@@ -194,7 +195,7 @@ class HotspotNotificationListener : NotificationListenerService() {
                 .mapNotNull(::hotspotStatusFromNotification)
                 .toList()
 
-            if (statuses.isEmpty() && com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(this@HotspotNotificationListener)) {
+            if (statuses.isEmpty() && AppPreferences.isRootHotspotMonitorEnabled(this@HotspotNotificationListener)) {
                 return@launch
             }
 

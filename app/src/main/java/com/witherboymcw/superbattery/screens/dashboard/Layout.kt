@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.widget.LinearLayout
+import androidx.core.view.WindowInsetsCompat
 import com.witherboymcw.superbattery.awareness.FoldableAwareness
 import com.witherboymcw.superbattery.ui.DrawerGestureHelper
 import com.witherboymcw.superbattery.ui.Motion
@@ -28,14 +29,7 @@ class DashboardLayout @JvmOverloads constructor(
         fun onSwipeEnd(direction: SwipeDirection, shouldOpen: Boolean)
     }
 
-    interface SwipeListener {
-        fun onSwipeStart()
-        fun onSwipeProgress(dx: Float, targetX: Float)
-        fun onSwipeEnd(shouldOpen: Boolean)
-    }
-
     var canSwipe: (() -> Boolean)? = null
-    var swipeListener: SwipeListener? = null
     var dualSwipeListener: DualSwipeListener? = null
     var swipeSensitivity: Float = 1f
 
@@ -50,8 +44,8 @@ class DashboardLayout @JvmOverloads constructor(
     private var systemGestureInsetLeft = 0
     private var systemGestureInsetRight = 0
 
-    fun updateSystemGestureInsets(insets: androidx.core.view.WindowInsetsCompat) {
-        val gestureInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemGestures())
+    fun updateSystemGestureInsets(insets: WindowInsetsCompat) {
+        val gestureInsets = insets.getInsets(WindowInsetsCompat.Type.systemGestures())
         systemGestureInsetLeft = gestureInsets.left
         systemGestureInsetRight = gestureInsets.right
     }
@@ -98,9 +92,6 @@ class DashboardLayout @JvmOverloads constructor(
                                 dragStartX = ev.rawX
                                 parent?.requestDisallowInterceptTouchEvent(true)
                                 dualSwipeListener?.onSwipeStart(currentDirection)
-                                if (currentDirection == SwipeDirection.LEFT_TO_SETTINGS) {
-                                    swipeListener?.onSwipeStart()
-                                }
                             }
                             (dy > 0 && gestureHelper.isVerticalSwipe(dx, dy, swipeSensitivity)) -> {
                                 currentDirection = SwipeDirection.TOP_TO_STANDBY
@@ -160,9 +151,6 @@ class DashboardLayout @JvmOverloads constructor(
                                 dragStartX = ev.rawX
                                 parent?.requestDisallowInterceptTouchEvent(true)
                                 dualSwipeListener?.onSwipeStart(currentDirection)
-                                if (currentDirection == SwipeDirection.LEFT_TO_SETTINGS) {
-                                    swipeListener?.onSwipeStart()
-                                }
                             }
                             dy > 0 && gestureHelper.isVerticalSwipe(dx, dy, swipeSensitivity) -> {
                                 currentDirection = SwipeDirection.TOP_TO_STANDBY
@@ -179,7 +167,6 @@ class DashboardLayout @JvmOverloads constructor(
                         val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
                         val targetX = (screenWidth + dragDx).coerceIn(0f, screenWidth)
                         dualSwipeListener?.onSwipeProgress(currentDirection, dragDx, targetX)
-                        swipeListener?.onSwipeProgress(dragDx, targetX)
                         true
                     }
                     SwipeDirection.RIGHT_TO_HOTSPOT -> {
@@ -212,7 +199,6 @@ class DashboardLayout @JvmOverloads constructor(
                                 val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingLeft(xVelocity)
                                 val shouldOpen = isFling || (currentX < (screenWidth * (1f - threshold)))
                                 dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
-                                swipeListener?.onSwipeEnd(shouldOpen)
                             }
                             SwipeDirection.RIGHT_TO_HOTSPOT -> {
                                 val dragDx = (ev.rawX - dragStartX) * swipeSensitivity

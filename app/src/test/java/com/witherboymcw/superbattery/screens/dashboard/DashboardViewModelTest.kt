@@ -7,6 +7,7 @@ import com.witherboymcw.superbattery.utils.RamUnit
 import com.witherboymcw.superbattery.utils.TempUnit
 import com.witherboymcw.superbattery.utils.VoltageUnit
 import com.witherboymcw.superbattery.awareness.BatteryPowerInfo
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -63,7 +64,7 @@ class DashboardViewModelTest {
         fun title(plugged: Boolean, watts: Float?) = viewModel.buildUiState(
             batteryInfo = BatteryInfo(voltageMv = 4000, isPluggedIn = plugged),
             powerInfo = watts?.let {
-                BatteryPowerInfo(it > 0f, kotlin.math.abs(it), kotlin.math.abs(it) * 250f, 4f)
+                BatteryPowerInfo(it > 0f, abs(it), abs(it) * 250f, 4f)
             },
             networkSpeed = NetworkSpeed(isSupported = false),
             totalMemBytes = 1000L,

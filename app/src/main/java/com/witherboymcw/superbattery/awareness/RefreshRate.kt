@@ -55,7 +55,7 @@ object RefreshRateAwareness {
      * integer (such as 60 or 120), falling back to [DEFAULT_REFRESH_RATE_HZ] for invalid values.
      */
     fun normalizeRefreshRate(refreshRateHz: Float): Int {
-        return if (!refreshRateHz.isFinite() || refreshRateHz <= 0f) {
+        return if ((!refreshRateHz.isFinite() || refreshRateHz <= 0f)) {
             DEFAULT_REFRESH_RATE_HZ
         } else {
             refreshRateHz.roundToInt().coerceAtLeast(1)

@@ -23,7 +23,7 @@ object Formatters {
     }
 
     fun formatConnectedTime(context: Context, lastMs: Long, isOnline: Boolean): String {
-        if (!isOnline || lastMs <= 0L) return context.getString(R.string.status_offline)
+        if ((!isOnline || lastMs <= 0L)) return context.getString(R.string.status_offline)
         val diffMs = System.currentTimeMillis() - lastMs
         val mins = (diffMs / (1000 * 60)).toInt().coerceAtLeast(1)
         val hours = mins / 60
@@ -47,7 +47,7 @@ object Formatters {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 if (isUpdating) return
                 val inputStr = s?.toString()?.trim() ?: ""
-                val newAlias = if (inputStr.isNotBlank() && inputStr != deviceName) inputStr else null
+                val newAlias = inputStr.takeIf { it.isNotBlank() && it != deviceName }
                 if (currentAlias != newAlias) {
                     onAliasChanged(newAlias)
                     btnRemoveAlias.visibility = if (newAlias != null) View.VISIBLE else View.GONE

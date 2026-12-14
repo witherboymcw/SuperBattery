@@ -1,8 +1,10 @@
 package com.witherboymcw.superbattery
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +23,7 @@ import com.witherboymcw.superbattery.screens.dashboard.MiniSquareGraphController
 import com.witherboymcw.superbattery.screens.hotspot.HotspotViewController
 import com.witherboymcw.superbattery.screens.settings.SettingsViewController
 import com.witherboymcw.superbattery.screens.standby.StandbyViewController
+import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.ui.OledThemeAllInOne
 import com.witherboymcw.superbattery.ui.SettingsHost
 import com.witherboymcw.superbattery.ui.SystemBarController
@@ -100,7 +103,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
             try {
                 startService(Intent(this, BatteryMonitorService::class.java))
             } catch (e: Exception) {
-                android.util.Log.w(TAG, "Failed to start battery monitor service", e)
+                Log.w(TAG, "Failed to start battery monitor service", e)
                 // Guard against background service execution limits on Android 8.0+
             }
         }
@@ -151,7 +154,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         systemBarController.onWindowFocusChanged(hasFocus)
     }
 
-    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+    override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         dashboardSubScreenManager.onConfigurationChanged()
     }
@@ -193,7 +196,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
 
     companion object {
         private const val TAG = "MainActivity"
-        private const val DEFAULT_REFRESH_INTERVAL_MS = com.witherboymcw.superbattery.settings.AppPreferences.DEFAULT_REFRESH_INTERVAL_MS
+        private const val DEFAULT_REFRESH_INTERVAL_MS = AppPreferences.DEFAULT_REFRESH_INTERVAL_MS
         internal const val NOTIFICATION_PERMISSION_REQUEST = 1001
         internal const val PHONE_STATE_PERMISSION_REQUEST = 1002
     }

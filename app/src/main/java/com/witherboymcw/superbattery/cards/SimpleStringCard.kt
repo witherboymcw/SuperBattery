@@ -4,7 +4,7 @@ import android.content.ClipboardManager
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import androidx.core.content.withStyledAttributes
+import androidx.core.content.res.use
 import androidx.core.widget.doAfterTextChanged
 import android.view.ViewGroup
 import android.widget.EditText
@@ -73,11 +73,9 @@ class SimpleStringCard {
                 onValuesChanged(currentValues.toMap())
             }
 
-            var textColor = 0
-            var hintColor = 0
-            context.withStyledAttributes(attrs = R.styleable.StringCardColors) {
-                textColor = getColor(R.styleable.StringCardColors_android_textColorPrimary, 0)
-                hintColor = getColor(R.styleable.StringCardColors_android_textColorSecondary, 0)
+            val (textColor, hintColor) = context.obtainStyledAttributes(R.styleable.StringCardColors).use {
+                it.getColor(R.styleable.StringCardColors_android_textColorPrimary, 0) to
+                    it.getColor(R.styleable.StringCardColors_android_textColorSecondary, 0)
             }
             for ((index, field) in fields.withIndex()) {
                 val row = LinearLayout(context).apply {
@@ -165,18 +163,18 @@ class SimpleStringCard {
                     }
                     renderSecret()
                 } else {
-                    input.setText(field.initialValue)
+                    input.text = field.initialValue
                     input.doAfterTextChanged { editable ->
                         val value = editable?.toString().orEmpty()
                         updateValue(field, value)
                         input.error = field.validationError?.invoke(value)
                     }
-                    if (field.validationError != null) {
+                    field.validationError?.let { validationError ->
                         input.setOnFocusChangeListener { _, focused ->
-                            if (!focused) input.error = field.validationError.invoke(input.text.toString())
+                            if (!focused) input.error = validationError(input.text.toString())
                         }
                         if (field.initialValue.isNotBlank()) {
-                            input.error = field.validationError.invoke(field.initialValue)
+                            input.error = validationError(field.initialValue)
                         }
                     }
                     clearButton.setOnClickListener { input.text = "" }

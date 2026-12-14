@@ -29,7 +29,7 @@ internal object BackgroundWidgetUpdater {
     private var updateJob: Job? = null
 
     private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == AppPreferences.KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS) {
+        if ((key == null || key == AppPreferences.KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS)) {
             restartTimer()
         }
     }

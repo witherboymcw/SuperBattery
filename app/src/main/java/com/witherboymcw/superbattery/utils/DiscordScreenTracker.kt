@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Rect
+import android.util.Log
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.Toast
@@ -48,7 +49,7 @@ internal class DiscordScreenTracker(
             )
             discordPowerReceiverRegistered = true
         } catch (e: Exception) {
-            android.util.Log.w(TAG, "Unable to observe display power changes", e)
+            Log.w(TAG, "Unable to observe display power changes", e)
         }
     }
 
@@ -73,7 +74,7 @@ internal class DiscordScreenTracker(
         if (!discordScreenTrackingActive) return
 
         fun isActuallyVisible(view: View?): Boolean =
-            view != null && view.isShown && view.getGlobalVisibleRect(discordScreenRect)
+            (view != null && view.isShown && view.getGlobalVisibleRect(discordScreenRect))
 
         val standby = activity.findViewById<View>(R.id.standby_container)
         // A partially opened/closed standby drawer still exposes the dashboard.

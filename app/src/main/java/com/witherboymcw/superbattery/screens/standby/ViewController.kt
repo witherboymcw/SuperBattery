@@ -38,10 +38,14 @@ import com.witherboymcw.superbattery.core.LocaleManager
 import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
+import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.math.abs
+import kotlin.math.sqrt
+import kotlin.random.Random
 
 internal class StandbyViewController : DrawerScreen(
     containerId = R.id.standby_container,
@@ -301,7 +305,7 @@ internal class StandbyViewController : DrawerScreen(
         val act = activityRef ?: return
         val appLocale = LocaleManager.getAppLocale(act)
         val cal = date.apply {
-            timeZone = java.util.TimeZone.getDefault()
+            timeZone = TimeZone.getDefault()
             timeInMillis = System.currentTimeMillis()
         }
         val dayOfMonth = cal[Calendar.DAY_OF_MONTH]
@@ -372,7 +376,7 @@ internal class StandbyViewController : DrawerScreen(
             "Pig",      // Hợi
         )
 
-        val englishMonths: Array<String> = java.text.DateFormatSymbols.getInstance(Locale.ENGLISH).months
+        val englishMonths: Array<String> = DateFormatSymbols.getInstance(Locale.ENGLISH).months
     }
 
     private fun lunarDateStringChinese(context: Context, lunarDay: Int, lunarMonth: Int, lunarYear: Int, leap: String): String {
@@ -557,7 +561,7 @@ internal class StandbyViewController : DrawerScreen(
         val y = event.values[1]
         val z = event.values[2]
 
-        val magnitude = kotlin.math.sqrt((x * x + y * y + z * z).toDouble()).toFloat()
+        val magnitude = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
 
         if (lastAccelMagnitude >= 0f) {
             val delta = abs(magnitude - lastAccelMagnitude)
@@ -585,7 +589,7 @@ internal class StandbyViewController : DrawerScreen(
             !newActive -> return
         }
 
-        remainingExtraBounces = if (newActive) -1 else kotlin.random.Random.nextInt(3, 5)
+        remainingExtraBounces = if (newActive) -1 else Random.nextInt(3, 5)
         if (newActive) fadeInIndicator()
         if (!isBouncing) {
             startBounceLoopIfNeeded()

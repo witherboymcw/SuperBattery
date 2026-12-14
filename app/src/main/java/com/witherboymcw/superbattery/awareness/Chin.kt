@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.view.Surface
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.witherboymcw.superbattery.MainActivity
@@ -168,15 +169,19 @@ object ChinAwareness {
         // 1. Home Dashboard
         val dashboard: View? = activity.findViewById(R.id.dashboard)
         dashboard?.let {
-            val p = dashboardPadding
-            it.setPaddingRelative(p.left, p.top, p.right, p.bottom)
+            it.setPaddingRelative(
+                dashboardPadding.left,
+                dashboardPadding.top,
+                dashboardPadding.right,
+                dashboardPadding.bottom,
+            )
         }
 
         if (isMiniSquare) {
             val batteryCard: View? = activity.findViewById(R.id.card_battery)
             val metricCardsRow: View? = activity.findViewById(R.id.container_metric_cards)
                 ?: (batteryCard?.parent as? View)
-            val lp = metricCardsRow?.layoutParams as? android.view.ViewGroup.MarginLayoutParams
+            val lp = metricCardsRow?.layoutParams as? ViewGroup.MarginLayoutParams
             if (lp != null) {
                 val marginTopDp = if (touchesTopEdge) -4f else 8f
                 val targetMarginPx = (marginTopDp * density).roundToInt()
@@ -190,15 +195,27 @@ object ChinAwareness {
         // 2. Settings Screen
         val singleScrollView: View? = activity.findViewById(R.id.settings_scroll_view)
         if (singleScrollView != null) {
-            val p = singleScrollViewPadding
-            singleScrollView.setPaddingRelative(p.left, p.top, p.right, p.bottom)
+            singleScrollView.setPaddingRelative(
+                singleScrollViewPadding.left,
+                singleScrollViewPadding.top,
+                singleScrollViewPadding.right,
+                singleScrollViewPadding.bottom,
+            )
         } else {
             val scrollLeft: View? = activity.findViewById(R.id.settings_scroll_left)
             val scrollRight: View? = activity.findViewById(R.id.settings_scroll_right)
-            val pLeft = splitLeftScrollViewPadding
-            val pRight = splitRightScrollViewPadding
-            scrollLeft?.setPaddingRelative(pLeft.left, pLeft.top, pLeft.right, pLeft.bottom)
-            scrollRight?.setPaddingRelative(pRight.left, pRight.top, pRight.right, pRight.bottom)
+            scrollLeft?.setPaddingRelative(
+                splitLeftScrollViewPadding.left,
+                splitLeftScrollViewPadding.top,
+                splitLeftScrollViewPadding.right,
+                splitLeftScrollViewPadding.bottom,
+            )
+            scrollRight?.setPaddingRelative(
+                splitRightScrollViewPadding.left,
+                splitRightScrollViewPadding.top,
+                splitRightScrollViewPadding.right,
+                splitRightScrollViewPadding.bottom,
+            )
         }
 
         // 3. Hotspot Screen

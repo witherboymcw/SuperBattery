@@ -55,10 +55,10 @@ class SimpleCheckboxCard {
             )
 
             fun updateSummary() {
-                if (summaryTextView != null) {
+                summaryTextView?.let { textView ->
                     val checkedCount = items.count { it.checkBox?.isChecked == true }
                     val totalCount = items.size
-                    summaryTextView.text = summaryTextView.context.getString(summaryRes, checkedCount, totalCount)
+                    textView.text = textView.context.getString(summaryRes, checkedCount, totalCount)
                 }
             }
 
@@ -83,9 +83,7 @@ class SimpleCheckboxCard {
             val listener = checkBox.getTag(R.id.tag_checkbox_listener) as? CompoundButton.OnCheckedChangeListener
             checkBox.setOnCheckedChangeListener(null)
             checkBox.isChecked = checked
-            if (listener != null) {
-                checkBox.setOnCheckedChangeListener(listener)
-            }
+            listener?.let { checkBox.setOnCheckedChangeListener(it) }
         }
 
         fun updateSummary(
@@ -93,10 +91,10 @@ class SimpleCheckboxCard {
             items: List<CheckBox?>,
             @StringRes summaryRes: Int,
         ) {
-            if (summaryTextView != null) {
+            summaryTextView?.let { textView ->
                 val checkedCount = items.count { it?.isChecked == true }
                 val totalCount = items.size
-                summaryTextView.text = summaryTextView.context.getString(summaryRes, checkedCount, totalCount)
+                textView.text = textView.context.getString(summaryRes, checkedCount, totalCount)
             }
         }
     }

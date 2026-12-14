@@ -26,7 +26,7 @@ class BatteryMonitor(
     private val voltageFile: File = File(VOLTAGE_PATH),
     private val checkRoot: suspend () -> Boolean = {
         val result = PersistentRootShell.exec("id -u")
-        result.isSuccess && result.output.trim() == "0"
+        (result.isSuccess && result.output.trim() == "0")
     },
     private val readRootVoltage: suspend () -> String? = {
         PersistentRootShell.exec("cat $VOLTAGE_PATH").takeIf { it.isSuccess }?.output

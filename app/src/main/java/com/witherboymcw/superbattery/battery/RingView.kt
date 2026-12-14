@@ -8,6 +8,9 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import com.witherboymcw.superbattery.R
+import com.witherboymcw.superbattery.core.MetricColors
+import kotlin.math.cos
+import kotlin.math.sin
 
 class BatteryRingView @JvmOverloads constructor(
     context: Context,
@@ -50,7 +53,7 @@ class BatteryRingView @JvmOverloads constructor(
 
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = com.witherboymcw.superbattery.core.MetricColors.COLOR_GREEN
+        color = MetricColors.COLOR_GREEN
         strokeCap = Paint.Cap.ROUND
         strokeWidth = this@BatteryRingView.strokeWidth
     }
@@ -75,10 +78,10 @@ class BatteryRingView @JvmOverloads constructor(
     private fun recalculateDotVectors() {
         for (i in 0..5) {
             val frac = i / 5f
-            val tickAngleDeg = startAngle + maxSweep * frac
+            val tickAngleDeg = startAngle + (maxSweep * frac)
             val tickAngleRad = Math.toRadians(tickAngleDeg.toDouble())
-            unitCos[i] = kotlin.math.cos(tickAngleRad).toFloat()
-            unitSin[i] = kotlin.math.sin(tickAngleRad).toFloat()
+            unitCos[i] = cos(tickAngleRad).toFloat()
+            unitSin[i] = sin(tickAngleRad).toFloat()
         }
     }
 
