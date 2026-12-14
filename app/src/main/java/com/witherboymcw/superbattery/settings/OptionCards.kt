@@ -29,9 +29,7 @@ val optionCards: List<OptionCardSpec<*>> = listOf(
         ),
         read = { context -> LocaleManager.normalizeLanguageTag(AppPreferences.getAppLanguage(context)) },
     ) { context, value ->
-        if (context is MainActivity) {
-            LocaleManager.setAppLanguage(context, value)
-        }
+        if (context is MainActivity) LocaleManager.setAppLanguage(context, value)
     },
     OptionCardSpec(
         section = SettingsSection.FREQUENCY,

@@ -143,17 +143,19 @@ object OledThemeAllInOne {
         }
 
         val savedTheme = AppPreferences.getAppTheme(activity)
-        when {
-            savedTheme == OPTION_OLED -> {
+        when (savedTheme) {
+            OPTION_OLED -> {
                 activity.setTheme(R.style.Theme_SuperBattery_Oled)
                 if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_YES) {
                     AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
                 }
             }
-            savedTheme == "system" && isEffective -> {
-                val isNight = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-                if (isNight) {
-                    activity.setTheme(R.style.Theme_SuperBattery_Oled)
+            "system" -> {
+                if (isEffective) {
+                    val isNight = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                    if (isNight) {
+                        activity.setTheme(R.style.Theme_SuperBattery_Oled)
+                    }
                 }
                 if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
                     AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
@@ -213,16 +215,23 @@ object OledThemeAllInOne {
      * Recursively applies card theme to all child MaterialCardView elements in a container.
      */
     fun applyThemeToAllCards(view: View?, context: Context, isOled: Boolean = isOledThemeActive(context)) {
-        view ?: return
-        when {
-            view is MaterialCardView && view.id != R.id.card_settings_back && view.id != R.id.card_hotspot_back -> {
-                applyCardTheme(view, context, isOled)
-            }
-            view is ViewGroup -> {
-                for (i in 0 until view.childCount) {
-                    applyThemeToAllCards(view.getChildAt(i), context, isOled)
+        when (view) {
+            null -> return
+            is MaterialCardView -> {
+                if (view.id != R.id.card_settings_back && view.id != R.id.card_hotspot_back) {
+                    applyCardTheme(view, context, isOled)
+                } else {
+                    applyThemeToChildren(view, context, isOled)
                 }
             }
+            is ViewGroup -> applyThemeToChildren(view, context, isOled)
+            else -> Unit
+        }
+    }
+
+    private fun applyThemeToChildren(view: ViewGroup, context: Context, isOled: Boolean) {
+        for (i in 0 until view.childCount) {
+            applyThemeToAllCards(view.getChildAt(i), context, isOled)
         }
     }
 

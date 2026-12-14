@@ -102,7 +102,7 @@ class DashboardLayout @JvmOverloads constructor(
                                     swipeListener?.onSwipeStart()
                                 }
                             }
-                            dy > 0 && gestureHelper.isVerticalSwipe(dx, dy, swipeSensitivity) -> {
+                            (dy > 0 && gestureHelper.isVerticalSwipe(dx, dy, swipeSensitivity)) -> {
                                 currentDirection = SwipeDirection.TOP_TO_STANDBY
                                 dragStartY = ev.rawY
                                 parent?.requestDisallowInterceptTouchEvent(true)

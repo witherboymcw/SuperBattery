@@ -51,7 +51,7 @@ class DrawerGestureHelper(context: Context) {
         val rawDx = abs(dx)
         val rawDy = abs(dy)
         val effectiveDx = rawDx * sensitivity
-        return effectiveDx > touchSlop && rawDx > rawDy * 0.8f
+        return (effectiveDx > touchSlop && rawDx > rawDy * 0.8f)
     }
 
     fun isVerticalSwipe(dx: Float, dy: Float, sensitivity: Float = 1f): Boolean {

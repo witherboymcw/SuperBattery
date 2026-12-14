@@ -16,8 +16,8 @@ internal object SettingsCardLayouts {
             val header = activity.findViewById<View>(spec.headerId) ?: return@forEach
             header.findViewById<TextView>(R.id.settings_card_title).setText(spec.titleRes)
             header.findViewById<TextView>(R.id.settings_card_subtitle).setText(spec.subtitleRes)
-            val arrow = header.findViewById<ImageView>(R.id.settings_card_arrow)
-                ?: header.findViewById<ImageView>(spec.arrowId)
+            val arrow: ImageView = header.findViewById(R.id.settings_card_arrow)
+                ?: header.findViewById(spec.arrowId)
             arrow.id = spec.arrowId
             arrow.contentDescription = activity.getString(spec.titleRes)
             val summary = header.findViewById<TextView>(R.id.settings_card_value)

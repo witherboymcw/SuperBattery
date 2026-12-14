@@ -130,9 +130,7 @@ class HistoryGraphView @JvmOverloads constructor(
             val (_, value) = points[idx]
             val transformed = valueTransform?.apply(value) ?: value
             transformedValues[idx] = transformed
-            if (valueColor != null) {
-                sampleColors[idx] = valueColor.color(transformed)
-            }
+            valueColor?.let { sampleColors[idx] = it.color(transformed) }
             idx++
         }
 
@@ -434,10 +432,10 @@ internal fun selectGraphPoints(
         var high = first
         var next = first + 1
         while (next < ordered.size) {
-            val point = ordered[next]
-            if ((point.timestampMs > nowMs) || (((point.timestampMs - start) * width) / window != column)) break
-            if (point.value < ordered[low].value) low = next
-            if (point.value > ordered[high].value) high = next
+            val (timestampMs, value) = ordered[next]
+            if ((timestampMs > nowMs) || (((timestampMs - start) * width) / window != column)) break
+            if (value < ordered[low].value) low = next
+            if (value > ordered[high].value) high = next
             next++
         }
         output.add(ordered[first])

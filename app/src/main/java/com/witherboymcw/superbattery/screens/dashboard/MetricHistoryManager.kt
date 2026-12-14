@@ -27,7 +27,7 @@ class MetricHistoryManager(
 
     fun prune(history: ArrayDeque<HistoryGraphView.Sample>, timestampMs: Long) {
         val earliest = timestampMs - historyWindowMs
-        while (history.isNotEmpty() && history.first().timestampMs < earliest) {
+        while ((history.isNotEmpty() && history.first().timestampMs < earliest)) {
             samplePool.addLast(history.removeFirst())
         }
     }

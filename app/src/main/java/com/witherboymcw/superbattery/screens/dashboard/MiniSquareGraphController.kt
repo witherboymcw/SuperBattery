@@ -80,9 +80,7 @@ class MiniSquareGraphController(
             graph?.isVisible = selectedMiniSquareGraph == index
             val color = if (selectedMiniSquareGraph == index) primaryColor else outlineColor
             val stroke = if (selectedMiniSquareGraph == index) activeStrokeWidth else defaultStrokeWidth
-            if (card != null) {
-                setSummaryCardHighlight(card, color, stroke)
-            }
+            card?.let { setSummaryCardHighlight(it, color, stroke) }
         }
     }
 
@@ -107,7 +105,7 @@ class MiniSquareGraphController(
             isOled = isOled,
         )
         OledThemeAllInOne.applyThemeToAllCards(
-            activity.findViewById<View>(R.id.main),
+            activity.findViewById(R.id.main),
             activity,
             isOled = isOled,
         )

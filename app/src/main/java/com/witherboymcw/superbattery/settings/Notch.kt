@@ -53,7 +53,7 @@ class Notch(private val activity: MainActivity) {
 
         val prefs = AppPreferences.getPreferences(activity)
 
-        if (headerNotch != null && dropdownNotch != null && arrowNotch != null && selectedNotchText != null) {
+        if ((headerNotch != null && dropdownNotch != null && arrowNotch != null && selectedNotchText != null)) {
 
             fun syncSeekBars() {
                 val mode = AppPreferences.getNotchCustomMode(activity, NotchAwareness.MODE_SYSTEM)

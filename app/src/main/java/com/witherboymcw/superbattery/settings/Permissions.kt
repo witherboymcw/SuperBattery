@@ -27,7 +27,10 @@ class Permissions(private val activity: MainActivity) {
 
         fun isPostNotificationsEnabled(context: Context): Boolean {
             val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED
             } else true
             val isUserToggleOn = AppPreferences.isPostNotificationsEnabled(context)
             return isGranted && isUserToggleOn
@@ -40,8 +43,13 @@ class Permissions(private val activity: MainActivity) {
         }
 
         fun isPhoneStateEnabled(context: Context): Boolean {
-            return AppPreferences.isPhoneStateEnabled(context) &&
-                ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
+            return (
+                AppPreferences.isPhoneStateEnabled(context) &&
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.READ_PHONE_STATE,
+                    ) == PackageManager.PERMISSION_GRANTED
+                )
         }
 
         fun isOverlayEnabled(context: Context): Boolean =
@@ -79,8 +87,10 @@ class Permissions(private val activity: MainActivity) {
             ) { isChecked ->
                 AppPreferences.setPostNotificationsEnabled(activity, isChecked)
                 if (isChecked) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                        activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    if (
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                        PackageManager.PERMISSION_GRANTED
                     ) {
                         activity.requestPermissions(
                             arrayOf(Manifest.permission.POST_NOTIFICATIONS),
@@ -109,7 +119,11 @@ class Permissions(private val activity: MainActivity) {
                 initialChecked = isPhoneStateEnabled(activity),
             ) { isChecked ->
                 AppPreferences.setPhoneStateEnabled(activity, isChecked)
-                if (isChecked && activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+                if (
+                    isChecked &&
+                    activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
                     activity.requestPermissions(
                         arrayOf(Manifest.permission.READ_PHONE_STATE),
                         MainActivity.PHONE_STATE_PERMISSION_REQUEST,
@@ -124,10 +138,12 @@ class Permissions(private val activity: MainActivity) {
                 AppPreferences.setOverlayEnabled(activity, isChecked)
                 if (isChecked && !Settings.canDrawOverlays(activity)) {
                     try {
-                        activity.startActivity(Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            "package:${activity.packageName}".toUri(),
-                        ),)
+                        activity.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                "package:${activity.packageName}".toUri(),
+                            ),
+                        )
                     } catch (e: Exception) {
                         Log.w(TAG, "Failed to open overlay settings", e)
                     }

@@ -92,7 +92,8 @@ internal class HotspotViewController : DrawerScreen(
         }
 
         val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
-        val isLandscape = !isMiniSquare && activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val isLandscape = !isMiniSquare &&
+            activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val recyclerView = activity.findViewById<RecyclerView>(R.id.hotspot_recycler_view)
 
         val adapter = HotspotClientAdapter(
@@ -114,11 +115,13 @@ internal class HotspotViewController : DrawerScreen(
         recyclerView?.layoutManager = LinearLayoutManager(activity)
         recyclerView?.itemAnimator = null
         recyclerView?.adapter = adapter
-        recyclerView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                (hotspotContainer as? NotchAwareFrameLayout)?.updateChildOffsets()
-            }
-        },)
+        recyclerView?.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                    (hotspotContainer as? NotchAwareFrameLayout)?.updateChildOffsets()
+                }
+            },
+        )
 
         clientsJob?.cancel()
         clientsJob = activity.lifecycleScope.launch {
@@ -174,8 +177,18 @@ internal class HotspotViewController : DrawerScreen(
         detailCardTitle?.text = client.deviceName
         detailCardMac?.text = client.mac
         detailIp?.text = activity.getString(R.string.hotspot_ip_address, client.ipAddress)
-        detailData?.text = activity.getString(R.string.hotspot_data_used, com.witherboymcw.superbattery.utils.Formatters.formatByteSize(client.totalDataBytes))
-        detailTime?.text = activity.getString(R.string.hotspot_connected_time, com.witherboymcw.superbattery.utils.Formatters.formatConnectedTime(activity, client.lastConnectedTimeMs, client.isCurrentlyOnline))
+        detailData?.text = activity.getString(
+            R.string.hotspot_data_used,
+            com.witherboymcw.superbattery.utils.Formatters.formatByteSize(client.totalDataBytes),
+        )
+        detailTime?.text = activity.getString(
+            R.string.hotspot_connected_time,
+            com.witherboymcw.superbattery.utils.Formatters.formatConnectedTime(
+                activity,
+                client.lastConnectedTimeMs,
+                client.isCurrentlyOnline,
+            ),
+        )
 
         if (client.isDenied) {
             detailRadioDenied?.isChecked = true
