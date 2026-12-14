@@ -24,6 +24,7 @@ enum class SupportedLanguage(val tag: String) {
  * Shared helper responsible for app language initialization, language switching,
  * locale normalization (e.g. brainrot aliases -> "art"), and localized context generation.
  */
+@Suppress("AppBundleLocaleChanges")
 object LocaleManager {
 
     private val BRAINROT_TAGS = setOf("en-br", "en-brainrot", "en-x-brainrot", "en-0rot")

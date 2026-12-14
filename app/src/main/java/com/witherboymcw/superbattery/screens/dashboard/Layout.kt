@@ -25,6 +25,7 @@ class DashboardLayout @JvmOverloads constructor(
 
     interface DualSwipeListener {
         fun onSwipeStart(direction: SwipeDirection)
+        @Suppress("UNUSED_PARAMETER")
         fun onSwipeProgress(direction: SwipeDirection, delta: Float, targetVal: Float)
         fun onSwipeEnd(direction: SwipeDirection, shouldOpen: Boolean)
     }

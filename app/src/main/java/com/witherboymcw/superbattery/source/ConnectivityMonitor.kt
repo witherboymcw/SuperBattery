@@ -107,6 +107,7 @@ class ConnectivityMonitor {
             unregisterTelephonyCallback(context)
             val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager ?: return
             val callback = object : TelephonyCallback(), TelephonyCallback.ServiceStateListener {
+                @Suppress("UNUSED_PARAMETER")
                 override fun onServiceStateChanged(serviceState: ServiceState) {
                     onSimStateChanged()
                 }
