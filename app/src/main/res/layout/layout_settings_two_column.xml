@@ -2,16 +2,11 @@
 <com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:viewBindingIgnore="true"
     android:id="@+id/settings_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:clickable="true"
     android:clipChildren="false"
-    android:focusable="true"
-    android:visibility="gone">
+    style="@style/SwipePanel">
     <!-- Bố cục 2 cột chia đôi cho chế độ xoay ngang (không có header bar chung ở trên) -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -198,17 +193,21 @@
             </LinearLayout>
         </ScrollView>
         <!-- Cột thứ 2 (Bên phải): Header & chi tiết thẻ được chọn -->
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:baselineAligned="false">
             <!-- Header: Title centered relative to detail card, Back button to left relative to detail card -->
             <FrameLayout
+                android:id="@+id/settings_right_header"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="4dp"
-                android:layout_marginBottom="4dp">
+                android:layout_marginBottom="4dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
                 <TextView
                     android:id="@+id/tv_settings_title"
                     android:layout_width="wrap_content"
@@ -235,14 +234,17 @@
                 android:id="@+id/settings_scroll_right"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
                 android:clipToPadding="false"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
                 android:paddingStart="8dp"
                 android:paddingTop="4dp"
                 android:paddingEnd="16dp"
-                android:paddingBottom="24dp">
+                android:paddingBottom="24dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/settings_right_header">
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/settings_detail_card"
                     android:layout_width="match_parent"
@@ -337,6 +339,6 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </ScrollView>
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
 </com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout>

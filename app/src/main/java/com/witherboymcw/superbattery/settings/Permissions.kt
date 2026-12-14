@@ -4,7 +4,8 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -27,7 +28,10 @@ class Permissions(private val activity: MainActivity) {
 
         fun isPostNotificationsEnabled(context: Context): Boolean {
             val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED
             } else true
             val isUserToggleOn = AppPreferences.isPostNotificationsEnabled(context)
             return isGranted && isUserToggleOn
@@ -40,26 +44,20 @@ class Permissions(private val activity: MainActivity) {
         }
 
         fun isPhoneStateEnabled(context: Context): Boolean {
-            val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
-            } else true
-            val isUserToggleOn = AppPreferences.isPhoneStateEnabled(context)
-            return isGranted && isUserToggleOn
+            return (
+                AppPreferences.isPhoneStateEnabled(context) &&
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.READ_PHONE_STATE,
+                    ) == PackageManager.PERMISSION_GRANTED
+                )
         }
 
-        fun isOverlayEnabled(context: Context): Boolean {
-            val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                Settings.canDrawOverlays(context)
-            } else true
-            val isUserToggleOn = AppPreferences.isOverlayEnabled(context)
-            return isGranted && isUserToggleOn
-        }
+        fun isOverlayEnabled(context: Context): Boolean =
+            AppPreferences.isOverlayEnabled(context) && Settings.canDrawOverlays(context)
 
-        private fun hasNotificationAccess(context: Context): Boolean {
-            val flat = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners") ?: ""
-            val packageName = context.packageName
-            return flat.contains(packageName)
-        }
+        private fun hasNotificationAccess(context: Context): Boolean =
+            context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
     }
 
     private var headerSuperPermissions: View? = null
@@ -87,76 +85,72 @@ class Permissions(private val activity: MainActivity) {
             CheckboxItemSpec(
                 checkBox = cbPostNotifications,
                 initialChecked = isPostNotificationsEnabled(activity),
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setPostNotificationsEnabled(activity, isChecked)
-                    if (isChecked) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            activity.requestPermissions(
-                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                                MainActivity.NOTIFICATION_PERMISSION_REQUEST
-                            )
-                        }
+            ) { isChecked ->
+                AppPreferences.setPostNotificationsEnabled(activity, isChecked)
+                if (isChecked) {
+                    if (
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                        PackageManager.PERMISSION_GRANTED
+                    ) {
+                        activity.requestPermissions(
+                            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                            MainActivity.NOTIFICATION_PERMISSION_REQUEST,
+                        )
                     }
-                    updateStatuses()
                 }
-            ),
+                updateStatuses()
+            },
             CheckboxItemSpec(
                 checkBox = cbNotificationAccess,
                 initialChecked = isNotificationAccessEnabled(activity),
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setNotificationAccessEnabled(activity, isChecked)
-                    if (isChecked && !hasNotificationAccess(activity)) {
-                        try {
-                            activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                        } catch (e: Exception) {
-                            Log.w(TAG, "Failed to open notification listener settings", e)
-                        }
+            ) { isChecked ->
+                AppPreferences.setNotificationAccessEnabled(activity, isChecked)
+                if (isChecked && !hasNotificationAccess(activity)) {
+                    try {
+                        activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to open notification listener settings", e)
                     }
-                    updateStatuses()
                 }
-            ),
+                updateStatuses()
+            },
             CheckboxItemSpec(
                 checkBox = cbPhoneState,
                 initialChecked = isPhoneStateEnabled(activity),
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setPhoneStateEnabled(activity, isChecked)
-                    if (isChecked) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-                            activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            activity.requestPermissions(
-                                arrayOf(Manifest.permission.READ_PHONE_STATE),
-                                MainActivity.PHONE_STATE_PERMISSION_REQUEST
-                            )
-                        }
-                    }
-                    updateStatuses()
+            ) { isChecked ->
+                AppPreferences.setPhoneStateEnabled(activity, isChecked)
+                if (
+                    isChecked &&
+                    activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    activity.requestPermissions(
+                        arrayOf(Manifest.permission.READ_PHONE_STATE),
+                        MainActivity.PHONE_STATE_PERMISSION_REQUEST,
+                    )
                 }
-            ),
+                updateStatuses()
+            },
             CheckboxItemSpec(
                 checkBox = cbOverlay,
                 initialChecked = isOverlayEnabled(activity),
-                onCheckedChange = { isChecked ->
-                    AppPreferences.setOverlayEnabled(activity, isChecked)
-                    if (isChecked) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(activity)) {
-                            try {
-                                activity.startActivity(
-                                    Intent(
-                                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                        Uri.parse("package:${activity.packageName}")
-                                    )
-                                )
-                            } catch (e: Exception) {
-                                Log.w(TAG, "Failed to open overlay settings", e)
-                            }
-                        }
+            ) { isChecked ->
+                AppPreferences.setOverlayEnabled(activity, isChecked)
+                if (isChecked && !Settings.canDrawOverlays(activity)) {
+                    try {
+                        activity.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                "package:${activity.packageName}".toUri(),
+                            ),
+                        )
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to open overlay settings", e)
                     }
-                    updateStatuses()
                 }
-            )
+                updateStatuses()
+            },
         )
 
         SimpleCheckboxCard.bind(
@@ -164,45 +158,26 @@ class Permissions(private val activity: MainActivity) {
             dropdownView = dropdownSuperPermissions,
             arrowView = arrowSuperPermissions,
             summaryTextView = selectedSuperPermissionsText,
+            summaryRes = R.string.summary_permissions,
             savedInstanceStateKey = KEY_SUPER_PERMISSIONS_DROPDOWN_OPEN,
             savedInstanceState = savedInstanceState,
-            items = itemSpecs
+            items = itemSpecs,
         )
 
         updateStatuses()
     }
 
     fun updateStatuses() {
-        val hasPost = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        } else true
-        val postPref = AppPreferences.isPostNotificationsEnabled(activity)
-        val postActive = hasPost && postPref
-
-        val hasNotifAccess = hasNotificationAccess(activity)
-        val notifAccessPref = AppPreferences.isNotificationAccessEnabled(activity)
-        val notifAccessActive = hasNotifAccess && notifAccessPref
-
-        val hasPhoneState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
-        } else true
-        val phoneStatePref = AppPreferences.isPhoneStateEnabled(activity)
-        val phoneStateActive = hasPhoneState && phoneStatePref
-
-        val hasOverlay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Settings.canDrawOverlays(activity)
-        } else true
-        val overlayPref = AppPreferences.isOverlayEnabled(activity)
-        val overlayActive = hasOverlay && overlayPref
-
-        cbPostNotifications?.isChecked = postActive
-        cbNotificationAccess?.isChecked = notifAccessActive
-        cbPhoneState?.isChecked = phoneStateActive
-        cbOverlay?.isChecked = overlayActive
+        // Reflect OS grants without triggering another settings write or permission request.
+        SimpleCheckboxCard.setCheckedWithoutListener(cbPostNotifications, isPostNotificationsEnabled(activity))
+        SimpleCheckboxCard.setCheckedWithoutListener(cbNotificationAccess, isNotificationAccessEnabled(activity))
+        SimpleCheckboxCard.setCheckedWithoutListener(cbPhoneState, isPhoneStateEnabled(activity))
+        SimpleCheckboxCard.setCheckedWithoutListener(cbOverlay, isOverlayEnabled(activity))
 
         SimpleCheckboxCard.updateSummary(
             selectedSuperPermissionsText,
-            listOf(cbPostNotifications, cbNotificationAccess, cbPhoneState, cbOverlay)
+            listOf(cbPostNotifications, cbNotificationAccess, cbPhoneState, cbOverlay),
+            R.string.summary_permissions,
         )
     }
 }

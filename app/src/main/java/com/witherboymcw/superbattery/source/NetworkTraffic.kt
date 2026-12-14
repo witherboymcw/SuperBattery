@@ -19,7 +19,7 @@ class NetworkTraffic {
         txRate = 0L,
         totalRxBytes = -1L,
         totalTxBytes = -1L,
-        isSupported = true
+        isSupported = true,
     )
 
     @Synchronized
@@ -34,7 +34,7 @@ class NetworkTraffic {
             txRate = 0L,
             totalRxBytes = -1L,
             totalTxBytes = -1L,
-            isSupported = true
+            isSupported = true,
         )
     }
 
@@ -42,14 +42,14 @@ class NetworkTraffic {
     fun updateNetworkSpeed(): NetworkSpeed {
         val now = SystemClock.elapsedRealtime()
 
-        if (previousNetworkTime > 0L && (now - previousNetworkTime) < 250L) {
+        if ((previousNetworkTime > 0L) && ((now - previousNetworkTime) < 250L)) {
             return lastSpeed
         }
 
         val rx = TrafficStats.getTotalRxBytes()
         val tx = TrafficStats.getTotalTxBytes()
 
-        if (rx == TrafficStats.UNSUPPORTED.toLong() || tx == TrafficStats.UNSUPPORTED.toLong()) {
+        if ((rx == TrafficStats.UNSUPPORTED.toLong()) || (tx == TrafficStats.UNSUPPORTED.toLong())) {
             val unsupportedSpeed = NetworkSpeed(rxRate = 0L, txRate = 0L, totalRxBytes = rx, totalTxBytes = tx, isSupported = false)
             lastSpeed = unsupportedSpeed
             return unsupportedSpeed
@@ -59,8 +59,8 @@ class NetworkTraffic {
             (now - previousNetworkTime) / 1000f
         } else 1f
 
-        val rxRate = if (previousRx >= 0 && rx >= previousRx) ((rx - previousRx) / elapsedSeconds).toLong() else 0L
-        val txRate = if (previousTx >= 0 && tx >= previousTx) ((tx - previousTx) / elapsedSeconds).toLong() else 0L
+        val rxRate = if ((previousRx >= 0) && (rx >= previousRx)) ((rx - previousRx) / elapsedSeconds).toLong() else 0L
+        val txRate = if ((previousTx >= 0) && (tx >= previousTx)) ((tx - previousTx) / elapsedSeconds).toLong() else 0L
 
         previousRx = rx
         previousTx = tx
@@ -85,7 +85,7 @@ class NetworkTraffic {
             txRate = displayedTxRate,
             totalRxBytes = rx,
             totalTxBytes = tx,
-            isSupported = true
+            isSupported = true,
         )
         lastSpeed = speed
         return speed

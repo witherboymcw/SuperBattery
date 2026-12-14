@@ -2,10 +2,11 @@ package com.witherboymcw.superbattery.screens.hotspot
 
 import android.app.Notification
 import android.app.NotificationManager
-import android.appwidget.AppWidgetManager
 import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Context.MODE_PRIVATE
+import androidx.core.content.edit
 import android.content.Intent
 import android.content.IntentFilter
 import android.database.ContentObserver
@@ -19,6 +20,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.widgets.BatteryWidget
 import com.witherboymcw.superbattery.widgets.BackgroundWidgetUpdater
 import kotlinx.coroutines.*
@@ -68,8 +70,8 @@ object HotspotRuleLoader {
                             oem = oem,
                             compiledTitleRegexes = compiledTitles,
                             noDeviceRegex = Regex(noDevPattern, RegexOption.IGNORE_CASE),
-                            connectedRegex = Regex(connPattern, RegexOption.IGNORE_CASE)
-                        )
+                            connectedRegex = Regex(connPattern, RegexOption.IGNORE_CASE),
+                        ),
                     )
                 }
             }
@@ -83,7 +85,9 @@ object HotspotRuleLoader {
 
 class HotspotNotificationListener : NotificationListenerService() {
 
-    private val listenerScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val widgetOwner = Any()
+    private val listenerScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    @Volatile private var connected = false
     private var stateReceiverRegistered = false
     private var dateFormatObserverRegistered = false
 
@@ -102,10 +106,11 @@ class HotspotNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         Log.d(TAG, "=== CONNECTED ===")
+        connected = true
         connectedListenerRef = WeakReference(this)
         registerStateChangeReceiver()
         registerDateFormatObserver()
-        BackgroundWidgetUpdater.start(this, this)
+        BackgroundWidgetUpdater.start(this, widgetOwner)
         checkHotspotNotification()
     }
 
@@ -122,7 +127,9 @@ class HotspotNotificationListener : NotificationListenerService() {
     }
 
     private fun cleanup() {
-        BackgroundWidgetUpdater.stop(this)
+        connected = false
+        listenerScope.coroutineContext.cancelChildren()
+        BackgroundWidgetUpdater.stop(widgetOwner)
         if (stateReceiverRegistered) {
             try {
                 unregisterReceiver(stateChangeReceiver)
@@ -147,14 +154,15 @@ class HotspotNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        if (!connected) return
         val notification = sbn ?: return
         listenerScope.launch {
-            val newStatus = hotspotStatusFromNotification(notification)
-            if (newStatus == null) {
+            val newStatus = hotspotStatusFromNotification(notification) ?: run {
                 Log.d(TAG, "Notification not recognized as hotspot status")
                 return@launch
             }
             Log.d(TAG, "Recognized hotspot status: $newStatus")
+            ensureActive()
             if (setCurrentStatus(this@HotspotNotificationListener, newStatus)) {
                 Log.d(TAG, "Status changed -> requesting widget refresh")
                 refreshWidgets()
@@ -163,36 +171,43 @@ class HotspotNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        if (!connected) return
         val removedNotification = sbn ?: return
         listenerScope.launch {
-            if (hotspotStatusFromNotification(removedNotification) != null) {
+            if (hotspotStatusFromNotification(removedNotification) != null && isActive) {
                 checkHotspotNotification(excludingKey = removedNotification.key)
             }
         }
     }
 
     private fun checkHotspotNotification(excludingKey: String? = null) {
+        if (!connected) return
         listenerScope.launch {
-            val activeNotifs = try { activeNotifications } catch (e: Exception) { Log.w(TAG, "Failed to read active notifications", e); return@launch }
-            if (activeNotifs == null) return@launch
+            val activeNotifs = try {
+                activeNotifications
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to read active notifications", e)
+                return@launch
+            } ?: return@launch
             val statuses = activeNotifs.asSequence()
                 .filterNotNull()
                 .filterNot { it.key == excludingKey }
                 .mapNotNull(::hotspotStatusFromNotification)
                 .toList()
 
-            if (statuses.isEmpty() && com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(this@HotspotNotificationListener)) {
+            if (statuses.isEmpty() && AppPreferences.isRootHotspotMonitorEnabled(this@HotspotNotificationListener)) {
                 return@launch
             }
 
             val newStatus = statuses.maxByOrNull { status ->
                 when (status) {
-                    is HotspotState.ON_CONNECTED -> 2
-                    is HotspotState.ON_EMPTY -> 1
+                    is HotspotState.OnConnected -> 2
+                    is HotspotState.OnEmpty -> 1
                     is HotspotState.OFF -> 0
                 }
             } ?: HotspotState.OFF
 
+            ensureActive()
             if (setCurrentStatus(this@HotspotNotificationListener, newStatus)) refreshWidgets()
         }
     }
@@ -208,6 +223,7 @@ class HotspotNotificationListener : NotificationListenerService() {
         val titleCharSeq = try { extras.getCharSequence(Notification.EXTRA_TITLE) } catch (e: Exception) { Log.w(TAG, "Failed to read notification title", e); null }
         val bigTitleCharSeq = try { extras.getCharSequence(Notification.EXTRA_TITLE_BIG) } catch (e: Exception) { Log.w(TAG, "Failed to read expanded notification title", e); null }
         val notificationTitle = listOfNotNull(titleCharSeq, bigTitleCharSeq)
+            .asSequence()
             .filter { it.isNotBlank() }
             .joinToString(" ")
 
@@ -225,9 +241,12 @@ class HotspotNotificationListener : NotificationListenerService() {
         }
 
         try {
-            extras.keySet()?.forEach { key ->
+            val keys: Set<String>? = extras.keySet()
+            keys?.forEach { key ->
                 try {
-                    when (val value = extras.get(key)) {
+                    @Suppress("DEPRECATION")
+                    val value: Any? = extras.get(key)
+                    when (value) {
                         is CharSequence -> appendText(value)
                         is Array<*> -> value.filterIsInstance<CharSequence>().forEach { appendText(it) }
                         is Iterable<*> -> value.filterIsInstance<CharSequence>().forEach { appendText(it) }
@@ -246,7 +265,7 @@ class HotspotNotificationListener : NotificationListenerService() {
         return HotspotNotificationParser.parseNotification(
             notificationTitle = notificationTitle,
             notificationContent = notificationContent,
-            rules = rules
+            rules = rules,
         )
     }
 
@@ -269,7 +288,7 @@ class HotspotNotificationListener : NotificationListenerService() {
                 addAction(Intent.ACTION_BATTERY_OKAY)
                 addAction(Intent.ACTION_LOCALE_CHANGED)
                 addAction(Intent.ACTION_DATE_CHANGED)
-                addAction("android.intent.action.TIME_SET")
+                addAction(Intent.ACTION_TIME_CHANGED)
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
             }
     
@@ -277,7 +296,7 @@ class HotspotNotificationListener : NotificationListenerService() {
                 this,
                 stateChangeReceiver,
                 filter,
-                ContextCompat.RECEIVER_EXPORTED
+                ContextCompat.RECEIVER_EXPORTED,
             )
             stateReceiverRegistered = true
         } catch (e: Exception) {
@@ -291,22 +310,22 @@ class HotspotNotificationListener : NotificationListenerService() {
             contentResolver.registerContentObserver(
                 Settings.System.getUriFor(Settings.System.TIME_12_24),
                 false,
-                dateFormatObserver
+                dateFormatObserver,
             )
+            // If the second URI is unavailable we must still unregister the first.
+            dateFormatObserverRegistered = true
             contentResolver.registerContentObserver(
                 Settings.System.getUriFor("date_format"),
                 false,
-                dateFormatObserver
+                dateFormatObserver,
             )
-            dateFormatObserverRegistered = true
         } catch (e: Exception) {
             Log.w(TAG, "Failed to register date format observer", e)
         }
     }
 
     private fun refreshWidgets() {
-        Log.d(TAG, "Calling BatteryWidget.updateAllWidgets()")
-        BatteryWidget.updateAllWidgets(this, AppWidgetManager.getInstance(this))
+        if (connected) BatteryWidget.updateAllWidgets(applicationContext)
     }
 
     companion object {
@@ -317,8 +336,8 @@ class HotspotNotificationListener : NotificationListenerService() {
 
         sealed class HotspotState {
             data object OFF : HotspotState()
-            data object ON_EMPTY : HotspotState()
-            data class ON_CONNECTED(val clients: Int) : HotspotState()
+            data object OnEmpty : HotspotState()
+            data class OnConnected(val clients: Int) : HotspotState()
         }
 
         var currentStatus: HotspotState = HotspotState.OFF
@@ -334,24 +353,25 @@ class HotspotNotificationListener : NotificationListenerService() {
         @Synchronized
         internal fun setCurrentStatus(context: Context, status: HotspotState): Boolean {
             val changed = loadCurrentStatus(context) != status
+            if (!changed) return false
             currentStatus = status
-            context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).edit()
-                .putString(KEY_STATE, when (status) {
+            context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE).edit {
+                putString(KEY_STATE, when (status) {
                     HotspotState.OFF -> "off"
-                    HotspotState.ON_EMPTY -> "on_empty"
-                    is HotspotState.ON_CONNECTED -> "on_connected"
-                })
-                .putInt(KEY_CLIENTS, (status as? HotspotState.ON_CONNECTED)?.clients ?: 0)
-                .apply()
-            return changed
+                    HotspotState.OnEmpty -> "on_empty"
+                    is HotspotState.OnConnected -> "on_connected"
+                },)
+                putInt(KEY_CLIENTS, (status as? HotspotState.OnConnected)?.clients ?: 0)
+            }
+            return true
         }
 
         @Synchronized
         internal fun loadCurrentStatus(context: Context): HotspotState {
-            val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+            val preferences = context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
             val status = when (preferences.getString(KEY_STATE, "off")) {
-                "on_empty" -> HotspotState.ON_EMPTY
-                "on_connected" -> HotspotState.ON_CONNECTED(preferences.getInt(KEY_CLIENTS, 0).coerceAtLeast(0))
+                "on_empty" -> HotspotState.OnEmpty
+                "on_connected" -> HotspotState.OnConnected(preferences.getInt(KEY_CLIENTS, 0).coerceAtLeast(0))
                 else -> HotspotState.OFF
             }
             currentStatus = status

@@ -1,13 +1,15 @@
 <resources>
 
-    <style name="Widget.SuperBattery.AppWidget.Container" parent="android:Widget">
-        <item name="android:id">@android:id/background</item>
+    <!-- Sliding panels must cover the dashboard even during a partial swipe. -->
+    <style name="SwipePanel">
         <item name="android:background">?android:attr/colorBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:visibility">gone</item>
     </style>
 
-    <style name="Widget.SuperBattery.AppWidget.InnerView" parent="android:Widget">
-        <item name="android:background">?android:attr/colorBackground</item>
-        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    <style name="SwipePanel.Standby">
+        <item name="android:background">@color/black</item>
     </style>
 
     <!-- Shared settings card surface and dropdown layout. -->

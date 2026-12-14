@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 object RootBatteryOverrideManager {
     private const val TAG = "RootBatteryOverride"
@@ -39,7 +40,7 @@ object RootBatteryOverrideManager {
                     if (!AppPreferences.isRootOverrideSystemBatteryEnabled(app)) return@launch
                     syncPowerInput()
                 }
-                delay(if (success) AppPreferences.getRefreshIntervalMs(app).coerceIn(500L, 2000L) else 5000L)
+                delay((if (success) AppPreferences.getRefreshIntervalMs(app).coerceIn(500L, 2000L) else 5000L).milliseconds)
             }
         }
     }
@@ -71,13 +72,13 @@ object RootBatteryOverrideManager {
     suspend fun updateSystemBattery(
         context: Context,
         percentage: Int,
-        forceEnable: Boolean = false
+        forceEnable: Boolean = false,
     ): Boolean = withContext(Dispatchers.IO) {
         operationMutex.withLock {
-            if (!forceEnable && !AppPreferences.isRootOverrideSystemBatteryEnabled(context)) {
+            if ((!forceEnable) && (!AppPreferences.isRootOverrideSystemBatteryEnabled(context))) {
                 return@withLock false
             }
-            if (percentage !in 1..100) return@withLock false
+            if (percentage !in (1..100)) return@withLock false
             if (!forceEnable) {
                 startPowerMonitor(context)
                 if (lastOverriddenPercentage == percentage) return@withLock true
@@ -92,8 +93,8 @@ object RootBatteryOverrideManager {
                 }
                 lastOverriddenPercentage = percentage
                 if (forceEnable) {
-                    AppPreferences.setUseSuperBatteryCounter(context, true)
-                    AppPreferences.setRootOverrideSystemBatteryEnabled(context, true)
+                    AppPreferences.setUseSuperBatteryCounter(context, useSuper = true)
+                    AppPreferences.setRootOverrideSystemBatteryEnabled(context, isEnabled = true)
                     startPowerMonitor(context)
                 }
                 true
@@ -109,7 +110,7 @@ object RootBatteryOverrideManager {
                 return@withLock false
             }
             // Publish the disabled state before queued dashboard, widget or power writes can run.
-            AppPreferences.setRootOverrideSystemBatteryEnabled(context, false)
+            AppPreferences.setRootOverrideSystemBatteryEnabled(context, isEnabled = false)
             powerJob?.cancel()
             powerJob = null
             lastInput = null

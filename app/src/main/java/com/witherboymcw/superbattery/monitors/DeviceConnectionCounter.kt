@@ -11,9 +11,9 @@ internal object DeviceConnectionCounter {
         return when (val status = HotspotNotificationListener.loadCurrentStatus(context)) {
             is HotspotNotificationListener.Companion.HotspotState.OFF ->
                 localizedContext.getString(R.string.hotspot_radio_off)
-            is HotspotNotificationListener.Companion.HotspotState.ON_EMPTY ->
+            is HotspotNotificationListener.Companion.HotspotState.OnEmpty ->
                 localizedContext.getString(R.string.hotspot_clients_count, 0)
-            is HotspotNotificationListener.Companion.HotspotState.ON_CONNECTED ->
+            is HotspotNotificationListener.Companion.HotspotState.OnConnected ->
                 localizedContext.getString(R.string.hotspot_clients_count, status.clients)
         }
     }

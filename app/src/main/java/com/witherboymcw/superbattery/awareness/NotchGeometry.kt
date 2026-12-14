@@ -45,7 +45,7 @@ object NotchGeometry {
     data class CutoutInfo(
         val position: CutoutPosition,
         val rectLeft: Float = 0f,
-        val rectRight: Float = 0f
+        val rectRight: Float = 0f,
     )
 
     enum class HeaderType {
@@ -57,7 +57,7 @@ object NotchGeometry {
     data class HeaderShiftResult(
         val leftControlsTranslationX: Float = 0f,
         val rightControlsTranslationX: Float = 0f,
-        val titleTranslationX: Float = 0f
+        val titleTranslationX: Float = 0f,
     )
 
     data class HeaderMetrics(
@@ -73,7 +73,7 @@ object NotchGeometry {
         val defaultTitleCenterX: Float = 0f,
         val defaultBackLeft: Float = 0f,
         val margin: Float = 16f,
-        val clearance: Float = 12f
+        val clearance: Float = 12f,
     )
 
     fun getNotchRect(context: Context, hostView: View, tempRect: RectF = RectF()): RectF? {
@@ -98,19 +98,18 @@ object NotchGeometry {
             val hostWidth = hostView.width.toFloat().takeIf { it > 0f } ?: displayMetrics.widthPixels.toFloat()
             val hostHeight = hostView.height.toFloat().takeIf { it > 0f } ?: displayMetrics.heightPixels.toFloat()
 
-            if (isLandscape || rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
+            if (isLandscape || (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270)) {
                 val cY = if (isCenter || cachedY < 0f) hostHeight / 2f else cachedY
                 val isRight = rotation == Surface.ROTATION_270
                 val cX = if (isRight) {
                     if (cachedX >= 0f && cachedX > hostWidth / 2f) cachedX else hostWidth - radiusPx
                 } else {
-                    if (cachedX >= 0f && cachedX < hostWidth / 2f) cachedX else radiusPx
+                    if (cachedX in 0f..<(hostWidth / 2f)) cachedX else radiusPx
                 }
 
                 val halfW = radiusPx
                 val halfH = radiusPx + pillWidthPx / 2f
                 tempRect.set(cX - halfW, cY - halfH, cX + halfW, cY + halfH)
-                return tempRect
             } else {
                 val cX = if (isCenter || cachedX < 0f) hostWidth / 2f else cachedX
                 val cY = if (cachedY < 0f) radiusPx else cachedY
@@ -119,23 +118,20 @@ object NotchGeometry {
                 val halfHeight = radiusPx
 
                 tempRect.set(cX - halfWidth, cY - halfHeight, cX + halfWidth, cY + halfHeight)
-                return tempRect
             }
-        } else {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                hostView.rootWindowInsets?.displayCutout?.boundingRects?.firstOrNull()?.let { rect ->
-                    tempRect.set(rect)
-                    return tempRect
-                }
-            }
+            return tempRect
         }
-        return null
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        val rect = hostView.rootWindowInsets?.displayCutout?.boundingRects?.firstOrNull() ?: return null
+        tempRect.set(rect)
+        return tempRect
     }
 
     fun getCutoutInfo(context: Context, rootViewGroup: View, liveCutoutOverride: CutoutInfo? = null): CutoutInfo {
         val rotation = rootViewGroup.getDisplayRotationCompat()
 
-        if (context.resources.configuration.orientation != Configuration.ORIENTATION_PORTRAIT || rotation == Surface.ROTATION_180) {
+        if ((context.resources.configuration.orientation != Configuration.ORIENTATION_PORTRAIT) || (rotation == Surface.ROTATION_180)) {
             return CutoutInfo(CutoutPosition.NONE)
         }
 
@@ -207,12 +203,12 @@ object NotchGeometry {
         defaultTitleCenterX: Float = 0f,
         defaultBackLeft: Float = 0f,
         margin: Float = 16f,
-        clearance: Float = 12f
+        clearance: Float = 12f,
     ): HeaderShiftResult {
         return computeHeaderShift(HeaderMetrics(
             headerType, totalWidth, cutoutInfo, leftControlsWidth, settingsButtonWidth, gap,
-            titleWidth, defaultLeftControlsX, defaultSettingsX, defaultTitleCenterX, defaultBackLeft, margin, clearance
-        ))
+            titleWidth, defaultLeftControlsX, defaultSettingsX, defaultTitleCenterX, defaultBackLeft, margin, clearance,
+        ),)
     }
 
     fun computeHeaderShift(metrics: HeaderMetrics): HeaderShiftResult {
@@ -224,7 +220,7 @@ object NotchGeometry {
     }
 
     private fun centerTitle(leftBound: Float, rightBound: Float, titleWidth: Float): Float {
-        return if (leftBound + titleWidth <= rightBound) {
+        return if ((leftBound + titleWidth) <= rightBound) {
             (leftBound + rightBound) / 2f
         } else {
             leftBound + titleWidth / 2f
@@ -232,7 +228,7 @@ object NotchGeometry {
     }
 
     private fun computeHomeHeaderShift(m: HeaderMetrics): HeaderShiftResult {
-        val W = m.totalWidth
+        val w = m.totalWidth
         val cutoutLeft = m.cutoutInfo.rectLeft
         val cutoutRight = m.cutoutInfo.rectRight
         val groupWidth = m.leftControlsWidth + m.gap + m.settingsButtonWidth
@@ -245,13 +241,13 @@ object NotchGeometry {
 
                 val controlsRight = groupTargetLeft + groupWidth
                 val leftBoundary = controlsRight + m.clearance
-                val rightBoundary = W - m.margin
+                val rightBoundary = w - m.margin
 
                 val targetTitleCenterX = centerTitle(leftBoundary, rightBoundary, m.titleWidth)
                 HeaderShiftResult(
                     leftControlsTranslationX = leftControlsTransX,
                     rightControlsTranslationX = settingsTransX,
-                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX
+                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX,
                 )
             }
             CutoutPosition.CENTER -> {
@@ -260,21 +256,21 @@ object NotchGeometry {
                 val leftControlsTransX = groupTargetLeft - m.defaultLeftControlsX
                 val settingsTransX = (groupTargetLeft + m.leftControlsWidth + m.gap) - m.defaultSettingsX
 
-                val targetTitleCenterX = W * 0.75f
+                val targetTitleCenterX = w * 0.75f
                 HeaderShiftResult(
                     leftControlsTranslationX = leftControlsTransX,
                     rightControlsTranslationX = settingsTransX,
-                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX
+                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX,
                 )
             }
             CutoutPosition.TOP_LEFT -> {
                 val leftBoundary = (cutoutRight + m.margin).coerceAtLeast(0f)
-                val rightBoundary = W / 2f - m.clearance
+                val rightBoundary = (w / 2f) - m.clearance
                 val targetTitleCenterX = centerTitle(leftBoundary, rightBoundary, m.titleWidth)
 
-                val groupTargetLeft = (W / 2f) + (((W / 2f) - groupWidth) / 2f)
-                val minGroupLeft = W / 2f + m.gap
-                val maxGroupLeft = (W - m.margin - groupWidth).coerceAtLeast(minGroupLeft)
+                val groupTargetLeft = (w / 2f) + (((w / 2f) - groupWidth) / 2f)
+                val minGroupLeft = (w / 2f) + m.gap
+                val maxGroupLeft = (w - m.margin - groupWidth).coerceAtLeast(minGroupLeft)
                 val clampedGroupLeft = groupTargetLeft.coerceIn(minGroupLeft, maxGroupLeft)
 
                 val leftControlsTransX = clampedGroupLeft - m.defaultLeftControlsX
@@ -283,7 +279,7 @@ object NotchGeometry {
                 HeaderShiftResult(
                     leftControlsTranslationX = leftControlsTransX,
                     rightControlsTranslationX = settingsTransX,
-                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX
+                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX,
                 )
             }
             CutoutPosition.TOP_RIGHT -> {
@@ -293,13 +289,13 @@ object NotchGeometry {
 
                 val controlsRight = clampedGroupLeft + groupWidth
                 val leftBoundary = controlsRight + m.clearance
-                val rightBoundary = (cutoutLeft - m.clearance).coerceAtMost(W)
+                val rightBoundary = (cutoutLeft - m.clearance).coerceAtMost(w)
 
                 val targetTitleCenterX = centerTitle(leftBoundary, rightBoundary, m.titleWidth)
                 HeaderShiftResult(
                     leftControlsTranslationX = leftControlsTransX,
                     rightControlsTranslationX = settingsTransX,
-                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX
+                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX,
                 )
             }
         }
@@ -314,7 +310,7 @@ object NotchGeometry {
                 val targetTitleCenterX = m.totalWidth * 0.75f
                 HeaderShiftResult(
                     leftControlsTranslationX = 0f,
-                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX
+                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX,
                 )
             }
             CutoutPosition.TOP_LEFT -> {
@@ -327,7 +323,7 @@ object NotchGeometry {
                 val targetTitleCenterX = centerTitle(leftBoundary, rightBoundary, m.titleWidth)
                 HeaderShiftResult(
                     leftControlsTranslationX = backTransX,
-                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX
+                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX,
                 )
             }
         }
@@ -342,7 +338,7 @@ object NotchGeometry {
                 val targetTitleCenterX = m.totalWidth * 0.25f
                 HeaderShiftResult(
                     rightControlsTranslationX = 0f,
-                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX
+                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX,
                 )
             }
             CutoutPosition.TOP_RIGHT -> {
@@ -355,7 +351,7 @@ object NotchGeometry {
                 val targetTitleCenterX = centerTitle(leftBoundary, rightBoundary, m.titleWidth)
                 HeaderShiftResult(
                     rightControlsTranslationX = backTransX,
-                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX
+                    titleTranslationX = targetTitleCenterX - m.defaultTitleCenterX,
                 )
             }
         }

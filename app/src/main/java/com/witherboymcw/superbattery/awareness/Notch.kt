@@ -8,10 +8,11 @@ import android.graphics.RectF
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.doOnNextLayout
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.core.dp
-import com.witherboymcw.superbattery.core.getDisplayRotationCompat
+import com.witherboymcw.superbattery.settings.AppPreferences
 
 typealias CutoutInfo = NotchGeometry.CutoutInfo
 
@@ -23,8 +24,6 @@ object NotchAwareness {
 
     const val KEY_NOTCH_CUSTOM_MODE = NotchGeometry.KEY_NOTCH_CUSTOM_MODE
     const val KEY_NOTCH_IS_CENTER = NotchGeometry.KEY_NOTCH_IS_CENTER
-    const val KEY_NOTCH_X = NotchGeometry.KEY_NOTCH_X
-    const val KEY_NOTCH_Y = NotchGeometry.KEY_NOTCH_Y
     const val KEY_NOTCH_RADIUS = NotchGeometry.KEY_NOTCH_RADIUS
     const val KEY_NOTCH_PILL_WIDTH = NotchGeometry.KEY_NOTCH_PILL_WIDTH
 
@@ -51,7 +50,7 @@ object NotchAwareness {
     }
 
     fun getCutoutInfo(context: Context, rootViewGroup: View): CutoutInfo {
-        return NotchGeometry.getCutoutInfo(context, rootViewGroup, NotchOverlayEditor.liveCutoutOverride)
+        return NotchGeometry.getCutoutInfo(context, rootViewGroup, (context as? MainActivity)?.notchOverlayEditor?.liveCutoutOverride)
     }
 
     fun updateAllHeaders(activity: MainActivity) {
@@ -63,15 +62,15 @@ object NotchAwareness {
 
     fun updateHomeHeaderLayout(activity: MainActivity) {
         if (activity.isFinishing || activity.isDestroyed) return
-        val root = activity.findViewById<View>(R.id.main) ?: return
+        val root: View = activity.findViewById(R.id.main) ?: return
         val homeHeader = activity.findViewById<ViewGroup>(R.id.home_header_container) ?: return
         val leftControls = activity.findViewById<View>(R.id.left_controls_container) ?: return
         val btnSettings = activity.findViewById<View>(R.id.settings_button) ?: return
         val dashboardTitle = activity.findViewById<TextView>(R.id.dashboard_title) ?: return
 
-        if (!dashboardTitle.isAttachedToWindow) return
-        if (homeHeader.width <= 0 || dashboardTitle.width <= 0) {
-            dashboardTitle.post { updateHomeHeaderLayout(activity) }
+        if (!dashboardTitle.isShown) return
+        if ((homeHeader.width <= 0 || dashboardTitle.width <= 0)) {
+            dashboardTitle.doOnNextLayout { if (it.width > 0) updateHomeHeaderLayout(activity) }
             return
         }
 
@@ -89,7 +88,7 @@ object NotchAwareness {
             defaultSettingsX = btnSettings.left.toFloat(),
             defaultTitleCenterX = dashboardTitle.left + dashboardTitle.width / 2f,
             margin = activity.dp(16f),
-            clearance = activity.dp(12f)
+            clearance = activity.dp(12f),
         )
 
         leftControls.translationX = shift.leftControlsTranslationX
@@ -99,15 +98,15 @@ object NotchAwareness {
 
     fun updateSettingsHeaderLayout(activity: MainActivity) {
         if (activity.isFinishing || activity.isDestroyed) return
-        val root = activity.findViewById<View>(R.id.main) ?: return
+        val root: View = activity.findViewById(R.id.main) ?: return
         val cardBack = activity.findViewById<View>(R.id.card_settings_back)
             ?: activity.findViewById<View>(R.id.settings_back_button) ?: return
         val tvSettingsTitle = activity.findViewById<TextView>(R.id.tv_settings_title) ?: return
 
-        if (!tvSettingsTitle.isAttachedToWindow) return
+        if (!tvSettingsTitle.isShown) return
         val parentView = cardBack.parent as? View ?: root
         if (parentView.width <= 0 || tvSettingsTitle.width <= 0) {
-            tvSettingsTitle.post { updateSettingsHeaderLayout(activity) }
+            tvSettingsTitle.doOnNextLayout { if (it.width > 0) updateSettingsHeaderLayout(activity) }
             return
         }
 
@@ -122,7 +121,7 @@ object NotchAwareness {
             defaultBackLeft = cardBack.left.toFloat(),
             defaultTitleCenterX = tvSettingsTitle.left + tvSettingsTitle.width / 2f,
             margin = activity.dp(16f),
-            clearance = activity.dp(12f)
+            clearance = activity.dp(12f),
         )
 
         cardBack.translationX = shift.leftControlsTranslationX
@@ -131,15 +130,15 @@ object NotchAwareness {
 
     fun updateHotspotHeaderLayout(activity: MainActivity) {
         if (activity.isFinishing || activity.isDestroyed) return
-        val root = activity.findViewById<View>(R.id.main) ?: return
+        val root: View = activity.findViewById(R.id.main) ?: return
         val cardBack = activity.findViewById<View>(R.id.card_hotspot_back)
             ?: activity.findViewById<View>(R.id.hotspot_back_button) ?: return
         val tvHotspotTitle = activity.findViewById<TextView>(R.id.tv_hotspot_title) ?: return
 
-        if (!tvHotspotTitle.isAttachedToWindow) return
+        if (!tvHotspotTitle.isShown) return
         val parentView = cardBack.parent as? View ?: root
         if (parentView.width <= 0 || tvHotspotTitle.width <= 0) {
-            tvHotspotTitle.post { updateHotspotHeaderLayout(activity) }
+            tvHotspotTitle.doOnNextLayout { if (it.width > 0) updateHotspotHeaderLayout(activity) }
             return
         }
 
@@ -154,7 +153,7 @@ object NotchAwareness {
             defaultBackLeft = cardBack.left.toFloat(),
             defaultTitleCenterX = tvHotspotTitle.left + tvHotspotTitle.width / 2f,
             margin = activity.dp(16f),
-            clearance = activity.dp(12f)
+            clearance = activity.dp(12f),
         )
 
         cardBack.translationX = shift.rightControlsTranslationX
@@ -165,19 +164,9 @@ object NotchAwareness {
         val context = hostView.context
         val rect = getNotchRect(context, hostView, sharedTempRect) ?: return
 
-        if (com.witherboymcw.superbattery.settings.AppPreferences.getNotchCustomMode(context, MODE_SYSTEM) == MODE_FORCE) {
+        if (AppPreferences.getNotchCustomMode(context, MODE_SYSTEM) == MODE_FORCE) {
             val cornerRadius = minOf(rect.width(), rect.height()) / 2f
             canvas.drawRoundRect(rect, cornerRadius, cornerRadius, notchPaint)
-        }
-    }
-
-    fun dismissNotchPositionOverlay() {
-        NotchOverlayEditor.dismissNotchPositionOverlay()
-    }
-
-    fun showNotchPositionOverlay(activity: MainActivity) {
-        NotchOverlayEditor.showNotchPositionOverlay(activity) {
-            updateAllHeaders(activity)
         }
     }
 }

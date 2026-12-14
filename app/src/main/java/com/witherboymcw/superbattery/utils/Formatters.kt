@@ -9,16 +9,21 @@ import com.witherboymcw.superbattery.R
 import java.util.Locale
 
 object Formatters {
+    private val byteUnits = arrayOf("B", "KB", "MB", "GB", "TB")
 
     fun formatByteSize(bytes: Long): String {
         if (bytes <= 0L) return "0 B"
-        val units = arrayOf("B", "KB", "MB", "GB", "TB")
-        val digitGroups = (Math.log10(bytes.toDouble()) / Math.log10(1024.0)).toInt().coerceIn(0, units.lastIndex)
-        return String.format(Locale.getDefault(), "%.1f %s", bytes / Math.pow(1024.0, digitGroups.toDouble()), units[digitGroups])
+        var size = bytes.toDouble()
+        var unit = 0
+        while ((size >= 1024.0) && (unit < byteUnits.lastIndex)) {
+            size /= 1024.0
+            unit++
+        }
+        return String.format(Locale.getDefault(), "%.1f %s", size, byteUnits[unit])
     }
 
     fun formatConnectedTime(context: Context, lastMs: Long, isOnline: Boolean): String {
-        if (!isOnline || lastMs <= 0L) return context.getString(R.string.status_offline)
+        if ((!isOnline || lastMs <= 0L)) return context.getString(R.string.status_offline)
         val diffMs = System.currentTimeMillis() - lastMs
         val mins = (diffMs / (1000 * 60)).toInt().coerceAtLeast(1)
         val hours = mins / 60
@@ -31,7 +36,7 @@ object Formatters {
         deviceName: String,
         currentAlias: String?,
         onAliasChanged: (newAlias: String?) -> Unit,
-        onUiTextUpdate: ((text: String) -> Unit)? = null
+        onUiTextUpdate: ((text: String) -> Unit)? = null,
     ): TextWatcher {
         etAlias.setText(currentAlias ?: deviceName)
         btnRemoveAlias.visibility = if (currentAlias != null) View.VISIBLE else View.GONE
@@ -42,7 +47,7 @@ object Formatters {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 if (isUpdating) return
                 val inputStr = s?.toString()?.trim() ?: ""
-                val newAlias = if (inputStr.isNotBlank() && inputStr != deviceName) inputStr else null
+                val newAlias = inputStr.takeIf { it.isNotBlank() && it != deviceName }
                 if (currentAlias != newAlias) {
                     onAliasChanged(newAlias)
                     btnRemoveAlias.visibility = if (newAlias != null) View.VISIBLE else View.GONE

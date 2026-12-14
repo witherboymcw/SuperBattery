@@ -1,5 +1,6 @@
 package com.witherboymcw.superbattery.cards
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -20,7 +21,7 @@ class SimpleSeekbarCard {
             delta: Int,
             onUpdate: (Int) -> Unit,
             getCurrent: () -> Int,
-            onCommit: () -> Unit = {}
+            onCommit: () -> Unit = {},
         ) {
             button ?: return
             var repeatCount = 0
@@ -50,7 +51,7 @@ class SimpleSeekbarCard {
                 override fun onViewDetachedFromWindow(v: View) {
                     handler.removeCallbacks(repeatRunnable)
                 }
-            })
+            },)
 
             button.setOnTouchListener { v, event ->
                 when (event.action) {
@@ -72,12 +73,18 @@ class SimpleSeekbarCard {
                         }
                         true
                     }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    MotionEvent.ACTION_UP -> {
                         handler.removeCallbacks(repeatRunnable)
                         v.parent?.requestDisallowInterceptTouchEvent(false)
-                        if (event.action == MotionEvent.ACTION_UP && v.isPressed) {
-                            v.performClick()
-                        }
+                        v.performClick()
+                        handledTouch = false
+                        v.isPressed = false
+                        onCommit()
+                        true
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        handler.removeCallbacks(repeatRunnable)
+                        v.parent?.requestDisallowInterceptTouchEvent(false)
                         handledTouch = false
                         v.isPressed = false
                         onCommit()
@@ -89,6 +96,7 @@ class SimpleSeekbarCard {
         }
 
         /** Bind either a standalone seekbar card or controls nested inside another card. */
+        @SuppressLint("ClickableViewAccessibility")
         fun bindControls(
             controls: View,
             valueTextView: TextView?,
@@ -99,7 +107,7 @@ class SimpleSeekbarCard {
             minLabel: String = min.toString(),
             maxLabel: String = max.toString(),
             onProgressUpdate: (Int) -> Unit,
-            onCommit: (Int) -> Unit
+            onCommit: (Int) -> Unit,
         ) {
             require(min <= max)
             val seekBar = controls.findViewById<SeekBar>(R.id.card_simple_seekbar_seekbar)
@@ -113,7 +121,7 @@ class SimpleSeekbarCard {
             // A drag can preview values without saving, while buttons and keyboard
             // changes commit each step. Callers decide whether previews have side effects.
             var dragging = false
-            fun setValue(value: Int) {
+            fun setSeekBarValue(value: Int) {
                 val clamped = value.coerceIn(min, max)
                 seekBar.progress = clamped
                 valueTextView?.text = valueFormatter(clamped)
@@ -124,7 +132,11 @@ class SimpleSeekbarCard {
             seekBar.setOnTouchListener { v, event ->
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> v.parent?.requestDisallowInterceptTouchEvent(true)
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.parent?.requestDisallowInterceptTouchEvent(false)
+                    MotionEvent.ACTION_UP -> {
+                        v.parent?.requestDisallowInterceptTouchEvent(false)
+                        v.performClick()
+                    }
+                    MotionEvent.ACTION_CANCEL -> v.parent?.requestDisallowInterceptTouchEvent(false)
                 }
                 false
             }
@@ -143,24 +155,24 @@ class SimpleSeekbarCard {
                     dragging = false
                     onCommit(seekBar.progress)
                 }
-            })
+            },)
 
             val increments = listOf(
                 R.id.btn_seekbar_minus_10 to -10,
                 R.id.btn_seekbar_minus_1 to -1,
                 R.id.btn_seekbar_plus_1 to 1,
-                R.id.btn_seekbar_plus_10 to 10
+                R.id.btn_seekbar_plus_10 to 10,
             )
             increments.forEach { (id, delta) ->
-                setupRepeatButton(controls.findViewById(id), delta, ::setValue, { seekBar.progress })
+                setupRepeatButton(controls.findViewById(id), delta, ::setSeekBarValue, { seekBar.progress })
             }
             controls.findViewById<TextView>(R.id.seekbar_quick_min).apply {
                 text = minLabel
-                setOnClickListener { setValue(min) }
+                setOnClickListener { setSeekBarValue(min) }
             }
             controls.findViewById<TextView>(R.id.seekbar_quick_max).apply {
                 text = maxLabel
-                setOnClickListener { setValue(max) }
+                setOnClickListener { setSeekBarValue(max) }
             }
         }
 
@@ -179,12 +191,12 @@ class SimpleSeekbarCard {
             maxLabel: String = max.toString(),
             onHeaderClick: (() -> Unit)? = null,
             onProgressUpdate: (Int) -> Unit,
-            onCommit: (Int) -> Unit
+            onCommit: (Int) -> Unit,
         ) {
             SimpleOptionCard.setupExpandableHeader(headerView, dropdownView, arrowView, savedInstanceStateKey, savedInstanceState, onHeaderClick)
             val controls = dropdownView?.findViewById<View>(R.id.seekbar_controls) ?: return
             bindControls(controls, valueTextView, currentValue, min, max, valueFormatter,
-                minLabel, maxLabel, onProgressUpdate, onCommit)
+                minLabel, maxLabel, onProgressUpdate, onCommit,)
         }
     }
 }

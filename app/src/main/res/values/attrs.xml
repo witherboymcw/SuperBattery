@@ -5,6 +5,11 @@
         <attr name="appWidgetRadius" format="dimension" />
     </declare-styleable>
 
+    <declare-styleable name="StringCardColors">
+        <attr name="android:textColorPrimary" />
+        <attr name="android:textColorSecondary" />
+    </declare-styleable>
+
     <declare-styleable name="BatteryRingView">
         <attr name="ringStartAngle" format="float" />
         <attr name="ringMaxSweep" format="float" />

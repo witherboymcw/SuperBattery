@@ -5,6 +5,7 @@ import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.os.Build
+import android.util.Log
 import androidx.window.layout.WindowMetricsCalculator
 import kotlin.math.max
 import kotlin.math.min
@@ -32,8 +33,8 @@ object FoldableAwareness {
                 pm.hasSystemFeature("android.hardware.type.foldable")
 
         val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
-        val hasHingeSensor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                sm?.getDefaultSensor(Sensor.TYPE_HINGE_ANGLE) != null
+        val hasHingeSensor = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) &&
+                (sm?.getDefaultSensor(Sensor.TYPE_HINGE_ANGLE) != null)
 
         return hasHingeFeature || hasHingeSensor
     }
@@ -57,7 +58,7 @@ object FoldableAwareness {
             val widthDp = bounds.width() / density
             val heightDp = bounds.height() / density
 
-            if (widthDp <= 0f || heightDp <= 0f) return false
+            if ((widthDp <= 0f || heightDp <= 0f)) return false
 
             val minDp = min(widthDp, heightDp)
             val maxDp = max(widthDp, heightDp)
@@ -68,7 +69,7 @@ object FoldableAwareness {
 
             isNearSquare && isSmallSize
         } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to detect mini square display", e)
+            Log.w(TAG, "Failed to detect mini square display", e)
             false
         }
     }

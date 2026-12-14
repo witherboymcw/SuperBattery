@@ -51,7 +51,7 @@ class DrawerGestureHelper(context: Context) {
         val rawDx = abs(dx)
         val rawDy = abs(dy)
         val effectiveDx = rawDx * sensitivity
-        return effectiveDx > touchSlop && rawDx > rawDy * 0.8f
+        return (effectiveDx > touchSlop && rawDx > rawDy * 0.8f)
     }
 
     fun isVerticalSwipe(dx: Float, dy: Float, sensitivity: Float = 1f): Boolean {
@@ -85,11 +85,10 @@ class DrawerGestureHelper(context: Context) {
     fun isTouchInView(view: View?, rawX: Float, rawY: Float): Boolean {
         if (view == null || view.visibility != View.VISIBLE) return false
         view.getLocationOnScreen(tempLocation)
-        val left = tempLocation[0]
-        val top = tempLocation[1]
+        val (left, top) = tempLocation
         val right = left + view.width
         val bottom = top + view.height
-        return rawX >= left && rawX <= right && rawY >= top && rawY <= bottom
+        return rawX in left.toFloat()..right.toFloat() && rawY in top.toFloat()..bottom.toFloat()
     }
 
     fun isTouchInInteractiveChild(parent: ViewGroup, rawX: Float, rawY: Float): Boolean {

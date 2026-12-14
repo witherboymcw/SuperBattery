@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.view.isGone
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageView
@@ -17,6 +18,7 @@ import com.witherboymcw.superbattery.ui.OledThemeAllInOne
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout
 import com.witherboymcw.superbattery.awareness.NotchAwareness
+import com.witherboymcw.superbattery.utils.Formatters
 
 class HotspotClientDiffCallback : DiffUtil.ItemCallback<HotspotClient>() {
     override fun areItemsTheSame(oldItem: HotspotClient, newItem: HotspotClient): Boolean {
@@ -39,7 +41,7 @@ class HotspotClientAdapter(
     private val isLandscape: Boolean,
     private val onClientClick: (client: HotspotClient) -> Unit,
     private val onStatusChanged: (client: HotspotClient, isDenied: Boolean) -> Unit,
-    private val onAliasChanged: (client: HotspotClient, newAlias: String?) -> Unit
+    private val onAliasChanged: (client: HotspotClient, newAlias: String?) -> Unit,
 ) : ListAdapter<HotspotClient, RecyclerView.ViewHolder>(HotspotClientDiffCallback()) {
 
     var selectedMac: String? = null
@@ -53,9 +55,7 @@ class HotspotClientAdapter(
         const val VIEW_TYPE_CLIENT = 1
     }
 
-    class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvTitle: TextView = itemView.findViewById(R.id.tv_hotspot_title)
-    }
+    class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
 
     class ClientViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val headerView: View = itemView.findViewById(R.id.header_hotspot_device)
@@ -88,11 +88,11 @@ class HotspotClientAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return if (hasHeader && position == 0) VIEW_TYPE_HEADER else VIEW_TYPE_CLIENT
+        return if ((hasHeader) && (position == 0)) VIEW_TYPE_HEADER else VIEW_TYPE_CLIENT
     }
 
     override fun getItemCount(): Int {
-        val baseCount = super.getItemCount()
+        val baseCount = super.itemCount
         return if (hasHeader) baseCount + 1 else baseCount
     }
 
@@ -139,8 +139,8 @@ class HotspotClientAdapter(
             clientHolder.tvName.text = if (isExpanded) client.deviceName else client.displayName
 
             clientHolder.tvIp.text = context.getString(R.string.hotspot_ip_address, client.ipAddress)
-            clientHolder.tvData.text = context.getString(R.string.hotspot_data_used, com.witherboymcw.superbattery.utils.Formatters.formatByteSize(client.totalDataBytes))
-            clientHolder.tvTime.text = context.getString(R.string.hotspot_connected_time, com.witherboymcw.superbattery.utils.Formatters.formatConnectedTime(context, client.lastConnectedTimeMs, client.isCurrentlyOnline))
+            clientHolder.tvData.text = context.getString(R.string.hotspot_data_used, Formatters.formatByteSize(client.totalDataBytes))
+            clientHolder.tvTime.text = context.getString(R.string.hotspot_connected_time, Formatters.formatConnectedTime(context, client.lastConnectedTimeMs, client.isCurrentlyOnline))
 
             if (client.isDenied) {
                 clientHolder.radioDenied.isChecked = true
@@ -182,13 +182,12 @@ class HotspotClientAdapter(
                     expandedMacs.remove(macKey)
                     clientHolder.dropdownView.visibility = View.GONE
                     clientHolder.ivArrow.animate().rotation(0f).setDuration(200L).start()
-                    clientHolder.tvName.text = client.displayName
                 } else {
                     expandedMacs.add(macKey)
                     clientHolder.dropdownView.visibility = View.VISIBLE
                     clientHolder.ivArrow.animate().rotation(180f).setDuration(200L).start()
-                    clientHolder.tvName.text = client.deviceName
                 }
+                clientHolder.tvName.text = if (expanded) client.displayName else client.deviceName
                 onClientClick(client)
             }
 
@@ -200,18 +199,17 @@ class HotspotClientAdapter(
 
     private fun ClientViewHolder.bindTextWatcher(client: HotspotClient) {
         textWatcher?.let { etAlias.removeTextChangedListener(it) }
-        textWatcher = com.witherboymcw.superbattery.utils.Formatters.bindAliasTextWatcher(
+        textWatcher = Formatters.bindAliasTextWatcher(
             etAlias = etAlias,
             btnRemoveAlias = btnRemoveAlias,
             deviceName = client.deviceName,
             currentAlias = client.customAlias,
             onAliasChanged = { newAlias -> onAliasChanged(client, newAlias) },
-            onUiTextUpdate = { updatedText ->
-                if (dropdownView.visibility == View.GONE) {
+        ) { updatedText ->
+                if (dropdownView.isGone) {
                     tvName.text = updatedText
                 }
-            }
-        )
+        }
     }
 
     private fun getLocalizedStatus(context: Context, client: HotspotClient): String {

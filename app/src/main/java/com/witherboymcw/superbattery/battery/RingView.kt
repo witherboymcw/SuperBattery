@@ -1,18 +1,21 @@
 package com.witherboymcw.superbattery.battery
 
 import android.content.Context
+import androidx.core.content.withStyledAttributes
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import com.witherboymcw.superbattery.R
+import com.witherboymcw.superbattery.core.MetricColors
+import kotlin.math.cos
+import kotlin.math.sin
 
 class BatteryRingView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
     private var progress: Int = 100
@@ -50,7 +53,7 @@ class BatteryRingView @JvmOverloads constructor(
 
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = com.witherboymcw.superbattery.core.MetricColors.COLOR_GREEN
+        color = MetricColors.COLOR_GREEN
         strokeCap = Paint.Cap.ROUND
         strokeWidth = this@BatteryRingView.strokeWidth
     }
@@ -63,11 +66,11 @@ class BatteryRingView @JvmOverloads constructor(
     private val arcBounds = RectF()
 
     init {
-        if (attrs != null) {
-            val a = context.obtainStyledAttributes(attrs, R.styleable.BatteryRingView, defStyleAttr, 0)
-            startAngle = a.getFloat(R.styleable.BatteryRingView_ringStartAngle, startAngle)
-            maxSweep = a.getFloat(R.styleable.BatteryRingView_ringMaxSweep, maxSweep)
-            a.recycle()
+        attrs?.let { currentAttrs ->
+            context.withStyledAttributes(currentAttrs, R.styleable.BatteryRingView, defStyleAttr, 0) {
+                startAngle = getFloat(R.styleable.BatteryRingView_ringStartAngle, startAngle)
+                maxSweep = getFloat(R.styleable.BatteryRingView_ringMaxSweep, maxSweep)
+            }
         }
         recalculateDotVectors()
     }
@@ -75,10 +78,10 @@ class BatteryRingView @JvmOverloads constructor(
     private fun recalculateDotVectors() {
         for (i in 0..5) {
             val frac = i / 5f
-            val tickAngleDeg = startAngle + maxSweep * frac
+            val tickAngleDeg = startAngle + (maxSweep * frac)
             val tickAngleRad = Math.toRadians(tickAngleDeg.toDouble())
-            unitCos[i] = Math.cos(tickAngleRad).toFloat()
-            unitSin[i] = Math.sin(tickAngleRad).toFloat()
+            unitCos[i] = cos(tickAngleRad).toFloat()
+            unitSin[i] = sin(tickAngleRad).toFloat()
         }
     }
 
@@ -105,8 +108,9 @@ class BatteryRingView @JvmOverloads constructor(
         val hSize = MeasureSpec.getSize(heightMeasureSpec)
 
         val squareSize = when {
-            hMode != MeasureSpec.UNSPECIFIED && hSize > 0 && (wMode == MeasureSpec.UNSPECIFIED || hSize <= wSize) -> hSize
-            wMode != MeasureSpec.UNSPECIFIED && wSize > 0 -> wSize
+            (hMode != MeasureSpec.UNSPECIFIED) && (hSize > 0) &&
+                ((wMode == MeasureSpec.UNSPECIFIED) || (hSize <= wSize)) -> hSize
+            (wMode != MeasureSpec.UNSPECIFIED) && (wSize > 0) -> wSize
             else -> 0
         }
 

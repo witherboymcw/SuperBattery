@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -26,7 +25,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_header_icon_ripple"
-                android:contentDescription="Ringer Mode"
+                android:contentDescription="@string/ringer_mode"
                 android:padding="12dp"
                 android:src="@drawable/ic_ringer_sound"
                 app:tint="?attr/colorControlNormal" />
@@ -38,7 +37,7 @@
                 android:layout_marginStart="2dp"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical"
-                android:text="00:00:00"
+                android:text="@string/placeholder_clock"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -50,7 +49,7 @@
                 android:layout_marginStart="2dp"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical"
-                android:text="00"
+                android:text="@string/placeholder_seconds"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textSize="14sp"
                 android:textStyle="bold"
@@ -87,6 +86,7 @@
         android:layout_width="match_parent"
         android:layout_height="90dp"
         android:layout_marginTop="8dp"
+        android:baselineAligned="false"
         android:orientation="horizontal">
 
         <!-- Thẻ Pin (card_battery) -->
@@ -166,236 +166,180 @@
             app:strokeColor="?attr/colorOutline"
             app:strokeWidth="0dp">
 
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:orientation="horizontal"
                 android:padding="10dp">
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/network_stats_title"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:text="@string/network_stats"
+                    android:textAlignment="center"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:layout_constraintEnd_toStartOf="@id/network_icons_guideline"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:textAlignment="center"
-                        android:includeFontPadding="false"
-                        android:text="@string/network_stats"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                <androidx.constraintlayout.widget.Guideline
+                    android:id="@+id/network_icons_guideline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    app:layout_constraintGuide_end="20dp" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:gravity="center_vertical"
-                        android:orientation="vertical">
+                <ImageView
+                    android:id="@+id/iv_network_wifi"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:alpha="0.4"
+                    android:contentDescription="@string/wifi"
+                    android:src="@drawable/ic_wifi"
+                    app:layout_constraintBottom_toTopOf="@id/iv_network_bluetooth"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/network_icons_guideline"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:tint="?attr/colorControlNormal" />
 
-                        <!-- Row 1: Upload (Tải lên) -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="0dp"
-                            android:layout_weight="1"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/net_tx_total"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                android:ellipsize="end"
-                                android:gravity="start|center_vertical"
-                                android:textAlignment="viewStart"
-                                android:includeFontPadding="false"
-                                android:maxLines="1"
-                                android:text="@string/placeholder_dash"
-                                android:textStyle="bold"
-                                app:autoSizeTextType="uniform"
-                                app:autoSizeMinTextSize="10sp"
-                                app:autoSizeMaxTextSize="22sp"
-                                app:autoSizeStepGranularity="1sp"
-                                android:autoSizeTextType="uniform"
-                                android:autoSizeMinTextSize="10sp"
-                                android:autoSizeMaxTextSize="22sp"
-                                android:autoSizeStepGranularity="1sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="match_parent"
-                                android:layout_marginStart="2dp"
-                                android:layout_marginEnd="2dp"
-                                android:gravity="center"
-                                android:includeFontPadding="false"
-                                android:text="↑"
-                                android:textColor="?android:attr/textColorSecondary"
-                                android:textStyle="bold"
-                                app:autoSizeTextType="uniform"
-                                app:autoSizeMinTextSize="10sp"
-                                app:autoSizeMaxTextSize="22sp"
-                                app:autoSizeStepGranularity="1sp"
-                                android:autoSizeTextType="uniform"
-                                android:autoSizeMinTextSize="10sp"
-                                android:autoSizeMaxTextSize="22sp"
-                                android:autoSizeStepGranularity="1sp" />
-
-                            <TextView
-                                android:id="@+id/net_tx_speed"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                android:ellipsize="end"
-                                android:gravity="end|center_vertical"
-                                android:textAlignment="viewEnd"
-                                android:includeFontPadding="false"
-                                android:maxLines="1"
-                                android:text="@string/placeholder_dash"
-                                android:textStyle="bold"
-                                app:autoSizeTextType="uniform"
-                                app:autoSizeMinTextSize="10sp"
-                                app:autoSizeMaxTextSize="22sp"
-                                app:autoSizeStepGranularity="1sp"
-                                android:autoSizeTextType="uniform"
-                                android:autoSizeMinTextSize="10sp"
-                                android:autoSizeMaxTextSize="22sp"
-                                android:autoSizeStepGranularity="1sp" />
-                        </LinearLayout>
-
-                        <!-- Row 2: Download (Tải xuống) -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="0dp"
-                            android:layout_weight="1"
-                            android:layout_marginTop="2dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/net_rx_total"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                android:ellipsize="end"
-                                android:gravity="start|center_vertical"
-                                android:textAlignment="viewStart"
-                                android:includeFontPadding="false"
-                                android:maxLines="1"
-                                android:text="@string/placeholder_dash"
-                                android:textStyle="bold"
-                                app:autoSizeTextType="uniform"
-                                app:autoSizeMinTextSize="10sp"
-                                app:autoSizeMaxTextSize="22sp"
-                                app:autoSizeStepGranularity="1sp"
-                                android:autoSizeTextType="uniform"
-                                android:autoSizeMinTextSize="10sp"
-                                android:autoSizeMaxTextSize="22sp"
-                                android:autoSizeStepGranularity="1sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="match_parent"
-                                android:layout_marginStart="2dp"
-                                android:layout_marginEnd="2dp"
-                                android:gravity="center"
-                                android:includeFontPadding="false"
-                                android:text="↓"
-                                android:textColor="?android:attr/textColorSecondary"
-                                android:textStyle="bold"
-                                app:autoSizeTextType="uniform"
-                                app:autoSizeMinTextSize="10sp"
-                                app:autoSizeMaxTextSize="22sp"
-                                app:autoSizeStepGranularity="1sp"
-                                android:autoSizeTextType="uniform"
-                                android:autoSizeMinTextSize="10sp"
-                                android:autoSizeMaxTextSize="22sp"
-                                android:autoSizeStepGranularity="1sp" />
-
-                            <TextView
-                                android:id="@+id/net_rx_speed"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                android:ellipsize="end"
-                                android:gravity="end|center_vertical"
-                                android:textAlignment="viewEnd"
-                                android:includeFontPadding="false"
-                                android:maxLines="1"
-                                android:text="@string/placeholder_dash"
-                                android:textStyle="bold"
-                                app:autoSizeTextType="uniform"
-                                app:autoSizeMinTextSize="10sp"
-                                app:autoSizeMaxTextSize="22sp"
-                                app:autoSizeStepGranularity="1sp"
-                                android:autoSizeTextType="uniform"
-                                android:autoSizeMinTextSize="10sp"
-                                android:autoSizeMaxTextSize="22sp"
-                                android:autoSizeStepGranularity="1sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
+                <ImageView
+                    android:id="@+id/iv_network_bluetooth"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:alpha="0.4"
+                    android:contentDescription="@string/bluetooth"
+                    android:src="@drawable/ic_bluetooth"
+                    app:layout_constraintBottom_toTopOf="@id/layout_sim_signals"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/network_icons_guideline"
+                    app:layout_constraintTop_toBottomOf="@id/iv_network_wifi"
+                    app:tint="?attr/colorControlNormal" />
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="6dp"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
-
-                    <FrameLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="0dp"
-                        android:layout_weight="1">
-
-                        <ImageView
-                            android:id="@+id/iv_network_wifi"
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:layout_gravity="center"
-                            android:alpha="0.4"
-                            android:contentDescription="Wi-Fi"
-                            android:src="@drawable/ic_wifi"
-                            app:tint="?attr/colorControlNormal" />
-                    </FrameLayout>
-
-                    <FrameLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="0dp"
-                        android:layout_weight="1">
-
-                        <ImageView
-                            android:id="@+id/iv_network_bluetooth"
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:layout_gravity="center"
-                            android:alpha="0.4"
-                            android:contentDescription="Bluetooth"
-                            android:src="@drawable/ic_bluetooth"
-                            app:tint="?attr/colorControlNormal" />
-                    </FrameLayout>
-
-                    <LinearLayout
-                        android:id="@+id/layout_sim_signals"
-                        android:layout_width="wrap_content"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:gravity="center">
-
-                        <ImageView
-                            android:id="@+id/iv_network_sim_1"
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:alpha="0.4"
-                            android:contentDescription="SIM Signal"
-                            android:src="@drawable/ic_signal_cellular"
-                            app:tint="?attr/colorControlNormal" />
-                    </LinearLayout>
+                    android:id="@+id/layout_sim_signals"
+                    android:layout_width="20dp"
+                    android:layout_height="14dp"
+                    android:gravity="center"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/network_icons_guideline"
+                    app:layout_constraintTop_toBottomOf="@id/iv_network_bluetooth">
+                    <ImageView
+                        android:id="@+id/iv_network_sim_1"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:alpha="0.4"
+                        android:contentDescription="@string/sim_signal"
+                        android:src="@drawable/ic_signal_cellular"
+                        app:tint="?attr/colorControlNormal" />
                 </LinearLayout>
-            </LinearLayout>
+
+                <TextView
+                    android:id="@+id/net_tx_total"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:ellipsize="end"
+                    android:gravity="start|center_vertical"
+                    android:maxLines="1"
+                    android:text="@string/placeholder_dash"
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="22sp"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
+                    app:layout_constraintBottom_toTopOf="@id/net_rx_total"
+                    app:layout_constraintEnd_toStartOf="@id/net_tx_arrow"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/network_stats_title" />
+
+                <TextView
+                    android:id="@+id/net_tx_arrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:gravity="center"
+                    android:text="@string/network_up_arrow"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="@id/net_tx_total"
+                    app:layout_constraintEnd_toStartOf="@id/net_tx_speed"
+                    app:layout_constraintStart_toEndOf="@id/net_tx_total"
+                    app:layout_constraintTop_toTopOf="@id/net_tx_total" />
+
+                <TextView
+                    android:id="@+id/net_tx_speed"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:ellipsize="end"
+                    android:gravity="end|center_vertical"
+                    android:maxLines="1"
+                    android:text="@string/placeholder_dash"
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="22sp"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
+                    app:layout_constraintBottom_toBottomOf="@id/net_tx_total"
+                    app:layout_constraintEnd_toStartOf="@id/network_icons_guideline"
+                    app:layout_constraintStart_toEndOf="@id/net_tx_arrow"
+                    app:layout_constraintTop_toTopOf="@id/net_tx_total" />
+
+                <TextView
+                    android:id="@+id/net_rx_total"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:ellipsize="end"
+                    android:gravity="start|center_vertical"
+                    android:maxLines="1"
+                    android:text="@string/placeholder_dash"
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="22sp"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/net_rx_arrow"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/net_tx_total" />
+
+                <TextView
+                    android:id="@+id/net_rx_arrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:gravity="center"
+                    android:text="@string/network_down_arrow"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="@id/net_rx_total"
+                    app:layout_constraintEnd_toStartOf="@id/net_rx_speed"
+                    app:layout_constraintStart_toEndOf="@id/net_rx_total"
+                    app:layout_constraintTop_toTopOf="@id/net_rx_total" />
+
+                <TextView
+                    android:id="@+id/net_rx_speed"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:ellipsize="end"
+                    android:gravity="end|center_vertical"
+                    android:maxLines="1"
+                    android:text="@string/placeholder_dash"
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="22sp"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
+                    app:layout_constraintBottom_toBottomOf="@id/net_rx_total"
+                    app:layout_constraintEnd_toStartOf="@id/network_icons_guideline"
+                    app:layout_constraintStart_toEndOf="@id/net_rx_arrow"
+                    app:layout_constraintTop_toTopOf="@id/net_rx_total" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </LinearLayout>

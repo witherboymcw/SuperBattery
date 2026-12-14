@@ -5,6 +5,7 @@ import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.IdRes
+import kotlin.math.abs
 
 /**
  * Base class for slide-in drawer screens (Settings, Hotspot).
@@ -31,19 +32,19 @@ open class DrawerScreen(
     private val signMultiplier: Float
         get() = if (slideDirection == SlideDirection.FROM_RIGHT) 1f else -1f
 
-    val backCallback = object : OnBackPressedCallback(false) {
+    val backCallback = object : OnBackPressedCallback(enabled = false) {
         private var initialSize = 0f
 
         override fun handleOnBackStarted(backEvent: BackEventCompat) {
             val activity = activityRef ?: return
             val container = activity.findViewById<View>(containerId) ?: return
             onBackPreviewStarted(activity)
-            if (slideDirection == SlideDirection.FROM_TOP) {
-                initialSize = container.height.toFloat().takeIf { it > 0f }
+            initialSize = if (slideDirection == SlideDirection.FROM_TOP) {
+                container.height.toFloat().takeIf { it > 0f }
                     ?: activityRef?.resources?.displayMetrics?.heightPixels?.toFloat()
                     ?: Motion.FALLBACK_WIDTH
             } else {
-                initialSize = container.width.toFloat().takeIf { it > 0f } ?: Motion.FALLBACK_WIDTH
+                container.width.toFloat().takeIf { it > 0f } ?: Motion.FALLBACK_WIDTH
             }
         }
 
@@ -67,7 +68,7 @@ open class DrawerScreen(
                 val height = container.height.toFloat().takeIf { it > 0f }
                     ?: activityRef?.resources?.displayMetrics?.heightPixels?.toFloat()
                     ?: Motion.FALLBACK_WIDTH
-                val remainingDistance = Math.abs(container.translationY)
+                val remainingDistance = abs(container.translationY)
                 val remainingRatio = (remainingDistance / height).coerceIn(0f, 1f)
                 val duration = (remainingRatio * 250L).toLong().coerceIn(100L, 250L)
                 container.animate()
@@ -78,7 +79,7 @@ open class DrawerScreen(
                     .start()
             } else {
                 val width = container.width.toFloat().takeIf { it > 0f } ?: Motion.FALLBACK_WIDTH
-                val remainingDistance = Math.abs(container.translationX)
+                val remainingDistance = abs(container.translationX)
                 val remainingRatio = (remainingDistance / width).coerceIn(0f, 1f)
                 val duration = (remainingRatio * 250L).toLong().coerceIn(100L, 250L)
                 container.animate()
@@ -107,7 +108,7 @@ open class DrawerScreen(
             if (!fromCurrent) {
                 container.translationY = -height
             }
-            val remainingDistance = Math.abs(container.translationY)
+            val remainingDistance = abs(container.translationY)
             val remainingRatio = (remainingDistance / height).coerceIn(0f, 1f)
             val duration = if (fromCurrent) {
                 (remainingRatio * 250L).toLong().coerceIn(100L, 250L)
@@ -129,7 +130,7 @@ open class DrawerScreen(
             if (!fromCurrent) {
                 container.translationX = signMultiplier * width
             }
-            val remainingDistance = Math.abs(container.translationX)
+            val remainingDistance = abs(container.translationX)
             val remainingRatio = (remainingDistance / width).coerceIn(0f, 1f)
             val duration = if (fromCurrent) {
                 (remainingRatio * 250L).toLong().coerceIn(100L, 250L)
@@ -162,7 +163,7 @@ open class DrawerScreen(
             if (slideDirection == SlideDirection.FROM_TOP) {
                 val height = container.height.toFloat().takeIf { it > 0 }
                     ?: activity.resources.displayMetrics.heightPixels.toFloat()
-                val remainingDistance = Math.abs(-height - container.translationY)
+                val remainingDistance = abs(-height - container.translationY)
                 val remainingRatio = (remainingDistance / height).coerceIn(0f, 1f)
                 val duration = (remainingRatio * 250L).toLong().coerceIn(100L, 250L)
                 container.animate()
@@ -178,7 +179,7 @@ open class DrawerScreen(
             } else {
                 val width = container.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                 val targetX = signMultiplier * width
-                val remainingDistance = Math.abs(targetX - container.translationX)
+                val remainingDistance = abs(targetX - container.translationX)
                 val remainingRatio = (remainingDistance / width).coerceIn(0f, 1f)
                 val duration = (remainingRatio * 250L).toLong().coerceIn(100L, 250L)
                 container.animate()
@@ -223,11 +224,9 @@ open class DrawerScreen(
     protected open fun onPostClose(activity: ComponentActivity) {}
 
     private fun resolveActionButton(activity: ComponentActivity): View? {
-        if (actionButtonId == null) return null
-        val byId = activity.findViewById<View>(actionButtonId)
-        if (byId != null) return byId
-        // If the host implements SettingsHost, fall back to its declared button
-        return (activity as? SettingsHost)?.settingsActionButton
+        actionButtonId ?: return null
+        return activity.findViewById(actionButtonId)
+            ?: (activity as? SettingsHost)?.settingsActionButton
     }
 
     private fun animateActionButtonOnOpen(activity: ComponentActivity, duration: Long = 280L) {

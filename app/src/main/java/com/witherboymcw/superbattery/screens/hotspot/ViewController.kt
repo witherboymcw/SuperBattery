@@ -8,7 +8,9 @@ import android.widget.EditText
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.witherboymcw.superbattery.MainActivity
@@ -20,28 +22,31 @@ import com.witherboymcw.superbattery.awareness.NotchAwareness
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
 import com.witherboymcw.superbattery.ui.OledThemeAllInOne
+import com.witherboymcw.superbattery.utils.Formatters
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal class HotspotViewController : DrawerScreen(
     containerId = R.id.hotspot_container,
-    slideDirection = SlideDirection.FROM_LEFT
+    slideDirection = SlideDirection.FROM_LEFT,
 ) {
     private var selectedDeviceMac: String? = null
     private var activeDetailTextWatcher: TextWatcher? = null
     private var boundDetailMac: String? = null
-    private var clientsJob: kotlinx.coroutines.Job? = null
+    private var clientsJob: Job? = null
 
     override fun onPostOpen(activity: ComponentActivity) {
         (activity as? MainActivity)?.let {
             NotchAwareness.updateHotspotHeaderLayout(it)
-            it.hideSystemBars()
+            it.systemBarController.hideSystemBars()
         }
     }
 
     override fun onPostClose(activity: ComponentActivity) {
-        (activity as? MainActivity)?.hideSystemBars()
+        (activity as? MainActivity)?.systemBarController?.hideSystemBars()
     }
 
     fun bind(activity: ComponentActivity, savedInstanceState: Bundle? = null) {
@@ -65,8 +70,8 @@ internal class HotspotViewController : DrawerScreen(
 
         // Swipe left callback to close hotspot container
         swipeContainer.swipeListener = object : SwipeBackFrameLayout.SwipeListener {
-            override fun onSwipeProgress(translationX: Float) {
-                swipeContainer.translationX = translationX
+            override fun onSwipeProgress(translation: Float) {
+                swipeContainer.translationX = translation
             }
 
             override fun onSwipeEnd(shouldClose: Boolean) {
@@ -75,7 +80,7 @@ internal class HotspotViewController : DrawerScreen(
                 } else {
                     swipeContainer.animate()?.cancel()
                     val widthVal = swipeContainer.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                    val remainingDistance = Math.abs(swipeContainer.translationX)
+                    val remainingDistance = abs(swipeContainer.translationX)
                     val ratio = (remainingDistance / widthVal).coerceIn(0f, 1f)
                     val duration = (ratio * 250L).toLong().coerceIn(100L, 250L)
 
@@ -90,7 +95,8 @@ internal class HotspotViewController : DrawerScreen(
         }
 
         val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
-        val isLandscape = !isMiniSquare && activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val isLandscape = !isMiniSquare &&
+            activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val recyclerView = activity.findViewById<RecyclerView>(R.id.hotspot_recycler_view)
 
         val adapter = HotspotClientAdapter(
@@ -106,17 +112,19 @@ internal class HotspotViewController : DrawerScreen(
             },
             onAliasChanged = { client, newAlias ->
                 HotspotManager.updateClientAlias(activity, client.mac, newAlias)
-            }
+            },
         )
 
         recyclerView?.layoutManager = LinearLayoutManager(activity)
         recyclerView?.itemAnimator = null
         recyclerView?.adapter = adapter
-        recyclerView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                (hotspotContainer as? NotchAwareFrameLayout)?.updateChildOffsets()
-            }
-        })
+        recyclerView?.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                    (hotspotContainer as? NotchAwareFrameLayout)?.updateChildOffsets()
+                }
+            },
+        )
 
         clientsJob?.cancel()
         clientsJob = activity.lifecycleScope.launch {
@@ -124,22 +132,23 @@ internal class HotspotViewController : DrawerScreen(
             withContext(Dispatchers.IO) {
                 HotspotManager.loadPersistedClients(appContext)
             }
-            HotspotManager.clientsState.collect { clients ->
-                val sortedList = clients.sortedWith(
-                    compareByDescending<HotspotClient> { it.isCurrentlyOnline }
-                        .thenByDescending { it.lastConnectedTimeMs }
-                )
-                adapter.submitList(sortedList) {
-                    recyclerView?.post {
-                        (hotspotContainer as? NotchAwareFrameLayout)?.updateChildOffsets()
+            activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                HotspotManager.clientsState.collect { clients ->
+                    val sortedList = withContext(Dispatchers.Default) {
+                        clients.sortedWith(CLIENT_ORDER)
                     }
-                }
+                    adapter.submitList(sortedList) {
+                        recyclerView?.post {
+                            (hotspotContainer as? NotchAwareFrameLayout)?.updateChildOffsets()
+                        }
+                    }
 
-                if (isLandscape && sortedList.isNotEmpty()) {
-                    val currentSelected = sortedList.firstOrNull { it.mac.equals(selectedDeviceMac, ignoreCase = true) }
-                        ?: sortedList.first()
-                    selectedDeviceMac = currentSelected.mac
-                    bindLandscapeDetailCard(activity, currentSelected)
+                    if (isLandscape && sortedList.isNotEmpty()) {
+                        val currentSelected = sortedList.firstOrNull { it.mac.equals(selectedDeviceMac, ignoreCase = true) }
+                            ?: sortedList.first()
+                        selectedDeviceMac = currentSelected.mac
+                        bindLandscapeDetailCard(activity, currentSelected)
+                    }
                 }
             }
         }
@@ -171,8 +180,18 @@ internal class HotspotViewController : DrawerScreen(
         detailCardTitle?.text = client.deviceName
         detailCardMac?.text = client.mac
         detailIp?.text = activity.getString(R.string.hotspot_ip_address, client.ipAddress)
-        detailData?.text = activity.getString(R.string.hotspot_data_used, com.witherboymcw.superbattery.utils.Formatters.formatByteSize(client.totalDataBytes))
-        detailTime?.text = activity.getString(R.string.hotspot_connected_time, com.witherboymcw.superbattery.utils.Formatters.formatConnectedTime(activity, client.lastConnectedTimeMs, client.isCurrentlyOnline))
+        detailData?.text = activity.getString(
+            R.string.hotspot_data_used,
+            Formatters.formatByteSize(client.totalDataBytes),
+        )
+        detailTime?.text = activity.getString(
+            R.string.hotspot_connected_time,
+            Formatters.formatConnectedTime(
+                activity,
+                client.lastConnectedTimeMs,
+                client.isCurrentlyOnline,
+            ),
+        )
 
         if (client.isDenied) {
             detailRadioDenied?.isChecked = true
@@ -188,7 +207,7 @@ internal class HotspotViewController : DrawerScreen(
             if (client.isDenied) {
                 detailRadioAllowed.isChecked = true
                 detailRadioDenied?.isChecked = false
-                HotspotManager.updateClientStatus(activity, client.mac, false)
+                HotspotManager.updateClientStatus(activity, client.mac, isDenied = false)
                 container?.updateChildOffsets()
             } else {
                 detailRadioAllowed.isChecked = true
@@ -200,7 +219,7 @@ internal class HotspotViewController : DrawerScreen(
             if (!client.isDenied) {
                 detailRadioDenied.isChecked = true
                 detailRadioAllowed?.isChecked = false
-                HotspotManager.updateClientStatus(activity, client.mac, true)
+                HotspotManager.updateClientStatus(activity, client.mac, isDenied = true)
                 container?.updateChildOffsets()
             } else {
                 detailRadioDenied.isChecked = true
@@ -217,12 +236,12 @@ internal class HotspotViewController : DrawerScreen(
         activeDetailTextWatcher?.let { detailEtAlias?.removeTextChangedListener(it) }
 
         if (detailEtAlias != null && detailBtnRemoveAlias != null) {
-            activeDetailTextWatcher = com.witherboymcw.superbattery.utils.Formatters.bindAliasTextWatcher(
+            activeDetailTextWatcher = Formatters.bindAliasTextWatcher(
                 etAlias = detailEtAlias,
                 btnRemoveAlias = detailBtnRemoveAlias,
                 deviceName = client.deviceName,
                 currentAlias = client.customAlias,
-                onAliasChanged = { newAlias -> HotspotManager.updateClientAlias(activity, client.mac, newAlias) }
+                onAliasChanged = { newAlias -> HotspotManager.updateClientAlias(activity, client.mac, newAlias) },
             )
         }
     }
@@ -249,8 +268,10 @@ internal class HotspotViewController : DrawerScreen(
     }
 
     companion object {
+        private val CLIENT_ORDER = compareByDescending<HotspotClient> { it.isCurrentlyOnline }
+            .thenByDescending { it.lastConnectedTimeMs }
+
         const val KEY_HOTSPOT_SCROLL_POSITION = "key_hotspot_scroll_position"
         const val KEY_HOTSPOT_SCROLL_OFFSET = "key_hotspot_scroll_offset"
-        const val KEY_HOTSPOT_SCROLL_Y = "key_hotspot_scroll_y"
     }
 }

@@ -2,44 +2,34 @@ package com.witherboymcw.superbattery.awareness
 
 import android.content.Context
 import android.os.BatteryManager
+import android.os.Build
 import android.os.SystemClock
+import com.witherboymcw.superbattery.core.MetricColors
+import com.witherboymcw.superbattery.monitors.BatteryInfo
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.source.BatteryMonitor
-import java.util.Locale
+import java.util.ArrayDeque
+import kotlin.math.abs
 
 data class BatteryPowerInfo(
     val isCharging: Boolean,
     val powerWatts: Float,
     val currentMilliAmperes: Float,
-    val voltageVolts: Float
-) {
-    fun getCurrentPowerString(context: Context): String {
-        val signedWatts = if (isCharging) powerWatts else -powerWatts
-        val sign = if (isCharging && signedWatts > 0f) "+" else ""
-        val locale = SettingsHelper.getAppLocale(context)
-        return String.format(locale, "%s%.1fW", sign, signedWatts)
-    }
-
-    val currentPowerString: String
-        get() {
-            val signedWatts = if (isCharging) powerWatts else -powerWatts
-            val sign = if (isCharging && signedWatts > 0f) "+" else ""
-            return String.format(Locale.getDefault(), "%s%.1fW", sign, signedWatts)
-        }
-}
+    val voltageVolts: Float,
+)
 
 fun computeBatteryPowerInfo(
     isPluggedCharging: Boolean,
     voltageMv: Int,
     rawCurrent: Int,
     isDualCell: Boolean = false,
-    isSamsung: Boolean = false
+    isSamsung: Boolean = false,
 ): BatteryPowerInfo? {
     if (voltageMv <= 0) return null
-    if (rawCurrent == Int.MIN_VALUE || rawCurrent == 0) return null
+    if (rawCurrent == Int.MIN_VALUE) return null
 
-    var currentUa = kotlin.math.abs(rawCurrent).toFloat()
-    if (currentUa in 1.0f..25_000.0f) {
+    var currentUa = abs(rawCurrent).toFloat()
+    if ((currentUa in 1.0f..25_000.0f)) {
         currentUa *= 1000f
     }
 
@@ -65,14 +55,14 @@ fun computeBatteryPowerInfo(
         isCharging = isNetCharging,
         powerWatts = powerWatts,
         currentMilliAmperes = currentMilliAmperes,
-        voltageVolts = voltageVolts
+        voltageVolts = voltageVolts,
     )
 }
 
 fun getBatteryPowerInfo(
     context: Context,
     isDualCell: Boolean = SettingsHelper.isDualCellBattery(context),
-    batteryInfoOverride: com.witherboymcw.superbattery.monitors.BatteryInfo? = null
+    batteryInfoOverride: BatteryInfo? = null,
 ): BatteryPowerInfo? {
     val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager ?: return null
     val batteryInfo = batteryInfoOverride
@@ -82,17 +72,17 @@ fun getBatteryPowerInfo(
     val voltageMv = batteryInfo.voltageMv
 
     var rawCurrent = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-    if (rawCurrent == Int.MIN_VALUE || rawCurrent == 0) {
+    if (rawCurrent == Int.MIN_VALUE || (rawCurrent == 0 && !batteryInfo.isPluggedIn)) {
         rawCurrent = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE)
     }
 
-    val isSamsung = android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+    val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
     return computeBatteryPowerInfo(
         isPluggedCharging = isPluggedCharging,
         voltageMv = voltageMv,
         rawCurrent = rawCurrent,
         isDualCell = isDualCell,
-        isSamsung = isSamsung
+        isSamsung = isSamsung,
     )
 }
 
@@ -108,49 +98,17 @@ object BatteryMath {
         3786, 3783, 3781, 3778, 3776, 3774, 3771, 3768, 3765, 3762,
         3758, 3754, 3749, 3743, 3737, 3731, 3723, 3716, 3707, 3698,
         3689, 3678, 3664, 3649, 3634, 3619, 3605, 3591, 3577, 3564,
-        3550
+        3550,
     )
 
     private const val WINDOW_60S_MS = 60_000L
-    private data class VoltageSample(val voltageMv: Int, val timestampMs: Long)
-    private val voltageHistoryBuffer = java.util.ArrayDeque<VoltageSample>()
-
-    fun getBatteryPowerInfo(
-        context: Context,
-        isDualCell: Boolean = SettingsHelper.isDualCellBattery(context)
-    ): BatteryPowerInfo? =
-        com.witherboymcw.superbattery.awareness.getBatteryPowerInfo(context, isDualCell)
+    private class VoltageSample(val voltageMv: Int, var timestampMs: Long)
+    private val voltageHistoryBuffer = ArrayDeque<VoltageSample>()
 
     fun getSystemBatteryPercentage(level: Int, scale: Int): Int {
         return if (level >= 0 && scale > 0) {
             (level * 100f / scale).toInt()
         } else 0
-    }
-
-    fun getSystemBatteryPercentage(batteryIntent: android.content.Intent?): Int {
-        if (batteryIntent == null) return 0
-        val level = batteryIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-        val scale = batteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-        return getSystemBatteryPercentage(level, scale)
-    }
-
-    fun getBatteryPercentage(context: Context, batteryIntent: android.content.Intent?, voltageMv: Int): Int {
-        return getBatteryPercentage(SettingsHelper.isUseSuperBatteryCounter(context), batteryIntent, voltageMv)
-    }
-
-    fun getBatteryPercentage(isUseSuperBattery: Boolean, batteryIntent: android.content.Intent?, voltageMv: Int): Int {
-        return if (isUseSuperBattery) {
-            if (voltageMv > 0) {
-                val lowestVoltage = getLowestVoltageIn60sWindow(voltageMv)
-                calculatePercentage(lowestVoltage)
-            } else 0
-        } else {
-            getSystemBatteryPercentage(batteryIntent)
-        }
-    }
-
-    fun getBatteryPercentage(context: Context, batteryInfo: com.witherboymcw.superbattery.monitors.BatteryInfo, voltageMv: Int): Int {
-        return getBatteryPercentage(SettingsHelper.isUseSuperBatteryCounter(context), batteryInfo.level, batteryInfo.scale, voltageMv)
     }
 
     fun getBatteryPercentage(isUseSuperBattery: Boolean, level: Int, scale: Int, voltageMv: Int): Int {
@@ -167,21 +125,26 @@ object BatteryMath {
     @Synchronized
     fun getLowestVoltageIn60sWindow(rawMv: Int, sampleTimeMs: Long = SystemClock.elapsedRealtime()): Int {
         if (rawMv <= 0) return rawMv
-        val cutoffTime = sampleTimeMs - WINDOW_60S_MS
-        while (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.first().timestampMs < cutoffTime) {
-            voltageHistoryBuffer.removeFirst()
-        }
-        if (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.last().timestampMs > sampleTimeMs) {
+        if (voltageHistoryBuffer.peekLast()?.let { it.timestampMs > sampleTimeMs } == true) {
             voltageHistoryBuffer.clear()
         }
-        voltageHistoryBuffer.addLast(VoltageSample(rawMv, sampleTimeMs))
-        var minVoltage = rawMv
-        for (sample in voltageHistoryBuffer) {
-            if (sample.voltageMv in 1..<minVoltage) {
-                minVoltage = sample.voltageMv
-            }
+        val cutoffTime = sampleTimeMs - WINDOW_60S_MS
+        while (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.first.timestampMs < cutoffTime) {
+            voltageHistoryBuffer.removeFirst()
         }
-        return minVoltage
+
+        // A newer, lower sample outlives every larger value behind it in the window.
+        // Keep the candidates in ascending order so the first is always the minimum.
+        while (voltageHistoryBuffer.isNotEmpty() && voltageHistoryBuffer.last.voltageMv > rawMv) {
+            voltageHistoryBuffer.removeLast()
+        }
+        val last = voltageHistoryBuffer.peekLast()
+        if (last?.voltageMv == rawMv) {
+            last.timestampMs = sampleTimeMs
+        } else {
+            voltageHistoryBuffer.addLast(VoltageSample(rawMv, sampleTimeMs))
+        }
+        return voltageHistoryBuffer.first.voltageMv
     }
 
     @Synchronized
@@ -202,19 +165,19 @@ object BatteryMath {
             val mid = (low + high) ushr 1
             val vHigh = DISCHARGE_VOLTAGES[mid]
             val vLow = DISCHARGE_VOLTAGES[mid + 1]
-            if (voltageMv in vLow..vHigh) {
-                val pHigh = 100 - mid
-                val pLow = pHigh - 1
-                val ratio = (voltageMv - vLow).toFloat() / (vHigh - vLow)
-                return (pLow + ratio * (pHigh - pLow)).toInt()
-            } else if (voltageMv > vHigh) {
-                high = mid - 1
-            } else {
-                low = mid + 1
+            when {
+                voltageMv in vLow..vHigh -> {
+                    val pHigh = 100 - mid
+                    val pLow = pHigh - 1
+                    val ratio = (voltageMv - vLow).toFloat() / (vHigh - vLow)
+                    return (pLow + ratio * (pHigh - pLow)).toInt()
+                }
+                voltageMv > vHigh -> high = mid - 1
+                else -> low = mid + 1
             }
         }
         return 0
     }
 
-    fun percentageColor(percent: Int): Int = com.witherboymcw.superbattery.core.MetricColors.getBatteryStatusColor(percent)
+    fun percentageColor(percent: Int): Int = MetricColors.getBatteryStatusColor(percent)
 }

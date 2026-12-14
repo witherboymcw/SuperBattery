@@ -17,8 +17,8 @@ class SimpleOptionCardTest {
         val selectedTextView = mock<TextView>()
         val radioGroup = mock<RadioGroup>()
         val options = listOf(
-            OptionItem(id = 101, value = "opt1", displayText = "Option 1"),
-            OptionItem(id = 102, value = "opt2", displayText = "Option 2")
+            OptionItem(id = 101, value = "opt1", displayText = "Option 1", summaryText = "Summary 1"),
+            OptionItem(id = 102, value = "opt2", displayText = "Option 2", summaryText = "Summary 2")
         )
 
         var selectionCallbackCount = 0
@@ -41,7 +41,7 @@ class SimpleOptionCardTest {
 
         // Verify initial setup: check(101) called, selectedTextView text set
         verify(radioGroup).check(101)
-        verify(selectedTextView).text = "Option 1"
+        verify(selectedTextView).text = "Summary 1"
 
         // Verify that setting initial check did NOT trigger selection callback (preventing false invocation on bind)
         assertEquals(0, selectionCallbackCount)
@@ -57,13 +57,13 @@ class SimpleOptionCardTest {
         listener.onCheckedChanged(radioGroup, 102)
         assertEquals(1, selectionCallbackCount)
         assertEquals("opt2", lastSelectedValue)
-        verify(selectedTextView).text = "Option 2"
+        verify(selectedTextView).text = "Summary 2"
 
         // Simulate user re-selecting Option 1 (id = 101)
         listener.onCheckedChanged(radioGroup, 101)
         assertEquals(2, selectionCallbackCount)
         assertEquals("opt1", lastSelectedValue)
-        verify(selectedTextView, times(2)).text = "Option 1"
+        verify(selectedTextView, times(2)).text = "Summary 1"
     }
 
     @Test
@@ -71,8 +71,8 @@ class SimpleOptionCardTest {
         val selectedTextView = mock<TextView>()
         val radioGroup = mock<RadioGroup>()
         val options = listOf(
-            OptionItem(id = 101, value = "opt1", displayText = "Option 1"),
-            OptionItem(id = 102, value = "opt2", displayText = "Option 2")
+            OptionItem(id = 101, value = "opt1", displayText = "Option 1", summaryText = "Summary 1"),
+            OptionItem(id = 102, value = "opt2", displayText = "Option 2", summaryText = "Summary 2")
         )
 
         var firstBindCallbackCount = 0
@@ -126,6 +126,6 @@ class SimpleOptionCardTest {
 
         assertEquals(0, firstBindCallbackCount)
         assertEquals(0, secondBindCallbackCount)
-        verify(selectedTextView).text = "Option 2"
+        verify(selectedTextView).text = "Summary 2"
     }
 }

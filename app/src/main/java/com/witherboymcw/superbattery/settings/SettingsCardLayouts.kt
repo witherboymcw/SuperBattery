@@ -16,8 +16,8 @@ internal object SettingsCardLayouts {
             val header = activity.findViewById<View>(spec.headerId) ?: return@forEach
             header.findViewById<TextView>(R.id.settings_card_title).setText(spec.titleRes)
             header.findViewById<TextView>(R.id.settings_card_subtitle).setText(spec.subtitleRes)
-            val arrow = header.findViewById<ImageView>(R.id.settings_card_arrow)
-                ?: header.findViewById<ImageView>(spec.arrowId)
+            val arrow: ImageView = header.findViewById(R.id.settings_card_arrow)
+                ?: header.findViewById(spec.arrowId)
             arrow.id = spec.arrowId
             arrow.contentDescription = activity.getString(spec.titleRes)
             val summary = header.findViewById<TextView>(R.id.settings_card_value)
@@ -45,21 +45,20 @@ internal object SettingsCardLayouts {
             R.id.cb_permission_notification_access to R.string.perm_notification_access,
             R.id.cb_permission_phone_state to R.string.perm_phone_state,
             R.id.cb_permission_overlay to R.string.perm_overlay,
-        ))
+        ),)
 
         SimpleCheckboxCard.populateRows(activity.findViewById(R.id.dropdown_discord_warnings), listOf(
             R.id.cb_discord_notify_low_battery to R.string.discord_notify_low_battery,
             R.id.cb_discord_notify_full_battery to R.string.discord_notify_full_battery,
             R.id.cb_discord_notify_overheated_battery to R.string.discord_notify_overheated_battery,
             R.id.cb_discord_notify_overvoltaged_battery to R.string.discord_notify_overvoltaged_battery,
-        ))
+        ),)
 
         SimpleCheckboxCard.populateRows(activity.findViewById(R.id.dropdown_hardware_preferences), listOf(
             R.id.cb_use_super_battery to R.string.use_super_battery_counter,
             R.id.cb_root_override_system_battery to R.string.root_override_system_battery,
-            R.id.cb_update_dashboard_faster to R.string.update_dashboard_faster,
             R.id.cb_dual_cell_battery to R.string.dual_serial_cell_battery,
             R.id.cb_root_hotspot_monitor to R.string.root_count_clients_without_notification,
-        ))
+        ),)
     }
 }

@@ -1,12 +1,14 @@
 package com.witherboymcw.superbattery.awareness
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
-import android.net.Uri
+import android.util.DisplayMetrics
+import android.util.Log
+import androidx.core.net.toUri
 import android.os.Build
 import android.provider.Settings
 import android.view.LayoutInflater
@@ -27,51 +29,55 @@ import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.settings.Permissions
 import com.witherboymcw.superbattery.core.dp
 import com.witherboymcw.superbattery.core.getDisplayRotationCompat
-import java.lang.ref.WeakReference
 import kotlin.math.abs
 
 /**
  * Overlay window editor for interactively dragging, sizing, and positioning simulated notch cutouts.
  */
-object NotchOverlayEditor {
-
-    private const val TAG = "NotchOverlayEditor"
+internal class NotchOverlayEditor(private val activity: MainActivity) {
+    private companion object { const val TAG = "NotchOverlayEditor" }
 
     var liveCutoutOverride: NotchGeometry.CutoutInfo? = null
         private set
 
     private var activeSession: EditorSession? = null
 
-    fun dismissNotchPositionOverlay() {
+    fun dismiss() {
         liveCutoutOverride = null
         activeSession?.dismiss()
         activeSession = null
     }
 
-    fun showNotchPositionOverlay(activity: MainActivity, onRefresh: () -> Unit) {
-        dismissNotchPositionOverlay()
+    fun show() {
+        dismiss()
+        if (activity.isFinishing || activity.isDestroyed) return
 
         if (!Permissions.isOverlayEnabled(activity)) {
             try {
                 activity.startActivity(
-                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${activity.packageName}"))
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${activity.packageName}".toUri()),
                 )
             } catch (e: Exception) {
-                android.util.Log.w(TAG, "Failed to open overlay permission settings", e)
+                Log.w(TAG, "Failed to open overlay permission settings", e)
             }
             return
         }
 
-        activeSession = EditorSession(activity, onRefresh).apply { start() }
+        try {
+            val wm = activity.getSystemService(WindowManager::class.java) ?: return
+            val session = EditorSession(wm)
+            session.start()
+            activeSession = session
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Cannot initialize notch editor", e)
+        }
     }
 
-    private class EditorSession(activity: MainActivity, private val onRefresh: () -> Unit) {
-        private val activityRef = WeakReference(activity)
-        val context = activity.applicationContext
-        val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private inner class EditorSession(private val wm: WindowManager) {
+        private val context = activity
         val screenWidth: Float
         val screenHeight: Float
-        val isLandscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val isLandscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val rotation = context.getDisplayRotationCompat()
 
         var isCenter = AppPreferences.isNotchCenter(context)
@@ -96,7 +102,7 @@ object NotchOverlayEditor {
                 screenWidth = bounds.width().toFloat()
                 screenHeight = bounds.height().toFloat()
             } else {
-                val dm = android.util.DisplayMetrics()
+                val dm = DisplayMetrics()
                 @Suppress("DEPRECATION")
                 wm.defaultDisplay.getRealMetrics(dm)
                 screenWidth = dm.widthPixels.toFloat()
@@ -105,9 +111,8 @@ object NotchOverlayEditor {
         }
 
         fun start() {
-            val activity = activityRef.get() ?: return
             val radiusPxInitial = context.dp(currentRadiusDp)
-            if (isLandscape || rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
+            if (isLandscape || (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270)) {
                 if (currentY < 0f || isCenter) currentY = screenHeight / 2f
                 val isRight = rotation == Surface.ROTATION_270
                 if (currentX < 0f) currentX = if (isRight) screenWidth - radiusPxInitial else radiusPxInitial
@@ -116,7 +121,9 @@ object NotchOverlayEditor {
                 if (currentY < 0f) currentY = radiusPxInitial
             }
 
-            overlayView = LayoutInflater.from(activity).inflate(R.layout.overlay_notch_editor, null)
+            // Use the content frame for XML layout params. WindowManager attaches the overlay separately.
+            val parent = activity.findViewById<FrameLayout>(android.R.id.content)
+            overlayView = LayoutInflater.from(activity).inflate(R.layout.overlay_notch_editor, parent, false)
             cutoutView = overlayView.findViewById(R.id.cutout_view)
             cutoutDrawable = GradientDrawable().apply {
                 setColor(Color.BLACK)
@@ -136,31 +143,23 @@ object NotchOverlayEditor {
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-                else
-                    @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT
+                PixelFormat.TRANSLUCENT,
             ).apply {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    } else {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    }
                 }
             }
 
-            try {
-                if (!isAttached) {
-                    wm.addView(overlayView, params)
-                    isAttached = true
-                }
-            } catch (e: Exception) {
-                android.util.Log.w(TAG, "Failed to attach notch editor overlay", e)
-                isAttached = false
-            }
+            wm.addView(overlayView, params)
+            isAttached = true
         }
 
         fun dismiss() {
@@ -168,7 +167,7 @@ object NotchOverlayEditor {
                 try {
                     wm.removeViewImmediate(overlayView)
                 } catch (e: Exception) {
-                    android.util.Log.w(TAG, "Failed to remove notch editor overlay", e)
+                    Log.w(TAG, "Failed to remove notch editor overlay", e)
                 } finally {
                     isAttached = false
                 }
@@ -182,7 +181,7 @@ object NotchOverlayEditor {
             val halfW: Float
             val halfH: Float
 
-            if (isLandscape || rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
+            if (isLandscape || (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270)) {
                 halfW = radiusPx
                 halfH = radiusPx + pillPx / 2f
                 if (isCenter) currentY = screenHeight / 2f
@@ -217,18 +216,14 @@ object NotchOverlayEditor {
             }
             liveCutoutOverride = NotchGeometry.CutoutInfo(pos, leftBound, rightBound)
             updateCutoutLayout()
-            onRefresh()
+            NotchAwareness.updateAllHeaders(activity)
         }
 
         private fun commitToPrefs() {
             liveCutoutOverride = null
-            AppPreferences.setNotchCenter(context, isCenter)
-            AppPreferences.setNotchX(context, currentX)
-            AppPreferences.setNotchY(context, currentY)
-            AppPreferences.setNotchRadius(context, currentRadiusDp)
-            AppPreferences.setNotchPillWidth(context, currentPillDp)
+            AppPreferences.setNotchGeometry(context, isCenter, currentX, currentY, currentRadiusDp, currentPillDp)
             updateCutoutLayout()
-            onRefresh()
+            NotchAwareness.updateAllHeaders(activity)
         }
 
         private fun setupControls() {
@@ -239,11 +234,11 @@ object NotchOverlayEditor {
 
             radioCenter.isChecked = isCenter
             radioManual.isChecked = !isCenter
-            tvSizeVal.text = "${currentRadiusDp.toInt()} dp"
+            tvSizeVal.text = context.getString(R.string.summary_notch_size, currentRadiusDp.toInt())
             seekBarSize.max = NotchGeometry.MAX_NOTCH_RADIUS.toInt()
             seekBarSize.progress = currentRadiusDp.toInt()
 
-            tvPillVal.text = "${currentPillDp.toInt()} dp"
+            tvPillVal.text = context.getString(R.string.summary_notch_pill, currentPillDp.toInt())
             seekBarPill.max = NotchGeometry.MAX_NOTCH_PILL_WIDTH.toInt()
             seekBarPill.progress = currentPillDp.toInt()
 
@@ -256,29 +251,29 @@ object NotchOverlayEditor {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) {
                         currentRadiusDp = progress.toFloat().coerceIn(NotchGeometry.MIN_NOTCH_RADIUS, NotchGeometry.MAX_NOTCH_RADIUS)
-                        tvSizeVal.text = "${currentRadiusDp.toInt()} dp"
+                        tvSizeVal.text = context.getString(R.string.summary_notch_size, currentRadiusDp.toInt())
                         refreshPreview()
                     }
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
                 override fun onStopTrackingTouch(seekBar: SeekBar?) { commitToPrefs() }
-            })
+            },)
 
             seekBarPill.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) {
                         currentPillDp = progress.toFloat().coerceIn(NotchGeometry.MIN_NOTCH_PILL_WIDTH, NotchGeometry.MAX_NOTCH_PILL_WIDTH)
-                        tvPillVal.text = "${currentPillDp.toInt()} dp"
+                        tvPillVal.text = context.getString(R.string.summary_notch_pill, currentPillDp.toInt())
                         refreshPreview()
                     }
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
                 override fun onStopTrackingTouch(seekBar: SeekBar?) { commitToPrefs() }
-            })
+            },)
 
             btnSave.setOnClickListener {
                 commitToPrefs()
-                dismissNotchPositionOverlay()
+                this@NotchOverlayEditor.dismiss()
             }
         }
 
@@ -290,14 +285,14 @@ object NotchOverlayEditor {
                     val newRadius = (currentRadiusDp * scaleFactor).coerceIn(NotchGeometry.MIN_NOTCH_RADIUS, NotchGeometry.MAX_NOTCH_RADIUS)
                     if (abs(newRadius - currentRadiusDp) > 0.1f) {
                         currentRadiusDp = newRadius
-                        tvSizeVal.text = "${currentRadiusDp.toInt()} dp"
+                        tvSizeVal.text = context.getString(R.string.summary_notch_size, currentRadiusDp.toInt())
                         seekBarSize.progress = currentRadiusDp.toInt()
                         refreshPreview()
                     }
                     return true
                 }
                 override fun onScaleEnd(detector: ScaleGestureDetector) { commitToPrefs() }
-            })
+            },)
 
             var touchStartX = 0f
             var touchStartY = 0f
@@ -306,48 +301,46 @@ object NotchOverlayEditor {
 
             overlayView.setOnTouchListener { v, event ->
                 scaleDetector.onTouchEvent(event)
-                if (event.pointerCount == 1) {
-                    when (event.action) {
-                        MotionEvent.ACTION_DOWN -> {
-                            touchStartX = event.rawX
-                            touchStartY = event.rawY
-                            initialX = currentX
-                            initialY = currentY
-                            true
-                        }
-                        MotionEvent.ACTION_MOVE -> {
-                            val dx = event.rawX - touchStartX
-                            val dy = event.rawY - touchStartY
-                            if (isLandscape || rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
-                                if (isCenter && abs(dy) > 10f) {
-                                    isCenter = false
-                                    radioManual.isChecked = true
-                                }
-                                if (!isCenter) currentY = initialY + dy
-                                currentX = initialX + dx
-                            } else {
-                                if (isCenter && abs(dx) > 10f) {
-                                    isCenter = false
-                                    radioManual.isChecked = true
-                                }
-                                if (!isCenter) currentX = initialX + dx
-                                currentY = initialY + dy
-                            }
-                            refreshPreview()
-                            true
-                        }
-                        MotionEvent.ACTION_UP -> {
-                            v.performClick()
-                            commitToPrefs()
-                            true
-                        }
-                        MotionEvent.ACTION_CANCEL -> {
-                            commitToPrefs()
-                            true
-                        }
-                        else -> true
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        touchStartX = event.rawX
+                        touchStartY = event.rawY
+                        initialX = currentX
+                        initialY = currentY
+                        true
                     }
-                } else true
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = event.rawX - touchStartX
+                        val dy = event.rawY - touchStartY
+                        if (isLandscape || (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270)) {
+                            if (isCenter && abs(dy) > 10f) {
+                                isCenter = false
+                                radioManual.isChecked = true
+                            }
+                            if (!isCenter) currentY = initialY + dy
+                            currentX = initialX + dx
+                        } else {
+                            if (isCenter && abs(dx) > 10f) {
+                                isCenter = false
+                                radioManual.isChecked = true
+                            }
+                            if (!isCenter) currentX = initialX + dx
+                            currentY = initialY + dy
+                        }
+                        refreshPreview()
+                        true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        v.performClick()
+                        commitToPrefs()
+                        true
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        commitToPrefs()
+                        true
+                    }
+                    else -> true
+                }
             }
         }
     }

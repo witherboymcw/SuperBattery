@@ -13,6 +13,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A single periodic widget updater shared by the existing background services.
@@ -28,7 +29,7 @@ internal object BackgroundWidgetUpdater {
     private var updateJob: Job? = null
 
     private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == AppPreferences.KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS) {
+        if ((key == null || key == AppPreferences.KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS)) {
             restartTimer()
         }
     }
@@ -62,7 +63,7 @@ internal object BackgroundWidgetUpdater {
         updateJob = scope.launch {
             runPeriodicWidgetUpdates(interval, { AppPreferences.getBackgroundUpdateIntervalSeconds(ctx) }) {
                 try {
-                    BatteryWidget.refreshAllWidgets(ctx)
+                    BatteryWidget.updateAllWidgets(ctx).join()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -77,8 +78,8 @@ internal object BackgroundWidgetUpdater {
 internal suspend fun runPeriodicWidgetUpdates(
     intervalSeconds: Int,
     currentInterval: () -> Int,
-    wait: suspend (Long) -> Unit = { delay(it) },
-    refresh: suspend () -> Unit
+    wait: suspend (Long) -> Unit = { delay(it.milliseconds) },
+    refresh: suspend () -> Unit,
 ) {
     if (intervalSeconds <= 0) return
     while (currentCoroutineContext().isActive) {

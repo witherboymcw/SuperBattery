@@ -10,7 +10,7 @@ import com.witherboymcw.superbattery.awareness.FoldableAwareness
 open class SwipeBackFrameLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
     companion object {
@@ -90,16 +90,14 @@ open class SwipeBackFrameLayout @JvmOverloads constructor(
         }
         gestureHelper.addMovement(ev)
 
-        var handled = false
-
-        when (ev.action) {
+        val handled = when (ev.action) {
             MotionEvent.ACTION_DOWN -> {
                 startX = ev.rawX
                 startY = ev.rawY
                 dragStartX = ev.rawX
                 dragStartY = ev.rawY
                 isSwiping = false
-                handled = true // Need to handle DOWN to receive MOVE
+                true // Need to handle DOWN to receive MOVE
             }
             MotionEvent.ACTION_MOVE -> {
                 val dx = ev.rawX - startX
@@ -117,8 +115,8 @@ open class SwipeBackFrameLayout @JvmOverloads constructor(
                         val dragDy = ev.rawY - dragStartY
                         val clampedDy = (-dragDy * swipeSensitivity).coerceAtLeast(0f)
                         swipeListener?.onSwipeProgress(-clampedDy)
-                        handled = true
-                    }
+                        true
+                    } else false
                 } else {
                     val rawDx = if (swipeDirection == SWIPE_DIRECTION_LEFT) -dx else dx
                     if (!isSwiping && rawDx > 0 && gestureHelper.isHorizontalSwipe(rawDx, dy, swipeSensitivity)) {
@@ -134,56 +132,56 @@ open class SwipeBackFrameLayout @JvmOverloads constructor(
                         val clampedDx = (rawClampedDx * swipeSensitivity).coerceAtLeast(0f)
                         val signedDx = if (swipeDirection == SWIPE_DIRECTION_LEFT) -clampedDx else clampedDx
                         swipeListener?.onSwipeProgress(signedDx)
-                        handled = true
-                    }
+                        true
+                    } else false
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (isSwiping) {
-                    if (swipeDirection == SWIPE_DIRECTION_UP) {
-                        val dragDy = ev.rawY - dragStartY
-                        val clampedDy = (-dragDy * swipeSensitivity).coerceAtLeast(0f)
-                        val heightVal = height.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                        val activity = context as? Activity
-                        val isMiniSquare = activity != null && FoldableAwareness.isMiniSquareMode(activity)
-                        val threshold = gestureHelper.getSwipeThreshold(context, isMiniSquare)
+                when {
+                    isSwiping -> {
+                        if (swipeDirection == SWIPE_DIRECTION_UP) {
+                            val dragDy = ev.rawY - dragStartY
+                            val clampedDy = (-dragDy * swipeSensitivity).coerceAtLeast(0f)
+                            val heightVal = height.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
+                            val activity = context as? Activity
+                            val isMiniSquare = (activity != null) && FoldableAwareness.isMiniSquareMode(activity)
+                            val threshold = gestureHelper.getSwipeThreshold(context, isMiniSquare)
 
-                        var isFling = false
-                        if (ev.action == MotionEvent.ACTION_UP) {
-                            val yVelocity = gestureHelper.computeYVelocity(1000)
-                            isFling = gestureHelper.isFlingUp(yVelocity)
+                            val isFling = (ev.action == MotionEvent.ACTION_UP) &&
+                                    gestureHelper.isFlingUp(gestureHelper.computeYVelocity(1000))
+
+                            val shouldClose = isFling || clampedDy > heightVal * threshold
+                            swipeListener?.onSwipeEnd(shouldClose)
+                        } else {
+                            val dragDx = ev.rawX - dragStartX
+                            val rawClampedDx = if (swipeDirection == SWIPE_DIRECTION_LEFT) -dragDx else dragDx
+                            val clampedDx = (rawClampedDx * swipeSensitivity).coerceAtLeast(0f)
+                            val widthVal = width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
+                            val activity = context as? Activity
+                            val isMiniSquare = (activity != null) && FoldableAwareness.isMiniSquareMode(activity)
+                            val threshold = gestureHelper.getSwipeThreshold(context, isMiniSquare)
+
+                            val isFling = (ev.action == MotionEvent.ACTION_UP) &&
+                                    (if (swipeDirection == SWIPE_DIRECTION_LEFT) {
+                                        gestureHelper.isFlingLeft(gestureHelper.computeXVelocity(1000))
+                                    } else {
+                                        gestureHelper.isFlingRight(gestureHelper.computeXVelocity(1000))
+                                    })
+
+                            val shouldClose = isFling || clampedDx > widthVal * threshold
+                            swipeListener?.onSwipeEnd(shouldClose)
                         }
-
-                        val shouldClose = isFling || clampedDy > heightVal * threshold
-                        swipeListener?.onSwipeEnd(shouldClose)
-                    } else {
-                        val dragDx = ev.rawX - dragStartX
-                        val rawClampedDx = if (swipeDirection == SWIPE_DIRECTION_LEFT) -dragDx else dragDx
-                        val clampedDx = (rawClampedDx * swipeSensitivity).coerceAtLeast(0f)
-                        val widthVal = width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                        val activity = context as? Activity
-                        val isMiniSquare = activity != null && FoldableAwareness.isMiniSquareMode(activity)
-                        val threshold = gestureHelper.getSwipeThreshold(context, isMiniSquare)
-
-                        var isFling = false
-                        if (ev.action == MotionEvent.ACTION_UP) {
-                            val xVelocity = gestureHelper.computeXVelocity(1000)
-                            isFling = if (swipeDirection == SWIPE_DIRECTION_LEFT) {
-                                gestureHelper.isFlingLeft(xVelocity)
-                            } else {
-                                gestureHelper.isFlingRight(xVelocity)
-                            }
-                        }
-
-                        val shouldClose = isFling || clampedDx > widthVal * threshold
-                        swipeListener?.onSwipeEnd(shouldClose)
+                        isSwiping = false
+                        true
                     }
-                    isSwiping = false
-                    handled = true
-                } else if (ev.action == MotionEvent.ACTION_UP) {
-                    performClick()
+                    ev.action == MotionEvent.ACTION_UP -> {
+                        performClick()
+                        false
+                    }
+                    else -> false
                 }
             }
+            else -> false
         }
 
         if (ev.action == MotionEvent.ACTION_UP || ev.action == MotionEvent.ACTION_CANCEL) {

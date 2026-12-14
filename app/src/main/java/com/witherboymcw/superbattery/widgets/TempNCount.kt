@@ -18,40 +18,34 @@ import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
 import com.witherboymcw.superbattery.utils.DiscordBatteryWarning
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Job
 
 class BatteryWidget : AppWidgetProvider() {
 
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
+        appWidgetIds: IntArray,
     ) {
-        val pending = goAsync()
-        updateAllWidgetsAsync(context, appWidgetManager) { pending.finish() }
+        refreshWidgetsAsync(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         val action = intent.action
 
-        if (action == ACTION_MANUAL_REFRESH ||
-            action == ACTION_AUTO_UPDATE ||
-            action == Intent.ACTION_POWER_CONNECTED ||
-            action == Intent.ACTION_POWER_DISCONNECTED ||
-            action == Intent.ACTION_SCREEN_ON
+        if (
+            (action == ACTION_MANUAL_REFRESH ||
+                action == ACTION_AUTO_UPDATE ||
+                action == Intent.ACTION_POWER_CONNECTED ||
+                action == Intent.ACTION_POWER_DISCONNECTED ||
+                action == Intent.ACTION_SCREEN_ON)
         ) {
             if (action == ACTION_MANUAL_REFRESH) {
                 handleWidgetTap(context)
             }
 
-            val pending = goAsync()
-            val appWidgetManager = AppWidgetManager.getInstance(context)
-            updateAllWidgetsAsync(context, appWidgetManager) { pending.finish() }
+            refreshWidgetsAsync(context)
         }
     }
 
@@ -91,11 +85,11 @@ class BatteryWidget : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int,
             smoothedVoltageMv: Int,
-            percent: Int
+            percent: Int,
         ) {
             val views = RemoteViews(context.packageName, R.layout.battery_widget)
 
-            views.setTextViewText(R.id.appwidget_percent, "$percent%")
+            views.setTextViewText(R.id.appwidget_percent, context.getString(R.string.percent_format, percent))
             val percentColor = BatteryMath.percentageColor(percent)
             views.setTextColor(R.id.appwidget_percent, percentColor)
 
@@ -109,33 +103,24 @@ class BatteryWidget : AppWidgetProvider() {
                 context,
                 appWidgetId,
                 tapIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.widget_root, tapPendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
 
-        fun updateAllWidgets(context: Context, appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(context)) {
-            updateAllWidgetsAsync(context, appWidgetManager)
+        private val refreshQueue = WidgetRefreshQueue()
+        private val monitor = BatteryMonitor()
+
+        internal fun updateAllWidgets(context: Context): Job {
+            val app = context.applicationContext
+            return refreshQueue.request { refreshAllWidgets(app) }
         }
 
-        fun updateAllWidgetsAsync(context: Context, appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(context), onComplete: (() -> Unit)? = null) {
-            val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-            scope.launch {
-                try {
-                    refreshAllWidgets(context, appWidgetManager)
-                } finally {
-                    onComplete?.invoke()
-                }
-            }
-        }
-
-        internal suspend fun refreshAllWidgets(
-            context: Context,
-            appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(context)
-        ) = withContext(Dispatchers.IO) {
-            val batteryInfo = BatteryMonitor().refreshBatteryInfo(context)
+        private suspend fun refreshAllWidgets(context: Context) {
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val batteryInfo = monitor.refreshBatteryInfo(context)
             DiscordWebhookHelper.onBatteryInfo(context, batteryInfo)
             val smoothedVoltageMv = batteryInfo.voltageMv
             val percent = batteryInfo.level
@@ -147,33 +132,27 @@ class BatteryWidget : AppWidgetProvider() {
                     context,
                     "battery_percent",
                     isCritical && !DiscordWebhookHelper.handlesLocalAlert(
-                        context, batteryInfo, DiscordBatteryWarning.CRITICAL
+                        context, batteryInfo, DiscordBatteryWarning.CRITICAL,
                     ),
                     localizedContext.getString(R.string.critical_percent_title),
-                    localizedContext.getString(R.string.critical_percent_message, percent)
+                    localizedContext.getString(R.string.critical_percent_message, percent),
                 )
 
                 RootBatteryOverrideManager.updateSystemBattery(context, percent)
             }
 
-            withContext(Dispatchers.Main) {
-                val batteryIds = appWidgetManager.getAppWidgetIds(
-                    ComponentName(context, BatteryWidget::class.java)
-                )
-                if (batteryIds.isNotEmpty()) {
-                    batteryIds.forEach { updateAppWidget(context, appWidgetManager, it, smoothedVoltageMv, percent) }
-                }
+            val batteryIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, BatteryWidget::class.java),
+            )
+            batteryIds.forEach { updateAppWidget(context, appWidgetManager, it, smoothedVoltageMv, percent) }
 
-                val detailsIds = appWidgetManager.getAppWidgetIds(
-                    ComponentName(context, BatteryDetailsWidget::class.java)
-                )
-                if (detailsIds.isNotEmpty()) {
-                    detailsIds.forEach { BatteryDetailsWidget.updateAppWidgetWithInfo(context, appWidgetManager, it, batteryInfo) }
-                }
+            val detailsIds = appWidgetManager.getAppWidgetIds(
+                ComponentName(context, BatteryDetailsWidget::class.java),
+            )
+            detailsIds.forEach { BatteryDetailsWidget.updateAppWidgetWithInfo(context, appWidgetManager, it, batteryInfo) }
 
-                CalendarWidgetProvider.updateAllWidgets(context, appWidgetManager)
-                SuperWidgetProvider.updateAllWidgetsWithInfo(context, appWidgetManager, batteryInfo)
-            }
+            CalendarWidgetProvider.updateAllWidgets(context, appWidgetManager)
+            SuperWidgetProvider.updateAllWidgetsWithInfo(context, appWidgetManager, batteryInfo)
         }
 
         internal fun updateCriticalEvent(context: Context, key: String, active: Boolean, title: String, message: String) {

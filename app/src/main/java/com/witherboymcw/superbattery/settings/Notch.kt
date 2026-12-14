@@ -53,14 +53,14 @@ class Notch(private val activity: MainActivity) {
 
         val prefs = AppPreferences.getPreferences(activity)
 
-        if (headerNotch != null && dropdownNotch != null && arrowNotch != null && selectedNotchText != null) {
+        if ((headerNotch != null && dropdownNotch != null && arrowNotch != null && selectedNotchText != null)) {
 
             fun syncSeekBars() {
                 val mode = AppPreferences.getNotchCustomMode(activity, NotchAwareness.MODE_SYSTEM)
                 selectedNotchText?.text = when (mode) {
-                    NotchAwareness.MODE_FORCE -> activity.getString(R.string.notch_mode_force)
-                    NotchAwareness.MODE_IGNORE -> activity.getString(R.string.notch_mode_ignore)
-                    else -> activity.getString(R.string.notch_mode_system)
+                    NotchAwareness.MODE_FORCE -> activity.getString(R.string.summary_notch_mode_force)
+                    NotchAwareness.MODE_IGNORE -> activity.getString(R.string.summary_notch_mode_ignore)
+                    else -> activity.getString(R.string.summary_notch_mode_system)
                 }
                 notchPosContainer?.visibility = if (mode == NotchAwareness.MODE_FORCE) View.VISIBLE else View.GONE
 
@@ -72,13 +72,13 @@ class Notch(private val activity: MainActivity) {
                 }
 
                 val sizeDp = AppPreferences.getNotchRadius(activity, NotchAwareness.DEFAULT_NOTCH_RADIUS)
-                selectedNotchSizeText?.text = "${sizeDp.toInt()} dp"
+                selectedNotchSizeText?.text = activity.getString(R.string.summary_notch_size, sizeDp.toInt())
                 if (notchSizeSeekBar?.progress != sizeDp.toInt()) {
                     notchSizeSeekBar?.progress = sizeDp.toInt()
                 }
 
                 val pillDp = AppPreferences.getNotchPillWidth(activity, NotchAwareness.DEFAULT_NOTCH_PILL_WIDTH)
-                selectedNotchPillText?.text = "${pillDp.toInt()} dp"
+                selectedNotchPillText?.text = activity.getString(R.string.summary_notch_pill, pillDp.toInt())
                 if (notchPillSeekBar?.progress != pillDp.toInt()) {
                     notchPillSeekBar?.progress = pillDp.toInt()
                 }
@@ -89,7 +89,7 @@ class Notch(private val activity: MainActivity) {
                 NotchAwareness.MODE_FORCE -> R.id.notch_mode_force
                 NotchAwareness.MODE_IGNORE -> R.id.notch_mode_ignore
                 else -> R.id.notch_mode_system
-            })
+            },)
             syncSeekBars()
 
             prefListener?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
@@ -126,14 +126,13 @@ class Notch(private val activity: MainActivity) {
                     currentValue = AppPreferences.getNotchRadius(activity, NotchAwareness.DEFAULT_NOTCH_RADIUS).toInt(),
                     min = NotchAwareness.MIN_NOTCH_RADIUS.toInt(),
                     max = NotchAwareness.MAX_NOTCH_RADIUS.toInt(),
-                    valueFormatter = { value -> "$value dp" },
+                    valueFormatter = { value -> activity.getString(R.string.summary_notch_size, value) },
                     onProgressUpdate = {},
-                    onCommit = { value ->
-                        AppPreferences.setNotchRadius(activity, value.toFloat())
-                        syncSeekBars()
-                        NotchAwareness.updateAllHeaders(activity)
-                    }
-                )
+                ) { value ->
+                    AppPreferences.setNotchRadius(activity, value.toFloat())
+                    syncSeekBars()
+                    NotchAwareness.updateAllHeaders(activity)
+                }
             }
 
             pillControls?.let {
@@ -143,28 +142,27 @@ class Notch(private val activity: MainActivity) {
                     currentValue = AppPreferences.getNotchPillWidth(activity, NotchAwareness.DEFAULT_NOTCH_PILL_WIDTH).toInt(),
                     min = NotchAwareness.MIN_NOTCH_PILL_WIDTH.toInt(),
                     max = NotchAwareness.MAX_NOTCH_PILL_WIDTH.toInt(),
-                    valueFormatter = { value -> "$value dp" },
+                    valueFormatter = { value -> activity.getString(R.string.summary_notch_pill, value) },
                     onProgressUpdate = {},
-                    onCommit = { value ->
-                        AppPreferences.setNotchPillWidth(activity, value.toFloat())
-                        syncSeekBars()
-                        NotchAwareness.updateAllHeaders(activity)
-                    }
-                )
+                ) { value ->
+                    AppPreferences.setNotchPillWidth(activity, value.toFloat())
+                    syncSeekBars()
+                    NotchAwareness.updateAllHeaders(activity)
+                }
             }
 
             btnSetNotchPos?.setOnClickListener {
-                NotchAwareness.showNotchPositionOverlay(activity)
+                activity.notchOverlayEditor.show()
             }
 
             SimpleOptionCard.setupExpandableHeader(
-                headerNotch, dropdownNotch, arrowNotch, KEY_NOTCH_DROPDOWN_OPEN, savedInstanceState
+                headerNotch, dropdownNotch, arrowNotch, KEY_NOTCH_DROPDOWN_OPEN, savedInstanceState,
             )
         }
     }
 
     fun unbind() {
-        NotchAwareness.dismissNotchPositionOverlay()
+        activity.notchOverlayEditor.dismiss()
         prefListener?.let {
             val prefs = AppPreferences.getPreferences(activity)
             prefs.unregisterOnSharedPreferenceChangeListener(it)

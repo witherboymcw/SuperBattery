@@ -39,16 +39,29 @@ class DiscordBatteryWarningTest {
 
     @Test
     fun selectedWarningsIncludeBothTiersOfEachGroup() {
-        assertEquals(emptyList<DiscordBatteryWarning>(), DiscordBatteryWarning.selected(false, false, false, false))
-        assertEquals(listOf(DiscordBatteryWarning.LOW, DiscordBatteryWarning.CRITICAL),
-            DiscordBatteryWarning.selected(true, false, false, false))
-        assertEquals(listOf(DiscordBatteryWarning.NEAR_FULL, DiscordBatteryWarning.FILLED),
-            DiscordBatteryWarning.selected(false, true, false, false))
-        assertEquals(listOf(DiscordBatteryWarning.OVERHEATED),
-            DiscordBatteryWarning.selected(false, false, true, false))
-        assertEquals(listOf(DiscordBatteryWarning.OVERVOLTAGED),
-            DiscordBatteryWarning.selected(false, false, false, true))
-        assertEquals(DiscordBatteryWarning.entries.toList(), DiscordBatteryWarning.selected(true, true, true, true))
+        assertTrue(
+            DiscordBatteryWarning.selected(low = false, full = false, overheated = false, overvoltaged = false).isEmpty()
+        )
+        assertEquals(
+            listOf(DiscordBatteryWarning.LOW, DiscordBatteryWarning.CRITICAL),
+            DiscordBatteryWarning.selected(low = true, full = false, overheated = false, overvoltaged = false)
+        )
+        assertEquals(
+            listOf(DiscordBatteryWarning.NEAR_FULL, DiscordBatteryWarning.FILLED),
+            DiscordBatteryWarning.selected(low = false, full = true, overheated = false, overvoltaged = false)
+        )
+        assertEquals(
+            listOf(DiscordBatteryWarning.OVERHEATED),
+            DiscordBatteryWarning.selected(low = false, full = false, overheated = true, overvoltaged = false)
+        )
+        assertEquals(
+            listOf(DiscordBatteryWarning.OVERVOLTAGED),
+            DiscordBatteryWarning.selected(low = false, full = false, overheated = false, overvoltaged = true)
+        )
+        assertEquals(
+            DiscordBatteryWarning.entries.toList(),
+            DiscordBatteryWarning.selected(low = true, full = true, overheated = true, overvoltaged = true)
+        )
     }
 
     @Test

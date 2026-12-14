@@ -104,6 +104,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
+            tools:ignore="DiscouragedApi"
             android:screenOrientation="fullSensor">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

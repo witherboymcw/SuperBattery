@@ -1,12 +1,10 @@
 package com.witherboymcw.superbattery.settings
 
 import android.content.Context
+import androidx.core.content.edit
 import android.content.SharedPreferences
 import android.os.Build
 import android.provider.Settings
-import com.witherboymcw.superbattery.utils.RamUnit
-import com.witherboymcw.superbattery.utils.TempUnit
-import com.witherboymcw.superbattery.utils.VoltageUnit
 
 /**
  * Single Source of Truth for all application settings and configuration preferences.
@@ -30,7 +28,6 @@ object AppPreferences {
     const val KEY_RAM_UNIT = "ram_unit"
 
     const val KEY_USE_SUPER_BATTERY_COUNTER = "use_super_battery_counter"
-    const val KEY_UPDATE_DASHBOARD_FASTER = "update_dashboard_faster"
     const val KEY_IS_DUAL_CELL_BATTERY = "is_dual_cell_battery"
     const val KEY_ROOT_HOTSPOT_MONITOR = "root_hotspot_monitor"
     const val KEY_ROOT_OVERRIDE_SYSTEM_BATTERY = "root_override_system_battery"
@@ -82,7 +79,7 @@ object AppPreferences {
     }
 
     fun setAppLanguage(context: Context, language: String) {
-        getPreferences(context).edit().putString(KEY_APP_LANGUAGE, language).apply()
+        getPreferences(context).edit { putString(KEY_APP_LANGUAGE, language) }
     }
 
     // --- Theme ---
@@ -91,7 +88,7 @@ object AppPreferences {
     }
 
     fun setAppTheme(context: Context, theme: String) {
-        getPreferences(context).edit().putString(KEY_APP_THEME, theme).apply()
+        getPreferences(context).edit { putString(KEY_APP_THEME, theme) }
     }
 
     // --- Assume OLED ---
@@ -100,7 +97,7 @@ object AppPreferences {
     }
 
     fun setAssumeOled(context: Context, mode: String) {
-        getPreferences(context).edit().putString(KEY_ASSUME_OLED, mode).apply()
+        getPreferences(context).edit { putString(KEY_ASSUME_OLED, mode) }
     }
 
     // --- First Launch ---
@@ -109,16 +106,17 @@ object AppPreferences {
     }
 
     fun setFirstLaunch(context: Context, isFirstLaunch: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_IS_FIRST_LAUNCH, isFirstLaunch).apply()
+        getPreferences(context).edit { putBoolean(KEY_IS_FIRST_LAUNCH, isFirstLaunch) }
     }
 
     // --- Refresh Interval ---
     fun getRefreshIntervalMs(context: Context): Long {
         return getPreferences(context).getLong(KEY_REFRESH_INTERVAL_MS, DEFAULT_REFRESH_INTERVAL_MS)
+            .takeIf { DashboardPolling.isValid(it) } ?: DEFAULT_REFRESH_INTERVAL_MS
     }
 
     fun setRefreshIntervalMs(context: Context, intervalMs: Long) {
-        getPreferences(context).edit().putLong(KEY_REFRESH_INTERVAL_MS, intervalMs).apply()
+        getPreferences(context).edit { putLong(KEY_REFRESH_INTERVAL_MS, intervalMs) }
     }
 
     fun getBackgroundUpdateIntervalSeconds(context: Context): Int {
@@ -130,7 +128,7 @@ object AppPreferences {
     fun setBackgroundUpdateIntervalSeconds(context: Context, seconds: Int) {
         val interval = seconds.coerceIn(0, BackgroundUpdateInterval.MAX_SECONDS)
         if (getPreferences(context).getInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, 0) != interval) {
-            getPreferences(context).edit().putInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, interval).apply()
+            getPreferences(context).edit { putInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, interval) }
         }
     }
 
@@ -151,41 +149,23 @@ object AppPreferences {
         val preferences = getPreferences(context)
         val previousType = normalizeBatteryType(preferences.getString(KEY_BATTERY_TYPE, DEFAULT_BATTERY_TYPE))
         val newType = normalizeBatteryType(type)
-        val editor = preferences.edit().putString(KEY_BATTERY_TYPE, newType)
-        // Clear inconsistent legacy values as well: a type change from unknown must not
-        // automatically enable a warning the user has not yet confirmed.
-        if (!isKnownBatteryType(previousType) || !isKnownBatteryType(newType)) {
-            editor.putBoolean(KEY_DISCORD_NOTIFY_OVERVOLTAGED_BATTERY, false)
+        preferences.edit {
+            putString(KEY_BATTERY_TYPE, newType)
+            // A change from an unknown type must not enable an unconfirmed warning.
+            if (!isKnownBatteryType(previousType) || !isKnownBatteryType(newType)) {
+                putBoolean(KEY_DISCORD_NOTIFY_OVERVOLTAGED_BATTERY, false)
+            }
         }
-        editor.apply()
     }
 
     // --- Units ---
-    fun getTempUnit(context: Context): TempUnit {
-        val code = getPreferences(context).getString(KEY_TEMP_UNIT, DEFAULT_TEMP_UNIT) ?: DEFAULT_TEMP_UNIT
-        return TempUnit.fromCode(code)
-    }
-
-    fun setTempUnit(context: Context, unit: TempUnit) {
-        getPreferences(context).edit().putString(KEY_TEMP_UNIT, unit.code).apply()
-    }
-
     /** Raw string accessor used by legacy settings option-card binding (stores code strings). */
     fun getTempUnitCode(context: Context): String {
         return getPreferences(context).getString(KEY_TEMP_UNIT, DEFAULT_TEMP_UNIT) ?: DEFAULT_TEMP_UNIT
     }
 
     fun setTempUnitCode(context: Context, code: String) {
-        getPreferences(context).edit().putString(KEY_TEMP_UNIT, code).apply()
-    }
-
-    fun getVoltageUnit(context: Context): VoltageUnit {
-        val code = getPreferences(context).getString(KEY_VOLTAGE_UNIT, DEFAULT_VOLTAGE_UNIT) ?: DEFAULT_VOLTAGE_UNIT
-        return VoltageUnit.fromCode(code)
-    }
-
-    fun setVoltageUnit(context: Context, unit: VoltageUnit) {
-        getPreferences(context).edit().putString(KEY_VOLTAGE_UNIT, unit.code).apply()
+        getPreferences(context).edit { putString(KEY_TEMP_UNIT, code) }
     }
 
     /** Raw string accessor used by legacy settings option-card binding (stores code strings). */
@@ -194,16 +174,7 @@ object AppPreferences {
     }
 
     fun setVoltageUnitCode(context: Context, code: String) {
-        getPreferences(context).edit().putString(KEY_VOLTAGE_UNIT, code).apply()
-    }
-
-    fun getRamUnit(context: Context): RamUnit {
-        val code = getPreferences(context).getString(KEY_RAM_UNIT, DEFAULT_RAM_UNIT) ?: DEFAULT_RAM_UNIT
-        return RamUnit.fromCode(code)
-    }
-
-    fun setRamUnit(context: Context, unit: RamUnit) {
-        getPreferences(context).edit().putString(KEY_RAM_UNIT, unit.code).apply()
+        getPreferences(context).edit { putString(KEY_VOLTAGE_UNIT, code) }
     }
 
     /** Raw string accessor used by legacy settings option-card binding (stores code strings). */
@@ -212,7 +183,7 @@ object AppPreferences {
     }
 
     fun setRamUnitCode(context: Context, code: String) {
-        getPreferences(context).edit().putString(KEY_RAM_UNIT, code).apply()
+        getPreferences(context).edit { putString(KEY_RAM_UNIT, code) }
     }
 
     // --- Hardware Preferences ---
@@ -221,18 +192,10 @@ object AppPreferences {
     }
 
     fun setUseSuperBatteryCounter(context: Context, useSuper: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_USE_SUPER_BATTERY_COUNTER, useSuper).apply()
-        if (!useSuper) {
-            setBackgroundUpdateIntervalSeconds(context, 0)
+        getPreferences(context).edit {
+            putBoolean(KEY_USE_SUPER_BATTERY_COUNTER, useSuper)
+            if (!useSuper) putInt(KEY_BACKGROUND_UPDATE_INTERVAL_SECONDS, 0)
         }
-    }
-
-    fun isUpdateDashboardFasterEnabled(context: Context): Boolean {
-        return getPreferences(context).getBoolean(KEY_UPDATE_DASHBOARD_FASTER, false)
-    }
-
-    fun setUpdateDashboardFasterEnabled(context: Context, isEnabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_UPDATE_DASHBOARD_FASTER, isEnabled).apply()
     }
 
     fun isDualCellBattery(context: Context): Boolean {
@@ -240,7 +203,7 @@ object AppPreferences {
     }
 
     fun setDualCellBattery(context: Context, isDualCell: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_IS_DUAL_CELL_BATTERY, isDualCell).apply()
+        getPreferences(context).edit { putBoolean(KEY_IS_DUAL_CELL_BATTERY, isDualCell) }
     }
 
     fun isRootHotspotMonitorEnabled(context: Context): Boolean {
@@ -248,7 +211,7 @@ object AppPreferences {
     }
 
     fun setRootHotspotMonitorEnabled(context: Context, isEnabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_ROOT_HOTSPOT_MONITOR, isEnabled).apply()
+        getPreferences(context).edit { putBoolean(KEY_ROOT_HOTSPOT_MONITOR, isEnabled) }
     }
 
     fun isRootOverrideSystemBatteryEnabled(context: Context): Boolean {
@@ -256,7 +219,7 @@ object AppPreferences {
     }
 
     fun setRootOverrideSystemBatteryEnabled(context: Context, isEnabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_ROOT_OVERRIDE_SYSTEM_BATTERY, isEnabled).apply()
+        getPreferences(context).edit { putBoolean(KEY_ROOT_OVERRIDE_SYSTEM_BATTERY, isEnabled) }
     }
 
     // --- Thick Chin Level ---
@@ -265,7 +228,7 @@ object AppPreferences {
     }
 
     fun setThickChinLevel(context: Context, level: Int) {
-        getPreferences(context).edit().putInt(KEY_THICK_CHIN_LEVEL, level).apply()
+        getPreferences(context).edit { putInt(KEY_THICK_CHIN_LEVEL, level) }
     }
 
     // --- Notch Settings ---
@@ -274,15 +237,26 @@ object AppPreferences {
     }
 
     fun setNotchCustomMode(context: Context, mode: Int) {
-        getPreferences(context).edit().putInt(KEY_NOTCH_CUSTOM_MODE, mode).apply()
+        getPreferences(context).edit { putInt(KEY_NOTCH_CUSTOM_MODE, mode) }
     }
 
     fun isNotchCenter(context: Context): Boolean {
         return getPreferences(context).getBoolean(KEY_NOTCH_IS_CENTER, true)
     }
 
+    /** Publish the entire preview at once so every preference listener sees consistent geometry. */
+    fun setNotchGeometry(context: Context, centered: Boolean, x: Float, y: Float, radius: Float, pillWidth: Float) {
+        getPreferences(context).edit {
+            putBoolean(KEY_NOTCH_IS_CENTER, centered)
+            putFloat(KEY_NOTCH_X, x)
+            putFloat(KEY_NOTCH_Y, y)
+            putFloat(KEY_NOTCH_RADIUS, radius)
+            putFloat(KEY_NOTCH_PILL_WIDTH, pillWidth)
+        }
+    }
+
     fun setNotchCenter(context: Context, isCenter: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_NOTCH_IS_CENTER, isCenter).apply()
+        getPreferences(context).edit { putBoolean(KEY_NOTCH_IS_CENTER, isCenter) }
     }
 
     fun getNotchRadius(context: Context, defaultRadius: Float): Float {
@@ -290,7 +264,7 @@ object AppPreferences {
     }
 
     fun setNotchRadius(context: Context, radius: Float) {
-        getPreferences(context).edit().putFloat(KEY_NOTCH_RADIUS, radius).apply()
+        getPreferences(context).edit { putFloat(KEY_NOTCH_RADIUS, radius) }
     }
 
     fun getNotchPillWidth(context: Context, defaultWidth: Float): Float {
@@ -298,23 +272,15 @@ object AppPreferences {
     }
 
     fun setNotchPillWidth(context: Context, width: Float) {
-        getPreferences(context).edit().putFloat(KEY_NOTCH_PILL_WIDTH, width).apply()
+        getPreferences(context).edit { putFloat(KEY_NOTCH_PILL_WIDTH, width) }
     }
 
     fun getNotchX(context: Context): Float {
         return getPreferences(context).getFloat(KEY_NOTCH_X, -1f)
     }
 
-    fun setNotchX(context: Context, x: Float) {
-        getPreferences(context).edit().putFloat(KEY_NOTCH_X, x).apply()
-    }
-
     fun getNotchY(context: Context): Float {
         return getPreferences(context).getFloat(KEY_NOTCH_Y, -1f)
-    }
-
-    fun setNotchY(context: Context, y: Float) {
-        getPreferences(context).edit().putFloat(KEY_NOTCH_Y, y).apply()
     }
 
     // --- Permissions Toggles ---
@@ -323,7 +289,7 @@ object AppPreferences {
     }
 
     fun setPostNotificationsEnabled(context: Context, enabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_ENABLE_POST_NOTIFICATIONS, enabled).apply()
+        getPreferences(context).edit { putBoolean(KEY_ENABLE_POST_NOTIFICATIONS, enabled) }
     }
 
     fun isNotificationAccessEnabled(context: Context): Boolean {
@@ -331,7 +297,7 @@ object AppPreferences {
     }
 
     fun setNotificationAccessEnabled(context: Context, enabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_ENABLE_NOTIFICATION_ACCESS, enabled).apply()
+        getPreferences(context).edit { putBoolean(KEY_ENABLE_NOTIFICATION_ACCESS, enabled) }
     }
 
     fun isPhoneStateEnabled(context: Context): Boolean {
@@ -339,7 +305,7 @@ object AppPreferences {
     }
 
     fun setPhoneStateEnabled(context: Context, enabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_ENABLE_PHONE_STATE, enabled).apply()
+        getPreferences(context).edit { putBoolean(KEY_ENABLE_PHONE_STATE, enabled) }
     }
 
     fun isOverlayEnabled(context: Context): Boolean {
@@ -347,7 +313,7 @@ object AppPreferences {
     }
 
     fun setOverlayEnabled(context: Context, enabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_ENABLE_OVERLAY, enabled).apply()
+        getPreferences(context).edit { putBoolean(KEY_ENABLE_OVERLAY, enabled) }
     }
 
     // --- Discord Warnings ---
@@ -356,7 +322,7 @@ object AppPreferences {
     }
 
     fun setDiscordWebhookUrl(context: Context, url: String) {
-        getPreferences(context).edit().putString(KEY_DISCORD_WEBHOOK_URL, url).apply()
+        getPreferences(context).edit { putString(KEY_DISCORD_WEBHOOK_URL, url) }
     }
 
     fun getDiscordUserId(context: Context): String {
@@ -364,7 +330,7 @@ object AppPreferences {
     }
 
     fun setDiscordUserId(context: Context, userId: String) {
-        getPreferences(context).edit().putString(KEY_DISCORD_USER_ID, userId).apply()
+        getPreferences(context).edit { putString(KEY_DISCORD_USER_ID, userId) }
     }
 
     fun getDiscordDeviceName(context: Context): String {
@@ -379,7 +345,7 @@ object AppPreferences {
     }
 
     fun setDiscordDeviceName(context: Context, name: String) {
-        getPreferences(context).edit().putString(KEY_DISCORD_DEVICE_NAME, name).apply()
+        getPreferences(context).edit { putString(KEY_DISCORD_DEVICE_NAME, name) }
     }
 
     fun isDiscordNotifyLowBatteryEnabled(context: Context): Boolean {
@@ -387,7 +353,7 @@ object AppPreferences {
     }
 
     fun setDiscordNotifyLowBatteryEnabled(context: Context, enabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_DISCORD_NOTIFY_LOW_BATTERY, enabled).apply()
+        getPreferences(context).edit { putBoolean(KEY_DISCORD_NOTIFY_LOW_BATTERY, enabled) }
     }
 
     fun isDiscordNotifyFullBatteryEnabled(context: Context): Boolean {
@@ -395,7 +361,7 @@ object AppPreferences {
     }
 
     fun setDiscordNotifyFullBatteryEnabled(context: Context, enabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_DISCORD_NOTIFY_FULL_BATTERY, enabled).apply()
+        getPreferences(context).edit { putBoolean(KEY_DISCORD_NOTIFY_FULL_BATTERY, enabled) }
     }
 
     fun isDiscordNotifyOverheatedBatteryEnabled(context: Context): Boolean {
@@ -403,7 +369,7 @@ object AppPreferences {
     }
 
     fun setDiscordNotifyOverheatedBatteryEnabled(context: Context, enabled: Boolean) {
-        getPreferences(context).edit().putBoolean(KEY_DISCORD_NOTIFY_OVERHEATED_BATTERY, enabled).apply()
+        getPreferences(context).edit { putBoolean(KEY_DISCORD_NOTIFY_OVERHEATED_BATTERY, enabled) }
     }
 
     fun isDiscordNotifyOvervoltagedBatteryEnabled(context: Context): Boolean {
@@ -413,7 +379,7 @@ object AppPreferences {
 
     fun setDiscordNotifyOvervoltagedBatteryEnabled(context: Context, enabled: Boolean) {
         val allowed = enabled && isKnownBatteryType(getBatteryType(context))
-        getPreferences(context).edit().putBoolean(KEY_DISCORD_NOTIFY_OVERVOLTAGED_BATTERY, allowed).apply()
+        getPreferences(context).edit { putBoolean(KEY_DISCORD_NOTIFY_OVERVOLTAGED_BATTERY, allowed) }
     }
 
     fun getLastDiscordPingTimestamp(context: Context, warning: String): Long {
@@ -428,10 +394,10 @@ object AppPreferences {
     }
 
     fun setLastDiscordLocalSequenceTimestamp(context: Context, warning: String, timestamp: Long) {
-        getPreferences(context).edit().putLong("${KEY_LAST_DISCORD_LOCAL_SEQUENCE_TIMESTAMP}_$warning", timestamp).apply()
+        getPreferences(context).edit { putLong("${KEY_LAST_DISCORD_LOCAL_SEQUENCE_TIMESTAMP}_$warning", timestamp) }
     }
 
     fun setLastDiscordPingTimestamp(context: Context, warning: String, timestamp: Long) {
-        getPreferences(context).edit().putLong("${KEY_LAST_DISCORD_PING_TIMESTAMP}_$warning", timestamp).apply()
+        getPreferences(context).edit { putLong("${KEY_LAST_DISCORD_PING_TIMESTAMP}_$warning", timestamp) }
     }
 }

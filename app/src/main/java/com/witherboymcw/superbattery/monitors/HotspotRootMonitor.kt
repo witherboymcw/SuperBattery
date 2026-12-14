@@ -7,7 +7,12 @@ import android.content.IntentFilter
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.witherboymcw.superbattery.screens.hotspot.HotspotManager
+import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener
+import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState
+import com.witherboymcw.superbattery.settings.AppPreferences
+import com.witherboymcw.superbattery.widgets.BatteryWidget
 import kotlinx.coroutines.*
+import kotlin.time.Duration.Companion.milliseconds
 
 object HotspotRootMonitor {
 
@@ -30,11 +35,11 @@ object HotspotRootMonitor {
                 Log.d(TAG, "Hotspot state changed: $state")
                 when (state) {
                     WIFI_AP_STATE_ENABLED -> {
-                        updateNotificationListenerState(true)
+                        updateNotificationListenerState(isEnabled = true)
                         startMonitoringProcess()
                     }
                     WIFI_AP_STATE_DISABLED -> {
-                        updateNotificationListenerState(false)
+                        updateNotificationListenerState(isEnabled = false)
                         stopMonitoringProcess()
                     }
                 }
@@ -45,26 +50,23 @@ object HotspotRootMonitor {
     private fun updateNotificationListenerState(isEnabled: Boolean) {
         val ctx = appContext ?: return
         val changed = if (!isEnabled) {
-            com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.setCurrentStatus(
+            HotspotNotificationListener.setCurrentStatus(
                 ctx,
-                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.OFF
+                HotspotState.OFF,
             )
         } else {
             val count = HotspotManager.getActiveClientCount()
             val state = if (count > 0) {
-                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.ON_CONNECTED(count)
+                HotspotState.OnConnected(count)
             } else {
-                com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState.ON_EMPTY
+                HotspotState.OnEmpty
             }
-            com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.setCurrentStatus(ctx, state)
+            HotspotNotificationListener.setCurrentStatus(ctx, state)
         }
         // Scanning clients is independent of periodic widget refreshes.
         // A real hotspot status/count change is still an event-driven refresh.
         if (changed) {
-            com.witherboymcw.superbattery.widgets.BatteryWidget.updateAllWidgets(
-                ctx,
-                android.appwidget.AppWidgetManager.getInstance(ctx)
-            )
+            BatteryWidget.updateAllWidgets(ctx)
         }
     }
 
@@ -75,18 +77,17 @@ object HotspotRootMonitor {
 
     fun evaluateSettings() {
         val ctx = appContext ?: return
-        val isRootEnabled = com.witherboymcw.superbattery.settings.AppPreferences.isRootHotspotMonitorEnabled(ctx)
+        val isRootEnabled = AppPreferences.isRootHotspotMonitorEnabled(ctx)
 
         if (isRootEnabled) {
             if (!isRegistered) {
                 val filter = IntentFilter(ACTION_WIFI_AP_STATE_CHANGED)
-                ContextCompat.registerReceiver(
-                    ctx,
-                    receiver,
-                    filter,
-                    ContextCompat.RECEIVER_EXPORTED
-                )
-                isRegistered = true
+                try {
+                    ContextCompat.registerReceiver(ctx, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+                    isRegistered = true
+                } catch (e: RuntimeException) {
+                    Log.w(TAG, "Cannot observe hotspot state changes", e)
+                }
             }
 
             startMonitoringProcess()
@@ -94,7 +95,7 @@ object HotspotRootMonitor {
             stopMonitoring()
         }
 
-        HotspotManager.loadPersistedClients(ctx)
+        scope.launch { HotspotManager.loadPersistedClients(ctx) }
     }
 
     fun stopMonitoring() {
@@ -126,13 +127,13 @@ object HotspotRootMonitor {
                     val isStillActive = syncAndCheckHotspotState(iface)
                     if (!isStillActive) {
                         Log.d(TAG, "Hotspot is disabled via shell, stopping monitor process")
-                        updateNotificationListenerState(false)
+                        updateNotificationListenerState(isEnabled = false)
                         break
                     }
 
-                    delay(2500L)
+                    delay(2500L.milliseconds)
                 }
-            } catch (e: CancellationException) {
+            } catch (_: CancellationException) {
                 Log.d(TAG, "Monitor job cancelled")
             } catch (e: Exception) {
                 Log.e(TAG, "Error in monitoring process", e)
@@ -185,15 +186,15 @@ object HotspotRootMonitor {
 
     private suspend fun detectHotspotInterface(): String? = withContext(Dispatchers.IO) {
         val cmds = listOf(
-            "dumpsys tethering | grep -E -o '[a-zA-Z0-9_-]+ - TetheredState' | awk '{print \$1}'",
+            $$"dumpsys tethering | grep -E -o '[a-zA-Z0-9_-]+ - TetheredState' | awk '{print $1}'",
             "iw dev | awk '\\$1==\"Interface\"{iface=\\$2} \\$1==\"type\" && (\\$2==\"AP\" || \\$2==\"P2P-GO\"){print iface}'",
             "ip addr | grep -E 'softap.*(UP|UNKNOWN)|swlan.*(UP|UNKNOWN)|ap0.*(UP|UNKNOWN)' | awk '{print \\$2}' | tr -d ':'",
-            "dumpsys wifi | grep -E 'mSoftApInterfaceName=|apIfaceInstance=' | cut -d '=' -f 2"
+            "dumpsys wifi | grep -E 'mSoftApInterfaceName=|apIfaceInstance=' | cut -d '=' -f 2",
         )
         for (cmd in cmds) {
             val lines = runShellCommand(cmd)
             val iface = lines.firstOrNull()?.trim()
-            if (!iface.isNullOrEmpty() && iface.length > 1) {
+            if ((!iface.isNullOrEmpty()) && (iface.length > 1)) {
                 return@withContext iface
             }
         }
@@ -212,15 +213,15 @@ object HotspotRootMonitor {
             val statusHeader = if (markerIndex != -1) lines.subList(0, markerIndex) else lines
             val isHotspotActive = statusHeader.any { it.trim() == "HOTSPOT_ON" }
 
-            if (!isHotspotActive || iface.isNullOrEmpty()) {
+            if ((!isHotspotActive) || iface.isNullOrEmpty()) {
                 appContext?.let { ctx ->
                     HotspotManager.syncClients(ctx, emptyMap())
-                    updateNotificationListenerState(false)
+                    updateNotificationListenerState(isEnabled = false)
                 }
                 return@withContext false
             }
 
-            val dataLines = if (markerIndex != -1 && markerIndex + 1 < lines.size) {
+            val dataLines = if ((markerIndex != -1) && (markerIndex + 1 < lines.size)) {
                 lines.subList(markerIndex + 1, lines.size)
             } else {
                 emptyList()
@@ -230,58 +231,48 @@ object HotspotRootMonitor {
             val hostnameMap = mutableMapOf<String, String>()
             val onlineMacs = mutableSetOf<String>()
 
-            fun isIpv4(addr: String?): Boolean = addr != null && addr.contains(".") && !addr.contains(":")
+            fun isIpv4(addr: String?): Boolean = (addr != null) && addr.contains(".") && !addr.contains(":")
 
             for (line in dataLines) {
                 // 1. Dumpsys Tethering allocated IP leases: client: /IP (MAC)
                 val dumpsysMatches = HotspotParser.parseDumpsysTetheringClients(line)
-                for (match in dumpsysMatches) {
-                    val mac = match.first.lowercase()
-                    val ip = match.second
+                for ((rawMac, ip) in dumpsysMatches) {
+                    val mac = rawMac.lowercase()
                     activeClients[mac] = Pair(ip, "Unknown Device")
                 }
 
                 // 2. ARP table live clients (flags != 0x0)
-                val arpMatch = HotspotParser.parseArpLine(line, iface)
-                if (arpMatch != null) {
-                    val mac = arpMatch.first.lowercase()
-                    val ip = arpMatch.second
+                HotspotParser.parseArpLine(line, iface)?.let { (rawMac, ip) ->
+                    val mac = rawMac.lowercase()
                     onlineMacs.add(mac)
                     val existing = activeClients[mac]
-                    val bestIp = if (existing != null && isIpv4(existing.first)) existing.first else ip
+                    val bestIp = existing?.first?.takeIf { isIpv4(it) } ?: ip
                     activeClients[mac] = Pair(bestIp, existing?.second ?: "Unknown Device")
                 }
 
                 // 3. IP Neigh live clients (state REACHABLE, DELAY, STALE, PROBE, PERMANENT)
-                val neighMatch = HotspotParser.parseIpNeighLine(line)
-                if (neighMatch != null) {
-                    val mac = neighMatch.first.lowercase()
-                    val ip = neighMatch.second
+                HotspotParser.parseIpNeighLine(line)?.let { (rawMac, ip) ->
+                    val mac = rawMac.lowercase()
                     onlineMacs.add(mac)
                     val existing = activeClients[mac]
-                    val bestIp = if (existing != null && isIpv4(existing.first)) existing.first else ip
+                    val bestIp = existing?.first?.takeIf { isIpv4(it) } ?: ip
                     activeClients[mac] = Pair(bestIp, existing?.second ?: "Unknown Device")
                 }
 
                 // 4. Legacy dnsmasq lease active clients
-                val leaseMatch = HotspotParser.parseDnsmasqLeaseLine(line)
-                if (leaseMatch != null) {
-                    val mac = leaseMatch.first.lowercase()
-                    val ip = leaseMatch.second
-                    val hostname = leaseMatch.third
+                HotspotParser.parseDnsmasqLeaseLine(line)?.let { (rawMac, ip, hostname) ->
+                    val mac = rawMac.lowercase()
                     onlineMacs.add(mac)
                     activeClients[mac] = Pair(ip, hostname)
-                    if (hostname != "Unknown Device" && hostname != "Unknown") {
+                    if ((hostname != "Unknown Device") && (hostname != "Unknown")) {
                         hostnameMap[mac] = hostname
                     }
                 }
 
                 // 5. NetworkStack DHCP logs: used for hostname resolution!
-                val netStackMatch = HotspotParser.parseNetworkStackDhcpLine(line)
-                if (netStackMatch != null) {
-                    val mac = netStackMatch.first.lowercase()
-                    val hostname = netStackMatch.third
-                    if (hostname != "Unknown Device" && hostname != "Unknown") {
+                HotspotParser.parseNetworkStackDhcpLine(line)?.let { (rawMac, _, hostname) ->
+                    val mac = rawMac.lowercase()
+                    if ((hostname != "Unknown Device") && (hostname != "Unknown")) {
                         hostnameMap[mac] = hostname
                     }
                 }
@@ -293,7 +284,7 @@ object HotspotRootMonitor {
                 val ipAndHost = activeClients[mac]
                 val ip = ipAndHost?.first ?: "—"
                 val currentHost = ipAndHost?.second ?: "Unknown Device"
-                val resolvedHost = if (currentHost != "Unknown Device" && currentHost != "Unknown") {
+                val resolvedHost = if ((currentHost != "Unknown Device") && (currentHost != "Unknown")) {
                     currentHost
                 } else {
                     hostnameMap[mac] ?: "Unknown Device"
@@ -303,7 +294,7 @@ object HotspotRootMonitor {
 
             appContext?.let { ctx ->
                 HotspotManager.syncClients(ctx, finalDiscoveredClients)
-                updateNotificationListenerState(true)
+                updateNotificationListenerState(isEnabled = true)
             }
             true
         } catch (e: CancellationException) {

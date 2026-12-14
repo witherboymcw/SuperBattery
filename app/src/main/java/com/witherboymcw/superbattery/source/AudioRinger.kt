@@ -3,7 +3,6 @@ package com.witherboymcw.superbattery.source
 import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
-import android.os.Build
 import android.util.Log
 
 /**
@@ -23,37 +22,27 @@ class AudioRinger {
         }
     }
 
-    fun toggleRingerMode(context: Context, onPermissionRequired: (() -> Unit)? = null): Int {
-        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            ?: return AudioManager.RINGER_MODE_NORMAL
+    data class ToggleResult(val mode: Int, val needsPolicyAccess: Boolean = false)
 
-        val currentMode = am.ringerMode
-        val nextMode = when (currentMode) {
-            AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
-            AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
-            else -> AudioManager.RINGER_MODE_NORMAL
-        }
-
-        if (nextMode == AudioManager.RINGER_MODE_SILENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            if (notificationManager?.isNotificationPolicyAccessGranted == false) {
-                onPermissionRequired?.invoke()
-                try {
-                    am.ringerMode = AudioManager.RINGER_MODE_NORMAL
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to restore normal ringer mode", e)
-                }
-                return AudioManager.RINGER_MODE_NORMAL
+    fun toggleRingerMode(context: Context): ToggleResult {
+        return try {
+            val audio = (context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager)
+                ?: return ToggleResult(AudioManager.RINGER_MODE_NORMAL)
+            val target = when (audio.ringerMode) {
+                AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
+                AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
+                else -> AudioManager.RINGER_MODE_NORMAL
             }
-        }
-
-        try {
-            am.ringerMode = nextMode
-        } catch (e: Exception) {
+            val needsAccess = (target == AudioManager.RINGER_MODE_SILENT) &&
+                (context.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == false)
+            audio.ringerMode = if (needsAccess) AudioManager.RINGER_MODE_NORMAL else target
+            ToggleResult(audio.ringerMode, needsAccess)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Ringer access denied", e)
+            ToggleResult(getRingerMode(context), needsPolicyAccess = true)
+        } catch (e: RuntimeException) {
             Log.w(TAG, "Failed to change ringer mode", e)
-            // Guard against missing permissions
+            ToggleResult(getRingerMode(context))
         }
-
-        return am.ringerMode
     }
 }

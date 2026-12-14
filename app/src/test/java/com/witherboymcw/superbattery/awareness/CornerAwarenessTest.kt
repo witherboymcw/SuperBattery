@@ -1,7 +1,17 @@
 package com.witherboymcw.superbattery.awareness
 
+import android.graphics.RectF
+import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.shape.ShapeAppearanceModel
 import org.junit.Test
 import org.junit.Assert.*
+import org.mockito.Mockito
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
+import org.mockito.kotlin.whenever
 
 class CornerAwarenessTest {
     @Test
@@ -11,6 +21,16 @@ class CornerAwarenessTest {
 
         val radiusWithNullInsets = CornerAwareness.calculateDynamicCornerRadius(null, density)
         assertEquals(expectedDefaultRadiusPx, radiusWithNullInsets, 0.001f)
+    }
+
+    @Test
+    fun preAndroid12UsesDefaultWithoutReadingPlatformCorners() {
+        // AndroidX initializes CONSUMED via a platform builder unavailable in local JVM tests.
+        val insets = Mockito.mockConstruction(WindowInsetsCompat.Builder::class.java) { builder, _ ->
+            whenever(builder.build()).thenReturn(WindowInsetsCompat(null))
+        }.use { mock<WindowInsetsCompat>() }
+        assertEquals(24f, CornerAwareness.calculateDynamicCornerRadius(insets, 2f), 0.001f)
+        verifyNoInteractions(insets)
     }
 
     @Test
@@ -103,24 +123,14 @@ class CornerAwarenessTest {
         val defaultRadiusPx = CornerAwareness.DEFAULT_CORNER_RADIUS_DP * density
         val expectedDynamicRadiusPx = 100f - (CornerAwareness.CORNER_OFFSET_DP * density) // 100 - 32 = 68px
 
-        try {
-            val field = android.os.Build.VERSION::class.java.getField("SDK_INT")
-            field.isAccessible = true
-            field.set(null, 33)
-        } catch (_: Exception) {}
+        val dynamicRadius = CornerAwareness.radiusForScreenCorner(100, density)
+        assertEquals(expectedDynamicRadiusPx, dynamicRadius, 0.001f)
+        assertEquals(defaultRadiusPx, CornerAwareness.radiusForScreenCorner(30, density), 0.001f)
 
-        val mockInsets = org.mockito.kotlin.mock<androidx.core.view.WindowInsetsCompat>()
-        val mockWindowInsets = org.mockito.kotlin.mock<android.view.WindowInsets>()
-        val mockCorner = org.mockito.kotlin.mock<android.view.RoundedCorner>()
-
-        org.mockito.kotlin.whenever(mockCorner.radius).thenReturn(100)
-        org.mockito.kotlin.whenever(mockWindowInsets.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_LEFT)).thenReturn(mockCorner)
-        org.mockito.kotlin.whenever(mockInsets.toWindowInsets()).thenReturn(mockWindowInsets)
-
-        fun createMockCard(): com.google.android.material.card.MaterialCardView {
-            val card = org.mockito.kotlin.mock<com.google.android.material.card.MaterialCardView>()
-            val emptyShapeModel = com.google.android.material.shape.ShapeAppearanceModel.builder().build()
-            org.mockito.kotlin.whenever(card.shapeAppearanceModel).thenReturn(emptyShapeModel)
+        fun createMockCard(): MaterialCardView {
+            val card = mock<MaterialCardView>()
+            val emptyShapeModel = ShapeAppearanceModel.builder().build()
+            whenever(card.shapeAppearanceModel).thenReturn(emptyShapeModel)
             return card
         }
 
@@ -138,7 +148,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltage1,
             cardRam = cardRam1,
             cardTemp = cardTemp1,
-            insets = mockInsets,
+            dynamicRadiusPx = dynamicRadius,
             density = density,
             isPortrait = true,
             isMiniSquare = true,
@@ -147,23 +157,23 @@ class CornerAwarenessTest {
             cardMiniSquareGraph = cardGraph1
         )
 
-        val tempCaptor1 = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardTemp1).shapeAppearanceModel = tempCaptor1.capture()
+        val tempCaptor1 = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardTemp1).shapeAppearanceModel = tempCaptor1.capture()
         val tempModel1 = tempCaptor1.lastValue
-        assertEquals(defaultRadiusPx, tempModel1.topLeftCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
-        assertEquals(defaultRadiusPx, tempModel1.topRightCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
-        assertEquals(defaultRadiusPx, tempModel1.bottomRightCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
-        assertEquals(expectedDynamicRadiusPx, tempModel1.bottomLeftCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
-        assertTrue(tempModel1.bottomLeftCornerSize.getCornerSize(android.graphics.RectF()) > defaultRadiusPx)
+        assertEquals(defaultRadiusPx, tempModel1.topLeftCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, tempModel1.topRightCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, tempModel1.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(expectedDynamicRadiusPx, tempModel1.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
+        assertTrue(tempModel1.bottomLeftCornerSize.getCornerSize(RectF()) > defaultRadiusPx)
 
-        val graphCaptor1 = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardGraph1).shapeAppearanceModel = graphCaptor1.capture()
+        val graphCaptor1 = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardGraph1).shapeAppearanceModel = graphCaptor1.capture()
         val graphModel1 = graphCaptor1.lastValue
-        assertEquals(defaultRadiusPx, graphModel1.topLeftCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
-        assertEquals(defaultRadiusPx, graphModel1.topRightCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
-        assertEquals(defaultRadiusPx, graphModel1.bottomLeftCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
-        assertEquals(expectedDynamicRadiusPx, graphModel1.bottomRightCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
-        assertTrue(graphModel1.bottomRightCornerSize.getCornerSize(android.graphics.RectF()) > defaultRadiusPx)
+        assertEquals(defaultRadiusPx, graphModel1.topLeftCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, graphModel1.topRightCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, graphModel1.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(expectedDynamicRadiusPx, graphModel1.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
+        assertTrue(graphModel1.bottomRightCornerSize.getCornerSize(RectF()) > defaultRadiusPx)
 
         // Scenario 2: Mini Square Mode - Nửa trên màn hình dọc (touchesBottomLeft = false, touchesBottomRight = false)
         val cardBattery2 = createMockCard()
@@ -179,7 +189,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltage2,
             cardRam = cardRam2,
             cardTemp = cardTemp2,
-            insets = mockInsets,
+            dynamicRadiusPx = dynamicRadius,
             density = density,
             isPortrait = true,
             isMiniSquare = true,
@@ -188,15 +198,15 @@ class CornerAwarenessTest {
             cardMiniSquareGraph = cardGraph2
         )
 
-        val tempCaptor2 = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardTemp2).shapeAppearanceModel = tempCaptor2.capture()
+        val tempCaptor2 = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardTemp2).shapeAppearanceModel = tempCaptor2.capture()
         val tempModel2 = tempCaptor2.lastValue
-        assertEquals(defaultRadiusPx, tempModel2.bottomLeftCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, tempModel2.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
 
-        val graphCaptor2 = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardGraph2).shapeAppearanceModel = graphCaptor2.capture()
+        val graphCaptor2 = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardGraph2).shapeAppearanceModel = graphCaptor2.capture()
         val graphModel2 = graphCaptor2.lastValue
-        assertEquals(defaultRadiusPx, graphModel2.bottomRightCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, graphModel2.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
 
         // Scenario 3: Mini Square Mode - Nửa trái màn hình ngang (touchesBottomLeft = true, touchesBottomRight = false)
         val cardBattery3 = createMockCard()
@@ -212,7 +222,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltage3,
             cardRam = cardRam3,
             cardTemp = cardTemp3,
-            insets = mockInsets,
+            dynamicRadiusPx = dynamicRadius,
             density = density,
             isPortrait = false,
             isMiniSquare = true,
@@ -221,15 +231,15 @@ class CornerAwarenessTest {
             cardMiniSquareGraph = cardGraph3
         )
 
-        val tempCaptor3 = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardTemp3).shapeAppearanceModel = tempCaptor3.capture()
+        val tempCaptor3 = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardTemp3).shapeAppearanceModel = tempCaptor3.capture()
         val tempModel3 = tempCaptor3.lastValue
-        assertEquals(expectedDynamicRadiusPx, tempModel3.bottomLeftCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
+        assertEquals(expectedDynamicRadiusPx, tempModel3.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
 
-        val graphCaptor3 = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardGraph3).shapeAppearanceModel = graphCaptor3.capture()
+        val graphCaptor3 = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardGraph3).shapeAppearanceModel = graphCaptor3.capture()
         val graphModel3 = graphCaptor3.lastValue
-        assertEquals(defaultRadiusPx, graphModel3.bottomRightCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, graphModel3.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
 
         // Scenario 4: Mini Square Mode - Nửa phải màn hình ngang (touchesBottomLeft = false, touchesBottomRight = true)
         val cardBattery4 = createMockCard()
@@ -245,7 +255,7 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltage4,
             cardRam = cardRam4,
             cardTemp = cardTemp4,
-            insets = mockInsets,
+            dynamicRadiusPx = dynamicRadius,
             density = density,
             isPortrait = false,
             isMiniSquare = true,
@@ -254,15 +264,15 @@ class CornerAwarenessTest {
             cardMiniSquareGraph = cardGraph4
         )
 
-        val tempCaptor4 = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardTemp4).shapeAppearanceModel = tempCaptor4.capture()
+        val tempCaptor4 = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardTemp4).shapeAppearanceModel = tempCaptor4.capture()
         val tempModel4 = tempCaptor4.lastValue
-        assertEquals(defaultRadiusPx, tempModel4.bottomLeftCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, tempModel4.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
 
-        val graphCaptor4 = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardGraph4).shapeAppearanceModel = graphCaptor4.capture()
+        val graphCaptor4 = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardGraph4).shapeAppearanceModel = graphCaptor4.capture()
         val graphModel4 = graphCaptor4.lastValue
-        assertEquals(expectedDynamicRadiusPx, graphModel4.bottomRightCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
+        assertEquals(expectedDynamicRadiusPx, graphModel4.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
     }
 
     @Test
@@ -270,10 +280,10 @@ class CornerAwarenessTest {
         val density = 2.0f
         val defaultRadiusPx = CornerAwareness.DEFAULT_CORNER_RADIUS_DP * density
 
-        fun createMockCard(): com.google.android.material.card.MaterialCardView {
-            val card = org.mockito.kotlin.mock<com.google.android.material.card.MaterialCardView>()
-            val emptyShapeModel = com.google.android.material.shape.ShapeAppearanceModel.builder().build()
-            org.mockito.kotlin.whenever(card.shapeAppearanceModel).thenReturn(emptyShapeModel)
+        fun createMockCard(): MaterialCardView {
+            val card = mock<MaterialCardView>()
+            val emptyShapeModel = ShapeAppearanceModel.builder().build()
+            whenever(card.shapeAppearanceModel).thenReturn(emptyShapeModel)
             return card
         }
 
@@ -290,17 +300,17 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltageP,
             cardRam = cardRamP,
             cardTemp = cardTempP,
-            insets = null,
+            dynamicRadiusPx = defaultRadiusPx,
             density = density,
             isPortrait = true,
             isMiniSquare = false
         )
 
-        val tempCaptorP = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardTempP).shapeAppearanceModel = tempCaptorP.capture()
+        val tempCaptorP = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardTempP).shapeAppearanceModel = tempCaptorP.capture()
         val tempModelP = tempCaptorP.lastValue
-        assertEquals(defaultRadiusPx, tempModelP.bottomLeftCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
-        assertEquals(defaultRadiusPx, tempModelP.bottomRightCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, tempModelP.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, tempModelP.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
 
         // Standard Landscape mode
         val cardBatteryL = createMockCard()
@@ -315,20 +325,20 @@ class CornerAwarenessTest {
             cardVoltage = cardVoltageL,
             cardRam = cardRamL,
             cardTemp = cardTempL,
-            insets = null,
+            dynamicRadiusPx = defaultRadiusPx,
             density = density,
             isPortrait = false,
             isMiniSquare = false
         )
 
-        val voltageCaptorL = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardVoltageL).shapeAppearanceModel = voltageCaptorL.capture()
+        val voltageCaptorL = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardVoltageL).shapeAppearanceModel = voltageCaptorL.capture()
         val voltageModelL = voltageCaptorL.lastValue
-        assertEquals(defaultRadiusPx, voltageModelL.bottomLeftCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, voltageModelL.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
 
-        val ramCaptorL = org.mockito.kotlin.argumentCaptor<com.google.android.material.shape.ShapeAppearanceModel>()
-        org.mockito.kotlin.verify(cardRamL).shapeAppearanceModel = ramCaptorL.capture()
+        val ramCaptorL = argumentCaptor<ShapeAppearanceModel>()
+        verify(cardRamL).shapeAppearanceModel = ramCaptorL.capture()
         val ramModelL = ramCaptorL.lastValue
-        assertEquals(defaultRadiusPx, ramModelL.topRightCornerSize.getCornerSize(android.graphics.RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, ramModelL.topRightCornerSize.getCornerSize(RectF()), 0.001f)
     }
 }

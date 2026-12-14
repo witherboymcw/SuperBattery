@@ -28,16 +28,8 @@ class ConnectivityMonitor {
     fun isWifiConnected(context: Context): Boolean {
         return try {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val network = cm?.activeNetwork ?: return false
-                val capabilities = cm.getNetworkCapabilities(network) ?: return false
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
-            } else {
-                @Suppress("DEPRECATION")
-                val info = cm?.activeNetworkInfo
-                @Suppress("DEPRECATION")
-                info != null && info.isConnected && info.type == ConnectivityManager.TYPE_WIFI
-            }
+            val network = cm?.activeNetwork ?: return false
+            cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
         } catch (e: Exception) {
             Log.w(TAG, "Failed to query Wi-Fi state", e)
             false
@@ -86,7 +78,7 @@ class ConnectivityMonitor {
         return try {
             val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
             val adapter = bm?.adapter ?: @Suppress("DEPRECATION") BluetoothAdapter.getDefaultAdapter()
-            adapter != null && adapter.isEnabled
+            (adapter != null) && adapter.isEnabled
         } catch (e: Exception) {
             Log.w(TAG, "Failed to query Bluetooth state", e)
             false
@@ -111,7 +103,7 @@ class ConnectivityMonitor {
 
     @RequiresApi(Build.VERSION_CODES.S)
     fun registerTelephonyCallback(context: Context, onSimStateChanged: () -> Unit) {
-        try {
+        telephonyCallback = try {
             unregisterTelephonyCallback(context)
             val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager ?: return
             val callback = object : TelephonyCallback(), TelephonyCallback.ServiceStateListener {
@@ -121,10 +113,10 @@ class ConnectivityMonitor {
             }
             // Need a valid Executor, use context.mainExecutor if available, or fallback
             tm.registerTelephonyCallback(context.mainExecutor, callback)
-            telephonyCallback = callback
+            callback
         } catch (e: Exception) {
             Log.w(TAG, "Failed to register telephony callback", e)
-            telephonyCallback = null
+            null
         }
     }
 

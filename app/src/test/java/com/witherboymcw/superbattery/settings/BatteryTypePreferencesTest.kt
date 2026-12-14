@@ -20,18 +20,18 @@ class BatteryTypePreferencesTest {
         init {
             `when`(context.getSharedPreferences(AppPreferences.PREFS_NAME, Context.MODE_PRIVATE)).thenReturn(prefs)
             `when`(prefs.getString(anyString(), anyString())).thenAnswer {
-                values[it.getArgument<String>(0)] ?: it.getArgument<String>(1)
+                values[it.getArgument(0)] ?: it.getArgument<String>(1)
             }
             `when`(prefs.getBoolean(anyString(), anyBoolean())).thenAnswer {
-                values[it.getArgument<String>(0)] ?: it.getArgument<Boolean>(1)
+                values[it.getArgument(0)] ?: it.getArgument<Boolean>(1)
             }
             `when`(prefs.edit()).thenReturn(editor)
             `when`(editor.putString(anyString(), anyString())).thenAnswer {
-                pending[it.getArgument<String>(0)] = it.getArgument<String>(1)
+                pending[it.getArgument(0)] = it.getArgument<String>(1)
                 editor
             }
             `when`(editor.putBoolean(anyString(), anyBoolean())).thenAnswer {
-                pending[it.getArgument<String>(0)] = it.getArgument<Boolean>(1)
+                pending[it.getArgument(0)] = it.getArgument<Boolean>(1)
                 editor
             }
             doAnswer {
@@ -55,7 +55,7 @@ class BatteryTypePreferencesTest {
             fixture.enable()
             assertTrue(fixture.enabled())
             assertEquals(type, AppPreferences.getBatteryType(fixture.context))
-            fixture.enable(false)
+            fixture.enable(enabled = false)
             assertFalse(fixture.enabled())
         }
     }

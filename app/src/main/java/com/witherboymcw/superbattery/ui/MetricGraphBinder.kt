@@ -2,6 +2,7 @@ package com.witherboymcw.superbattery.ui
 
 import android.view.View
 import android.view.ViewGroup
+import java.util.Locale
 import com.witherboymcw.superbattery.screens.dashboard.HistoryGraphView
 
 /**
@@ -12,14 +13,14 @@ object MetricGraphBinder {
     fun bindHeaderOffsets(
         graph: HistoryGraphView?,
         headerView: View?,
-        trailingView: View?
+        trailingView: View?,
     ) {
         graph?.onAxisOffsetsChanged = { leftOffset, rightOffset, plotWidth ->
             headerView?.setPaddingRelative(
                 leftOffset.toInt(),
                 headerView.paddingTop,
                 rightOffset.toInt(),
-                headerView.paddingBottom
+                headerView.paddingBottom,
             )
             val margin20s = (plotWidth / 3f).toInt()
             (trailingView?.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
@@ -39,8 +40,9 @@ object MetricGraphBinder {
         suffix: String = "",
         currentTimeMs: Long,
         decimalPlaces: Int = 0,
-        valueTransform: ((Float) -> Float)? = null,
-        valueColor: ((Float) -> Int)? = null
+        locale: Locale,
+        valueTransform: HistoryGraphView.Transform? = null,
+        valueColor: HistoryGraphView.ColorForValue? = null,
     ) {
         graph?.setHistory(
             samples = samples,
@@ -49,8 +51,9 @@ object MetricGraphBinder {
             suffix = suffix,
             currentTimeMs = currentTimeMs,
             decimalPlaces = decimalPlaces,
+            locale = locale,
             valueTransform = valueTransform,
-            valueColor = valueColor
+            valueColor = valueColor,
         )
     }
 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/calendar_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -16,7 +17,8 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:singleLine="true"
-        android:text="Saturday, 24 October"
+        android:text="@string/placeholder_dash"
+        tools:text="Saturday, 24 October"
         android:textColor="@color/metric_green"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -27,7 +29,8 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:singleLine="true"
-        android:text="15 - 09 - 2026 Bính Ngọ"
+        android:text="@string/placeholder_dash"
+        tools:text="15 - 09 - 2026 Bính Ngọ"
         android:textColor="@color/widget_subtitle"
         android:textSize="13sp" />
 </LinearLayout>

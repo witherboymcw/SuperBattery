@@ -2,6 +2,7 @@ package com.witherboymcw.superbattery.monitors
 
 import android.os.BatteryManager
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,12 +18,13 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.time.Duration.Companion.milliseconds
 
 data class ShellResult(
     val exitCode: Int,
-    val output: String
+    val output: String,
 ) {
-    val isSuccess: Boolean get() = exitCode == 0 && !output.contains("Permission denied", ignoreCase = true)
+    val isSuccess: Boolean get() = (exitCode == 0) && !output.contains("Permission denied", ignoreCase = true)
 }
 
 data class SysfsBatteryData(
@@ -31,14 +33,14 @@ data class SysfsBatteryData(
     val statusStr: String,
     val statusInt: Int,
     val isCharging: Boolean,
-    val capacityInt: Int
+    val capacityInt: Int,
 )
 
 object PersistentRootShell {
     private const val TAG = "PersistentRootShell"
     private const val END_DELIMITER = "__END__"
     private val mutex = Mutex()
-    private val watchdogScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val shellScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     private var process: Process? = null
     private var writer: BufferedWriter? = null
@@ -46,7 +48,7 @@ object PersistentRootShell {
 
     private fun ensureShellAlive(): Boolean {
         return try {
-            if (process == null || !isProcessAlive(process)) {
+            if ((process == null) || !isProcessAlive(process)) {
                 cleanupInternal()
                 val procBuilder = ProcessBuilder("su")
                 procBuilder.redirectErrorStream(true)
@@ -64,7 +66,7 @@ object PersistentRootShell {
     }
 
     private fun isProcessAlive(p: Process?): Boolean {
-        if (p == null) return false
+        p ?: return false
         return try {
             p.exitValue()
             false
@@ -103,19 +105,26 @@ object PersistentRootShell {
             val currentWriter = writer ?: return@withContext ShellResult(-1, "Shell writer is null")
             val currentReader = reader ?: return@withContext ShellResult(-1, "Shell reader is null")
 
+            val activeProcess = process ?: return@withContext ShellResult(-1, "Shell is unavailable")
             val isFinished = AtomicBoolean(false)
-            val watchdog = watchdogScope.launch {
-                delay(timeoutMs + 300L)
+            val watchdog = shellScope.launch {
+                delay((timeoutMs + 300L).milliseconds)
                 if (isFinished.compareAndSet(false, true)) {
                     Log.w(TAG, "Watchdog timer triggered for command: $command. Forcing shell cleanup.")
-                    cleanupInternal()
+                    // Closing the buffered reader here can wait on readLine's lock forever.
+                    // Only interrupt this command's process. The mutex owner closes its streams.
+                    try {
+                        activeProcess.destroyForcibly()
+                    } catch (e: RuntimeException) {
+                        Log.w(TAG, "Cannot stop stalled shell", e)
+                    }
                 }
             }
 
             try {
-                val result = withTimeoutOrNull(timeoutMs) {
+                val result = withTimeoutOrNull(timeoutMs.milliseconds) {
                     currentWriter.write("$command 2>&1\n")
-                    currentWriter.write("echo $END_DELIMITER\$?\n")
+                    currentWriter.write($$"echo $$END_DELIMITER$?\n")
                     currentWriter.flush()
 
                     val outputLines = mutableListOf<String>()
@@ -134,22 +143,23 @@ object PersistentRootShell {
                     ShellResult(exitCode, outputLines.joinToString("\n"))
                 }
 
-                isFinished.set(true)
-                watchdog.cancel()
-
-                if (result == null) {
+                if ((result == null) || !isFinished.compareAndSet(false, true)) {
                     Log.w(TAG, "Command timed out ($timeoutMs ms): $command")
                     cleanupInternal()
                     ShellResult(-1, "Command timed out")
                 } else {
                     result
                 }
+            } catch (cancelled: CancellationException) {
+                cleanupInternal()
+                throw cancelled
             } catch (e: Exception) {
-                isFinished.set(true)
-                watchdog.cancel()
                 Log.w(TAG, "Error executing root command: $command", e)
                 cleanupInternal()
                 ShellResult(-1, e.message ?: "Execution error")
+            } finally {
+                isFinished.set(true)
+                watchdog.cancel()
             }
         }
     }
@@ -159,18 +169,18 @@ object PersistentRootShell {
         val result = exec(cmd, timeoutMs)
         if (!result.isSuccess) return@withContext null
 
-        val lines = result.output.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val lines = result.output.lines().asSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if (lines.size < 3) return@withContext null
 
-        val rawVoltage = lines[0].toIntOrNull() ?: return@withContext null
+        val (voltage, temperature, statusStr) = lines
+        val rawVoltage = voltage.toIntOrNull() ?: return@withContext null
         val voltageMv = if (rawVoltage > 100_000) rawVoltage / 1000 else rawVoltage
 
-        val rawTemp = lines[1].toFloatOrNull() ?: return@withContext null
+        val rawTemp = temperature.toFloatOrNull() ?: return@withContext null
         val tempC = rawTemp / 10f
 
-        val statusStr = lines[2]
-        val isCharging = statusStr.equals("Charging", ignoreCase = true) ||
-                statusStr.equals("Full", ignoreCase = true)
+        val isCharging = (statusStr.equals("Charging", ignoreCase = true)) ||
+                (statusStr.equals("Full", ignoreCase = true))
 
         val statusInt = when {
             statusStr.equals("Charging", ignoreCase = true) -> BatteryManager.BATTERY_STATUS_CHARGING
@@ -188,11 +198,13 @@ object PersistentRootShell {
             statusStr = statusStr,
             statusInt = statusInt,
             isCharging = isCharging,
-            capacityInt = capacityInt
+            capacityInt = capacityInt,
         )
     }
 
-    fun close() {
-        cleanupInternal()
+    fun closeAsync() {
+        shellScope.launch {
+            mutex.withLock { cleanupInternal() }
+        }
     }
 }

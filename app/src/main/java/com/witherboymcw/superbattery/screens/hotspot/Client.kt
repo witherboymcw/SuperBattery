@@ -13,7 +13,7 @@ data class HotspotClient(
     val isDenied: Boolean = false,
     val totalDataBytes: Long = 0L,
     val lastConnectedTimeMs: Long = 0L,
-    val isCurrentlyOnline: Boolean = false
+    val isCurrentlyOnline: Boolean = false,
 ) {
     val displayName: String
         get() = customAlias?.takeIf { it.isNotBlank() } ?: deviceName
@@ -36,12 +36,14 @@ data class HotspotClient(
             return HotspotClient(
                 mac = json.optString("mac"),
                 deviceName = json.optString("deviceName", "Unknown Device"),
-                customAlias = if (json.isNull("customAlias")) null else json.optString("customAlias").takeIf { it.isNotBlank() && it != "null" },
+                customAlias = if (json.isNull("customAlias")) null else json.optString("customAlias").takeIf {
+                    (it.isNotBlank()) && (it != "null")
+                },
                 ipAddress = json.optString("ipAddress", "—"),
                 isDenied = json.optBoolean("isDenied", false),
                 totalDataBytes = json.optLong("totalDataBytes", 0L),
                 lastConnectedTimeMs = json.optLong("lastConnectedTimeMs", 0L),
-                isCurrentlyOnline = json.optBoolean("isCurrentlyOnline", false)
+                isCurrentlyOnline = json.optBoolean("isCurrentlyOnline", false),
             )
         }
     }

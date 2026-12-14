@@ -7,7 +7,6 @@ package com.witherboymcw.superbattery.screens.dashboard
  */
 class MetricHistoryManager(
     private val historyWindowMs: Long = HISTORY_WINDOW_MS,
-    private val maxHistoryPoints: Int = MAX_HISTORY_POINTS
 ) {
     val voltageHistory = ArrayDeque<HistoryGraphView.Sample>()
     val ramHistory = ArrayDeque<HistoryGraphView.Sample>()
@@ -26,14 +25,15 @@ class MetricHistoryManager(
         addSample(temperatureHistory, value, timestampMs)
     }
 
-    fun addSample(history: ArrayDeque<HistoryGraphView.Sample>, value: Float, timestampMs: Long) {
+    fun prune(history: ArrayDeque<HistoryGraphView.Sample>, timestampMs: Long) {
         val earliest = timestampMs - historyWindowMs
-        while (history.isNotEmpty() && history.first().timestampMs < earliest) {
+        while ((history.isNotEmpty() && history.first().timestampMs < earliest)) {
             samplePool.addLast(history.removeFirst())
         }
-        while (history.size >= maxHistoryPoints) {
-            samplePool.addLast(history.removeFirst())
-        }
+    }
+
+    fun addSample(history: ArrayDeque<HistoryGraphView.Sample>, value: Float, timestampMs: Long) {
+        prune(history, timestampMs)
         val sample = if (samplePool.isNotEmpty()) {
             samplePool.removeLast().apply {
                 this.timestampMs = timestampMs
@@ -55,7 +55,7 @@ class MetricHistoryManager(
     }
 
     companion object {
-        const val HISTORY_WINDOW_MS = 60_000L
-        const val MAX_HISTORY_POINTS = 240
+        const val VISIBLE_WINDOW_MS = 60_000L
+        const val HISTORY_WINDOW_MS = VISIBLE_WINDOW_MS + 10_000L
     }
 }

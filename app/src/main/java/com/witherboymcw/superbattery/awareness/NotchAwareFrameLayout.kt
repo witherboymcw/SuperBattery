@@ -13,6 +13,7 @@ import android.widget.ScrollView
 import androidx.core.widget.NestedScrollView
 import androidx.recyclerview.widget.RecyclerView
 import com.witherboymcw.superbattery.R
+import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
 import com.witherboymcw.superbattery.core.dp
 import com.witherboymcw.superbattery.core.getDisplayRotationCompat
@@ -26,10 +27,10 @@ import kotlin.math.abs
 class NotchAwareFrameLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
 ) : SwipeBackFrameLayout(context, attrs, defStyleAttr) {
 
-    private val prefs = com.witherboymcw.superbattery.settings.AppPreferences.getPreferences(context)
+    private val prefs = AppPreferences.getPreferences(context)
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == NotchGeometry.KEY_NOTCH_CUSTOM_MODE ||
@@ -140,87 +141,98 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
         peakY: Float,
         totalHeight: Float,
         rootScreenY: Int,
-        reductionPx: Int
+        reductionPx: Int,
     ) {
         val halfInfluenceHeight = totalHeight / 2f
         viewGroup.clipChildren = false
         for (i in 0 until viewGroup.childCount) {
             val child = viewGroup.getChildAt(i)
-            if (child.id == R.id.settings_scroll_left && (child is ScrollView || child is NestedScrollView)) {
-                child.clipChildren = false
-                child.elevation = dp(10f)
-                val scrollContent = child.getChildAt(0) as? ViewGroup ?: continue
-                scrollContent.clipChildren = false
-                for (j in 0 until scrollContent.childCount) {
-                    val card = scrollContent.getChildAt(j)
-                    val lp = card.layoutParams as? ViewGroup.MarginLayoutParams
-                    if (lp != null && lp.rightMargin != reductionPx) {
-                        lp.rightMargin = reductionPx
-                        card.layoutParams = lp
+            when {
+                child.id == R.id.settings_scroll_left && (child is ScrollView || child is NestedScrollView) -> {
+                    child.clipChildren = false
+                    child.elevation = dp(10f)
+                    val scrollContent = child.getChildAt(0) as? ViewGroup ?: continue
+                    scrollContent.clipChildren = false
+                    for (j in 0 until scrollContent.childCount) {
+                        val card = scrollContent.getChildAt(j)
+                        val lp = card.layoutParams as? MarginLayoutParams
+                        lp?.takeIf { it.rightMargin != reductionPx }?.let { params ->
+                            params.rightMargin = reductionPx
+                            card.layoutParams = params
+                        }
+
+                        card.getLocationOnScreen(tempCardLoc)
+                        val cardCenterY = (tempCardLoc[1] - rootScreenY) + card.height / 2f
+
+                        val t = (1f - abs(cardCenterY - peakY) / halfInfluenceHeight).coerceIn(0f, 1f)
+                        val smoothT = t * t * (3f - 2f * t)
+                        card.translationX = peakX * smoothT
                     }
-
-                    card.getLocationOnScreen(tempCardLoc)
-                    val cardCenterY = (tempCardLoc[1] - rootScreenY) + card.height / 2f
-
-                    val t = (1f - abs(cardCenterY - peakY) / halfInfluenceHeight).coerceIn(0f, 1f)
-                    val smoothT = t * t * (3f - 2f * t)
-                    card.translationX = peakX * smoothT
                 }
-            } else if (child.id == R.id.hotspot_recycler_view && child is RecyclerView) {
-                child.clipChildren = false
-                child.elevation = dp(10f)
-                ensureRecyclerViewScrollListener(child)
-                for (j in 0 until child.childCount) {
-                    val card = child.getChildAt(j)
-                    if (card.id == R.id.tv_hotspot_title || card.findViewById<View>(R.id.tv_hotspot_title) != null) continue
-                    val lp = card.layoutParams as? ViewGroup.MarginLayoutParams
-                    if (lp != null && lp.rightMargin != reductionPx) {
-                        lp.rightMargin = reductionPx
-                        card.layoutParams = lp
+                child.id == R.id.hotspot_recycler_view && child is RecyclerView -> {
+                    child.clipChildren = false
+                    child.elevation = dp(10f)
+                    ensureRecyclerViewScrollListener(child)
+                    for (j in 0 until child.childCount) {
+                        val card = child.getChildAt(j)
+                        if (card.id == R.id.tv_hotspot_title) continue
+                        val hotspotTitle: View? = card.findViewById(R.id.tv_hotspot_title)
+                        if (hotspotTitle != null) continue
+                        val lp = card.layoutParams as? MarginLayoutParams
+                        lp?.takeIf { it.rightMargin != reductionPx }?.let { params ->
+                            params.rightMargin = reductionPx
+                            card.layoutParams = params
+                        }
+
+                        card.getLocationOnScreen(tempCardLoc)
+                        val cardCenterY = (tempCardLoc[1] - rootScreenY) + card.height / 2f
+
+                        val t = (1f - abs(cardCenterY - peakY) / halfInfluenceHeight).coerceIn(0f, 1f)
+                        val smoothT = t * t * (3f - 2f * t)
+                        card.translationX = peakX * smoothT
                     }
-
-                    card.getLocationOnScreen(tempCardLoc)
-                    val cardCenterY = (tempCardLoc[1] - rootScreenY) + card.height / 2f
-
-                    val t = (1f - abs(cardCenterY - peakY) / halfInfluenceHeight).coerceIn(0f, 1f)
-                    val smoothT = t * t * (3f - 2f * t)
-                    card.translationX = peakX * smoothT
                 }
-            } else if (child is ViewGroup) {
-                child.clipChildren = false
-                applyDetourToScrollChildren(child, peakX, peakY, totalHeight, rootScreenY, reductionPx)
+                child is ViewGroup -> {
+                    child.clipChildren = false
+                    applyDetourToScrollChildren(child, peakX, peakY, totalHeight, rootScreenY, reductionPx)
+                }
             }
         }
     }
 
     private fun resetAllChildTranslations(viewGroup: ViewGroup) {
         for (i in 0 until viewGroup.childCount) {
-            val child = viewGroup.getChildAt(i)
-            if (child is ScrollView || child is NestedScrollView) {
-                val scrollContent = child.getChildAt(0) as? ViewGroup ?: continue
-                for (j in 0 until scrollContent.childCount) {
-                    val card = scrollContent.getChildAt(j)
-                    if (card.id == R.id.tv_settings_title || card.id == R.id.tv_hotspot_title) continue
-                    card.translationX = 0f
-                    val lp = card.layoutParams as? ViewGroup.MarginLayoutParams
-                    if (lp != null && lp.rightMargin != 0) {
-                        lp.rightMargin = 0
-                        card.layoutParams = lp
+            when (val child = viewGroup.getChildAt(i)) {
+                is ScrollView, is NestedScrollView -> {
+                    val scrollContent = child.getChildAt(0) as? ViewGroup ?: continue
+                    for (j in 0 until scrollContent.childCount) {
+                        val card = scrollContent.getChildAt(j)
+                        if (card.id == R.id.tv_settings_title || card.id == R.id.tv_hotspot_title) continue
+                        card.translationX = 0f
+                        val lp = card.layoutParams as? MarginLayoutParams
+                        lp?.takeIf { it.rightMargin != 0 }?.let { params ->
+                            params.rightMargin = 0
+                            card.layoutParams = params
+                        }
                     }
                 }
-            } else if (child is RecyclerView) {
-                for (j in 0 until child.childCount) {
-                    val card = child.getChildAt(j)
-                    if (card.id == R.id.tv_settings_title || card.id == R.id.tv_hotspot_title || card.findViewById<View>(R.id.tv_hotspot_title) != null) continue
-                    card.translationX = 0f
-                    val lp = card.layoutParams as? ViewGroup.MarginLayoutParams
-                    if (lp != null && lp.rightMargin != 0) {
-                        lp.rightMargin = 0
-                        card.layoutParams = lp
+                is RecyclerView -> {
+                    for (j in 0 until child.childCount) {
+                        val card = child.getChildAt(j)
+                        if (card.id == R.id.tv_settings_title || card.id == R.id.tv_hotspot_title) continue
+                        val hotspotTitle: View? = card.findViewById(R.id.tv_hotspot_title)
+                        if (hotspotTitle != null) continue
+                        card.translationX = 0f
+                        val lp = card.layoutParams as? MarginLayoutParams
+                        if (lp != null && lp.rightMargin != 0) {
+                            lp.rightMargin = 0
+                            card.layoutParams = lp
+                        }
                     }
                 }
-            } else if (child is ViewGroup) {
-                resetAllChildTranslations(child)
+                is ViewGroup -> {
+                    resetAllChildTranslations(child)
+                }
             }
         }
     }

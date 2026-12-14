@@ -2,10 +2,10 @@ package com.witherboymcw.superbattery.cards
 
 import android.content.ClipboardManager
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
+import androidx.core.content.res.use
+import androidx.core.widget.doAfterTextChanged
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageButton
@@ -20,7 +20,7 @@ data class StringField(
     val hint: String,
     val initialValue: String,
     val isSecret: Boolean = false,
-    val validationError: ((String) -> String?)? = null
+    val validationError: ((String) -> String?)? = null,
 ) {
     internal fun displayValue(value: String): String =
         if (isSecret && value.isNotEmpty()) "******" else value
@@ -39,7 +39,7 @@ class SimpleStringCard {
             savedInstanceState: Bundle? = null,
             fields: List<StringField>,
             onHeaderClick: (() -> Unit)? = null,
-            onValuesChanged: (Map<Int, String>) -> Unit
+            onValuesChanged: (Map<Int, String>) -> Unit,
         ) {
             SimpleOptionCard.setupExpandableHeader(
                 headerView,
@@ -47,15 +47,14 @@ class SimpleStringCard {
                 arrowView,
                 savedInstanceStateKey,
                 savedInstanceState,
-                onHeaderClick
+                onHeaderClick,
             )
 
-            inputsContainer?.removeAllViews()
-            if (inputsContainer == null) return
+            inputsContainer?.removeAllViews() ?: return
 
             val context = inputsContainer.context
             fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
-            val currentValues = fields.associate { it.id to it.initialValue }.toMutableMap()
+            val currentValues = fields.associateBy({ it.id }, { it.initialValue }).toMutableMap()
 
             fun updateSubtitle() {
                 val values = fields.map { it.displayValue(currentValues.getValue(it.id)) }
@@ -74,6 +73,10 @@ class SimpleStringCard {
                 onValuesChanged(currentValues.toMap())
             }
 
+            val (textColor, hintColor) = context.obtainStyledAttributes(R.styleable.StringCardColors).use {
+                it.getColor(R.styleable.StringCardColors_android_textColorPrimary, 0) to
+                    it.getColor(R.styleable.StringCardColors_android_textColorSecondary, 0)
+            }
             for ((index, field) in fields.withIndex()) {
                 val row = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -81,7 +84,7 @@ class SimpleStringCard {
                     setBackgroundResource(R.drawable.shape_edittext_bg)
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
                     ).apply {
                         bottomMargin = if (index == fields.lastIndex) 0 else dp(12)
                     }
@@ -98,14 +101,8 @@ class SimpleStringCard {
                     gravity = Gravity.CENTER_VERTICAL
                     setPadding(dp(10), dp(10), dp(10), dp(10))
 
-                    val typedArrayPrimary = context.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary))
-                    setTextColor(typedArrayPrimary.getColor(0, 0))
-                    typedArrayPrimary.recycle()
-
-                    val typedArraySecondary = context.obtainStyledAttributes(intArrayOf(android.R.attr.textColorSecondary))
-                    setHintTextColor(typedArraySecondary.getColor(0, 0))
-                    typedArraySecondary.recycle()
-
+                    setTextColor(textColor)
+                    setHintTextColor(hintColor)
                     textSize = 14f
                     isSingleLine = true
                     // Values are already persisted via onValuesChanged.
@@ -166,22 +163,18 @@ class SimpleStringCard {
                     }
                     renderSecret()
                 } else {
-                    input.setText(field.initialValue)
-                    input.addTextChangedListener(object : TextWatcher {
-                        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-                        override fun afterTextChanged(s: Editable?) {
-                            val value = s?.toString().orEmpty()
-                            updateValue(field, value)
-                            input.error = field.validationError?.invoke(value)
-                        }
-                    })
-                    if (field.validationError != null) {
+                    input.text = field.initialValue
+                    input.doAfterTextChanged { editable ->
+                        val value = editable?.toString().orEmpty()
+                        updateValue(field, value)
+                        input.error = field.validationError?.invoke(value)
+                    }
+                    field.validationError?.let { validationError ->
                         input.setOnFocusChangeListener { _, focused ->
-                            if (!focused) input.error = field.validationError.invoke(input.text.toString())
+                            if (!focused) input.error = validationError(input.text.toString())
                         }
                         if (field.initialValue.isNotBlank()) {
-                            input.error = field.validationError.invoke(field.initialValue)
+                            input.error = validationError(field.initialValue)
                         }
                     }
                     clearButton.setOnClickListener { input.text = "" }

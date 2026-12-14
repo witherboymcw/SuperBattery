@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.monitors.DeviceConnectionCounter
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
@@ -18,18 +19,16 @@ class BatteryDetailsWidget : AppWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
+        appWidgetIds: IntArray,
     ) {
-        val pending = goAsync()
-        BatteryWidget.updateAllWidgetsAsync(context, appWidgetManager) { pending.finish() }
+        refreshWidgetsAsync(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == BatteryWidget.ACTION_MANUAL_REFRESH) {
             BatteryWidget.handleWidgetTap(context)
-            val pending = goAsync()
-            BatteryWidget.updateAllWidgetsAsync(context, AppWidgetManager.getInstance(context)) { pending.finish() }
+            refreshWidgetsAsync(context)
         }
     }
 
@@ -38,7 +37,7 @@ class BatteryDetailsWidget : AppWidgetProvider() {
             context: Context,
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int,
-            batteryInfo: BatteryInfo
+            batteryInfo: BatteryInfo,
         ) {
             val tempCelsius = batteryInfo.temperatureC
 
@@ -53,15 +52,15 @@ class BatteryDetailsWidget : AppWidgetProvider() {
                     context,
                     "temperature",
                     tempCelsius >= 45f && !DiscordWebhookHelper.handlesLocalAlert(
-                        context, batteryInfo, DiscordBatteryWarning.OVERHEATED
+                        context, batteryInfo, DiscordBatteryWarning.OVERHEATED,
                     ),
                     localizedContext.getString(R.string.critical_temperature_title),
-                    localizedContext.getString(R.string.critical_temperature_message, formattedTemp)
+                    localizedContext.getString(R.string.critical_temperature_message, formattedTemp),
                 )
             }
             views.setTextViewText(
                 R.id.appwidget_clients,
-                DeviceConnectionCounter.displayText(context)
+                DeviceConnectionCounter.displayText(context),
             )
 
             val tapIntent = Intent(context, WidgetTapTrampolineActivity::class.java).apply {
@@ -71,13 +70,13 @@ class BatteryDetailsWidget : AppWidgetProvider() {
                 context,
                 200_000 + appWidgetId,
                 tapIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.widget_details_root, tapPendingIntent)
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
 
         internal fun temperatureColor(tempCelsius: Float): Int =
-            com.witherboymcw.superbattery.core.MetricColors.getTemperatureColor(tempCelsius)
+            MetricColors.getTemperatureColor(tempCelsius)
     }
 }

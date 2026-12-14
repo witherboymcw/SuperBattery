@@ -6,12 +6,12 @@ import com.witherboymcw.superbattery.R
  * Centralized palette and threshold state resolvers for battery, voltage, RAM, and temperature metrics.
  */
 object MetricColors {
-    val COLOR_GREEN: Int = 0xFF00E676.toInt()
-    val COLOR_ORANGE: Int = 0xFFFF9100.toInt()
-    val COLOR_AMBER: Int = 0xFFFFB300.toInt()
-    val COLOR_RED: Int = 0xFFFF5252.toInt()
-    val COLOR_BLUE: Int = 0xFF007AFF.toInt()
-    val COLOR_GRAY: Int = 0xFF8E8E93.toInt()
+    const val COLOR_GREEN: Int = -16718218
+    const val COLOR_ORANGE: Int = 0xFFFF9100.toInt()
+    const val COLOR_AMBER: Int = 0xFFFFB300.toInt()
+    const val COLOR_RED: Int = 0xFFFF5252.toInt()
+    const val COLOR_BLUE: Int = 0xFF007AFF.toInt()
+    const val COLOR_GRAY: Int = 0xFF8E8E93.toInt()
 
     /**
      * 3-tier color logic for voltage graph points/samples:
@@ -34,8 +34,8 @@ object MetricColors {
      */
     fun getBatteryStatusColor(percent: Int): Int = when {
         percent > 50 -> COLOR_GREEN
-        percent in 21..50 -> COLOR_AMBER
-        percent in 11..20 -> COLOR_ORANGE
+        percent in (21..50) -> COLOR_AMBER
+        percent in (11..20) -> COLOR_ORANGE
         else -> COLOR_RED
     }
 

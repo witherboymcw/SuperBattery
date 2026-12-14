@@ -3,6 +3,7 @@ package com.witherboymcw.superbattery.cards
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.view.isNotEmpty
 import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -12,7 +13,8 @@ import com.witherboymcw.superbattery.R
 data class OptionItem<T>(
     val id: Int,
     val value: T,
-    val displayText: String
+    val displayText: String,
+    val summaryText: String,
 )
 
 /** Mandatory heading metadata for a single-choice settings card. */
@@ -34,11 +36,12 @@ class SimpleOptionCard {
     companion object {
         /** The option list defines both displayed rows and selection values. */
         fun <T> populateRows(group: RadioGroup?, options: List<OptionItem<T>>) {
-            if (group == null || group.childCount != 0) return
+            if (group == null || group.isNotEmpty()) return
             group.isSaveEnabled = false
             val inflater = LayoutInflater.from(group.context)
             options.forEach { option ->
-                val row = inflater.inflate(R.layout.card_simple_option_row, group, false) as RadioButton
+                val row: RadioButton = inflater.inflate(R.layout.card_simple_option_row, group, false) as? RadioButton
+                    ?: return@forEach
                 row.id = option.id
                 row.text = option.displayText
                 group.addView(row)
@@ -51,7 +54,7 @@ class SimpleOptionCard {
             arrowView: ImageView?,
             savedInstanceStateKey: String? = null,
             savedInstanceState: Bundle? = null,
-            onHeaderClick: (() -> Unit)? = null
+            onHeaderClick: (() -> Unit)? = null,
         ) {
             headerView?.setOnClickListener {
                 if (onHeaderClick != null) {
@@ -81,7 +84,7 @@ class SimpleOptionCard {
             currentValue: T,
             options: List<OptionItem<T>>,
             onHeaderClick: (() -> Unit)? = null,
-            onSelectionChanged: (T) -> Unit
+            onSelectionChanged: (T) -> Unit,
         ) {
             headerView?.let { view ->
                 requireNotNull(view.findViewById<TextView>(R.id.settings_card_title)).text = header.displayTitle
@@ -94,12 +97,12 @@ class SimpleOptionCard {
             val initialOption = options.firstOrNull { it.value == currentValue } ?: options.firstOrNull()
             if (initialOption != null && radioGroup != null) {
                 radioGroup.check(initialOption.id)
-                selectedTextView?.text = initialOption.displayText
+                selectedTextView?.text = initialOption.summaryText
             }
 
             radioGroup?.setOnCheckedChangeListener { _, checkedId ->
                 val selectedOption = options.firstOrNull { it.id == checkedId } ?: return@setOnCheckedChangeListener
-                selectedTextView?.text = selectedOption.displayText
+                selectedTextView?.text = selectedOption.summaryText
                 onSelectionChanged(selectedOption.value)
             }
         }

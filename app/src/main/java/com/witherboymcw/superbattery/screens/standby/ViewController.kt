@@ -10,7 +10,6 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -29,6 +28,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.witherboymcw.superbattery.screens.dashboard.DashboardUiState
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.ui.SwipeBackFrameLayout
@@ -38,10 +38,14 @@ import com.witherboymcw.superbattery.core.LocaleManager
 import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
+import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.math.abs
+import kotlin.math.sqrt
+import kotlin.random.Random
 
 internal class StandbyViewController : DrawerScreen(
     containerId = R.id.standby_container,
@@ -95,26 +99,27 @@ internal class StandbyViewController : DrawerScreen(
 
     private var skipWarning: Boolean = false
 
-    private var lastUpdatedDayOfYear: Int = -1
-    private val dateCheckHandler = Handler(Looper.getMainLooper())
-    private val checkDateRunnable = object : Runnable {
-        override fun run() {
-            val today = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
-            if (today != lastUpdatedDayOfYear) {
-                updateDateAndCalendar()
-            }
-            dateCheckHandler.postDelayed(this, 1000L)
-        }
+    private var isResumed = false
+    private val date = Calendar.getInstance()
+    private var lastDateKey = -1
+    private var latestMetrics: DashboardUiState? = null
+
+    fun updateMetrics(state: DashboardUiState) {
+        latestMetrics = state
+        if (isOpen) showMetrics(state)
     }
 
-    private fun startDateCheck() {
-        updateDateAndCalendar()
-        dateCheckHandler.removeCallbacks(checkDateRunnable)
-        dateCheckHandler.postDelayed(checkDateRunnable, 1000L)
+    private fun showMetrics(state: DashboardUiState) {
+        standbyClockView?.updateMetrics(state.batteryPercent, state.ramPercent, state.temperatureC)
     }
 
-    private fun stopDateCheck() {
-        dateCheckHandler.removeCallbacks(checkDateRunnable)
+    // Called by the activity's STARTED clock. There is no second timer to outlive a cancelled swipe.
+    fun onClockTick(nowMs: Long) {
+        if (!isOpen) return
+        standbyClockView?.invalidate()
+        date.timeInMillis = nowMs
+        val key = date[Calendar.YEAR] * 1000 + date[Calendar.DAY_OF_YEAR]
+        if (key != lastDateKey) updateDateAndCalendar()
     }
 
     private fun setupContentViews(activity: ComponentActivity) {
@@ -132,8 +137,7 @@ internal class StandbyViewController : DrawerScreen(
             updateLunarTextColor()
         }
 
-        val constraintLayout = standbyClockView?.parent as? View
-        if (constraintLayout != null) {
+        (standbyClockView?.parent as? View)?.let { constraintLayout ->
             ViewCompat.setOnApplyWindowInsetsListener(constraintLayout) { v, insets ->
                 val statusBars = insets.getInsets(WindowInsetsCompat.Type.statusBars())
                 val cutout = insets.displayCutout
@@ -152,15 +156,13 @@ internal class StandbyViewController : DrawerScreen(
                         maxOf(safeLeft, (24f * v.resources.displayMetrics.density).toInt()),
                         maxOf(safeTop, (32f * v.resources.displayMetrics.density).toInt()),
                         maxOf(safeRight, (24f * v.resources.displayMetrics.density).toInt()),
-                        maxOf(safeBottom, (32f * v.resources.displayMetrics.density).toInt())
+                        maxOf(safeBottom, (32f * v.resources.displayMetrics.density).toInt()),
                     )
                 }
 
                 insets
             }
         }
-
-        updateDateAndCalendar()
     }
 
     fun prepareForSwipe(activity: ComponentActivity) {
@@ -168,44 +170,44 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     override fun onPreOpen(activity: ComponentActivity) {
-        (activity as? MainActivity)?.hideSystemBars()
+        (activity as? MainActivity)?.systemBarController?.hideSystemBars()
         updateUiStateForMode(activity, isOpening = true)
-        startDateCheck()
+        latestMetrics?.let(::showMetrics)
+        updateDateAndCalendar()
     }
 
     override fun onPostOpen(activity: ComponentActivity) {
-        (activity as? MainActivity)?.updateDiscordScreenPresence()
-        (activity as? MainActivity)?.hideSystemBars()
+        (activity as? MainActivity)?.discordScreenTracker?.updateDiscordScreenPresence()
+        (activity as? MainActivity)?.systemBarController?.hideSystemBars()
         registerSensors(activity)
     }
 
     override fun onBackPreviewStarted(activity: ComponentActivity) {
-        (activity as? MainActivity)?.blockDiscordForInteractiveScreen()
+        (activity as? MainActivity)?.discordScreenTracker?.blockDiscordForInteractiveScreen()
     }
 
     override fun onBackPreviewProgressed(activity: ComponentActivity) {
-        (activity as? MainActivity)?.blockDiscordForInteractiveScreen()
+        (activity as? MainActivity)?.discordScreenTracker?.blockDiscordForInteractiveScreen()
     }
 
     override fun onBackPreviewCancelled(activity: ComponentActivity) {
-        (activity as? MainActivity)?.updateDiscordScreenPresence()
+        (activity as? MainActivity)?.discordScreenTracker?.updateDiscordScreenPresence()
     }
 
     override fun onPreClose() {
-        (activityRef as? MainActivity)?.blockDiscordForInteractiveScreen()
+        (activityRef as? MainActivity)?.discordScreenTracker?.blockDiscordForInteractiveScreen()
         // Keep views visible during the slide-up exit animation
     }
 
     override fun onPostClose(activity: ComponentActivity) {
         clearAllPendingCallbacks()
-        stopDateCheck()
         unregisterSensors()
         cancelIndicatorAnimations()
         updateUiStateForMode(activity, isOpening = false)
-        (activity as? MainActivity)?.hideSystemBars()
+        (activity as? MainActivity)?.systemBarController?.hideSystemBars()
     }
 
-    fun bind(activity: ComponentActivity, savedInstanceState: Bundle? = null) {
+    fun bind(activity: ComponentActivity) {
         this.activityRef = activity
         activity.onBackPressedDispatcher.addCallback(activity, backCallback)
 
@@ -220,7 +222,7 @@ internal class StandbyViewController : DrawerScreen(
 
         swipeContainer?.swipeListener = object : SwipeBackFrameLayout.SwipeListener {
             override fun onSwipeProgress(translation: Float) {
-                if (translation != 0f) (activity as? MainActivity)?.blockDiscordForInteractiveScreen()
+                if (translation != 0f) (activity as? MainActivity)?.discordScreenTracker?.blockDiscordForInteractiveScreen()
                 swipeContainer.translationY = translation
             }
 
@@ -240,29 +242,24 @@ internal class StandbyViewController : DrawerScreen(
                         .setDuration(duration)
                         .setInterpolator(Motion.interpolator)
                         .withLayer()
-                        .withEndAction { (activity as? MainActivity)?.updateDiscordScreenPresence() }
+                        .withEndAction { (activity as? MainActivity)?.discordScreenTracker?.updateDiscordScreenPresence() }
                         .start()
                 }
             }
         }
-
-        if (isOpen) {
-            updateUiStateForMode(activity, isOpening = true)
-            startDateCheck()
-        }
     }
 
     private fun updateUiStateForMode(activity: ComponentActivity, isOpening: Boolean) {
-        val vb = virtualBox ?: activity.findViewById<View>(R.id.standby_virtual_box)
+        val vb = virtualBox ?: activity.findViewById(R.id.standby_virtual_box)
         val dateContainer = activity.findViewById<LinearLayout>(R.id.standby_date_container)
         val isMiniSquare = FoldableAwareness.isMiniSquareMode(activity)
 
         if (!isOpening) {
-            vb?.visibility = View.GONE
+            vb.visibility = View.GONE
             return
         }
 
-        val swipeContainer = activity.findViewById<View>(R.id.standby_container) as? SwipeBackFrameLayout
+        val swipeContainer = activity.findViewById(R.id.standby_container) as? SwipeBackFrameLayout
         swipeContainer?.swipeDirection = SwipeBackFrameLayout.SWIPE_DIRECTION_UP
 
         if (isMiniSquare) {
@@ -270,7 +267,7 @@ internal class StandbyViewController : DrawerScreen(
             unregisterSensors()
             cancelIndicatorAnimations()
 
-            vb?.visibility = View.VISIBLE
+            vb.visibility = View.VISIBLE
             dateContainer?.visibility = View.GONE
             homeIndicatorView?.visibility = View.GONE
             homeIndicatorView?.alpha = 0f
@@ -290,7 +287,7 @@ internal class StandbyViewController : DrawerScreen(
             }
         } else {
             // Normal Standby (Portrait or Landscape)
-            vb?.visibility = View.VISIBLE
+            vb.visibility = View.VISIBLE
             dateContainer?.visibility = View.VISIBLE
 
             val isLandscape = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -306,147 +303,50 @@ internal class StandbyViewController : DrawerScreen(
     private fun updateDateAndCalendar() {
         val act = activityRef ?: return
         val appLocale = LocaleManager.getAppLocale(act)
-        val cal = Calendar.getInstance()
-
-        val dayOfWeek = cal[Calendar.DAY_OF_WEEK]
+        val cal = date.apply {
+            timeZone = TimeZone.getDefault()
+            timeInMillis = System.currentTimeMillis()
+        }
         val dayOfMonth = cal[Calendar.DAY_OF_MONTH]
         val month = cal[Calendar.MONTH] + 1
         val year = cal[Calendar.YEAR]
-        lastUpdatedDayOfYear = cal[Calendar.DAY_OF_YEAR]
+        lastDateKey = year * 1000 + cal[Calendar.DAY_OF_YEAR]
+        val lang = appLocale.language
+        val locale = if (lang == "art") Locale.ENGLISH else appLocale
+        val localized = LocaleManager.getLocalizedContext(act)
+        val weekday = SimpleDateFormat("EEEE", locale).format(cal.time)
+        tvWeekday?.text = if (lang == "vi") {
+            weekday.split(' ').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+        } else weekday
 
-        val lang = appLocale.language.lowercase()
-
-        // 1. Weekday
-        val weekdayStr = when (lang) {
-            "vi" -> when (dayOfWeek) {
-                Calendar.SUNDAY -> "Chủ Nhật"
-                Calendar.MONDAY -> "Thứ Hai"
-                Calendar.TUESDAY -> "Thứ Ba"
-                Calendar.WEDNESDAY -> "Thứ Tư"
-                Calendar.THURSDAY -> "Thứ Năm"
-                Calendar.FRIDAY -> "Thứ Sáu"
-                Calendar.SATURDAY -> "Thứ Bảy"
-                else -> ""
-            }
-            "zh" -> when (dayOfWeek) {
-                Calendar.SUNDAY -> "星期日"
-                Calendar.MONDAY -> "星期一"
-                Calendar.TUESDAY -> "星期二"
-                Calendar.WEDNESDAY -> "星期三"
-                Calendar.THURSDAY -> "星期四"
-                Calendar.FRIDAY -> "星期五"
-                Calendar.SATURDAY -> "星期六"
-                else -> ""
-            }
-            else -> when (dayOfWeek) {
-                Calendar.SUNDAY -> "Sunday"
-                Calendar.MONDAY -> "Monday"
-                Calendar.TUESDAY -> "Tuesday"
-                Calendar.WEDNESDAY -> "Wednesday"
-                Calendar.THURSDAY -> "Thursday"
-                Calendar.FRIDAY -> "Friday"
-                Calendar.SATURDAY -> "Saturday"
-                else -> ""
+        val pattern = localized.getString(R.string.standby_solar_pattern)
+        val solar = SimpleDateFormat(pattern, locale).format(cal.time)
+        tvSolarDate?.text = SpannableStringBuilder(solar).apply {
+            for (number in DATE_NUMBER.findAll(solar)) {
+                setSpan(ForegroundColorSpan(MetricColors.COLOR_AMBER), number.range.first,
+                    number.range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,)
             }
         }
-        tvWeekday?.text = weekdayStr
 
-        // 2. Solar Date
-        val yellowColor = MetricColors.COLOR_AMBER
-        val dayStr = dayOfMonth.toString()
-        val monthStr = month.toString()
-        val yearStr = year.toString()
-
-        val spannable = when (lang) {
-            "vi" -> {
-                val prefix1 = "Ngày "
-                val prefix2 = " Tháng "
-                val prefix3 = " Năm "
-                val solarText = "$prefix1$dayStr$prefix2$monthStr$prefix3$yearStr"
-                val sb = SpannableStringBuilder(solarText)
-
-                val dayStart = prefix1.length
-                val dayEnd = dayStart + dayStr.length
-                val monthStart = dayEnd + prefix2.length
-                val monthEnd = monthStart + monthStr.length
-                val yearStart = monthEnd + prefix3.length
-                val yearEnd = yearStart + yearStr.length
-
-                sb.setSpan(ForegroundColorSpan(yellowColor), dayStart, dayEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb.setSpan(ForegroundColorSpan(yellowColor), monthStart, monthEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb.setSpan(ForegroundColorSpan(yellowColor), yearStart, yearEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb
-            }
-            "zh" -> {
-                val solarText = "${yearStr}年${monthStr}月${dayStr}日"
-                val sb = SpannableStringBuilder(solarText)
-
-                val yIdx = solarText.indexOf(yearStr)
-                if (yIdx >= 0) sb.setSpan(ForegroundColorSpan(yellowColor), yIdx, yIdx + yearStr.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                val mIdx = solarText.indexOf("${monthStr}月")
-                if (mIdx >= 0) sb.setSpan(ForegroundColorSpan(yellowColor), mIdx, mIdx + monthStr.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                val dIdx = solarText.indexOf("${dayStr}日")
-                if (dIdx >= 0) sb.setSpan(ForegroundColorSpan(yellowColor), dIdx, dIdx + dayStr.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb
-            }
-            else -> {
-                val monthName = SimpleDateFormat("MMMM", Locale.ENGLISH).format(cal.time)
-                val solarText = "$monthName $dayStr, $yearStr"
-                val sb = SpannableStringBuilder(solarText)
-
-                val dayIdx = solarText.indexOf(dayStr)
-                if (dayIdx >= 0) sb.setSpan(ForegroundColorSpan(yellowColor), dayIdx, dayIdx + dayStr.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                val yearIdx = solarText.lastIndexOf(yearStr)
-                if (yearIdx >= 0) sb.setSpan(ForegroundColorSpan(yellowColor), yearIdx, yearIdx + yearStr.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb
-            }
+        val (lunarDay, lunarMonth, lunarYear, isLeapMonth) =
+            VietnameseLunarCalendar.fromSolar(dayOfMonth, month, year)
+        val leap = if (isLeapMonth) localized.getString(R.string.standby_leap_month) else ""
+        tvLunarDate?.text = when (lang) {
+            "vi" -> localized.getString(R.string.standby_lunar_format, lunarDay.toString(), lunarMonth.toString(),
+                if (leap.isEmpty()) "" else " $leap", VietnameseLunarCalendar.canChiYear(lunarYear),)
+            "zh" -> lunarDateStringChinese(localized, lunarDay, lunarMonth, lunarYear, leap)
+            else -> lunarDateStringEnglish(localized, lunarDay, lunarMonth, lunarYear, leap)
         }
-        tvSolarDate?.text = spannable
-
-        // 3. Lunar Date & Can Chi
-        val lunarDate = VietnameseLunarCalendar.fromSolar(dayOfMonth, month, year)
-        val lunarText = when (lang) {
-            "vi" -> {
-                val canChiStr = VietnameseLunarCalendar.canChiYear(lunarDate.year)
-                val leapStr = if (lunarDate.isLeapMonth) " (Nhuận)" else ""
-                "Ngày ${lunarDate.day} tháng ${lunarDate.month}$leapStr, Năm $canChiStr"
-            }
-            "zh" -> {
-                lunarDateStringChinese(lunarDate.day, lunarDate.month, lunarDate.year, lunarDate.isLeapMonth)
-            }
-            else -> {
-                lunarDateStringEnglish(lunarDate.day, lunarDate.month, lunarDate.year, lunarDate.isLeapMonth)
-            }
-        }
-        tvLunarDate?.text = lunarText
-
         updateLunarTextColor()
     }
 
-    private fun lunarDateStringChinese(lunarDay: Int, lunarMonth: Int, lunarYear: Int, isLeapMonth: Boolean): String {
+    private companion object {
+        val DATE_NUMBER = Regex("[0-9]+")
         val stems = arrayOf("甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸")
         val branches = arrayOf("子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥")
-        val months = arrayOf("正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊")
+        val chineseMonths = arrayOf("正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊")
         val units = arrayOf("", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十")
 
-        val stem = stems[Math.floorMod(lunarYear - 4, 10)]
-        val branch = branches[Math.floorMod(lunarYear - 4, 12)]
-        val monthName = months[Math.floorMod(lunarMonth - 1, 12)]
-        val leapPrefix = if (isLeapMonth) "闰" else ""
-
-        val dayString = when (lunarDay) {
-            in 1..10 -> "初" + units[lunarDay]
-            in 11..19 -> "十" + units[lunarDay - 10]
-            20 -> "二十"
-            in 21..29 -> "廿" + units[lunarDay - 20]
-            30 -> "三十"
-            else -> lunarDay.toString()
-        }
-
-        return "${stem}${branch}年 ${leapPrefix}${monthName}月 $dayString"
-    }
-
-    private fun lunarDateStringEnglish(lunarDay: Int, lunarMonth: Int, lunarYear: Int, isLeapMonth: Boolean): String {
         val heavenlyStems = arrayOf(
             "Aethel",  // Giáp
             "Elowen",  // Ất
@@ -457,7 +357,7 @@ internal class StandbyViewController : DrawerScreen(
             "Valiant", // Canh
             "Aureon",  // Tân
             "Oceanus", // Nhâm
-            "Zephyr"   // Quý
+            "Zephyr",   // Quý
         )
 
         val earthlyBranches = arrayOf(
@@ -472,20 +372,35 @@ internal class StandbyViewController : DrawerScreen(
             "Monkey",  // Thân
             "Rooster", // Dậu
             "Dog",     // Tuất
-            "Pig"      // Hợi
+            "Pig",      // Hợi
         )
 
-        val months = arrayOf(
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December"
-        )
+        val englishMonths: Array<String> = DateFormatSymbols.getInstance(Locale.ENGLISH).months
+    }
 
+    private fun lunarDateStringChinese(context: Context, lunarDay: Int, lunarMonth: Int, lunarYear: Int, leap: String): String {
+        val stem = stems[Math.floorMod(lunarYear - 4, 10)]
+        val branch = branches[Math.floorMod(lunarYear - 4, 12)]
+        val monthName = chineseMonths[Math.floorMod(lunarMonth - 1, 12)]
+
+        val dayString = when (lunarDay) {
+            in 1..10 -> "初" + units[lunarDay]
+            in 11..19 -> "十" + units[lunarDay - 10]
+            20 -> "二十"
+            in 21..29 -> "廿" + units[lunarDay - 20]
+            30 -> "三十"
+            else -> lunarDay.toString()
+        }
+
+        return context.getString(R.string.standby_lunar_format, dayString, monthName, leap, "$stem$branch")
+    }
+
+    private fun lunarDateStringEnglish(context: Context, lunarDay: Int, lunarMonth: Int, lunarYear: Int, leap: String): String {
         val stem = heavenlyStems[Math.floorMod(lunarYear - 4, 10)]
         val branch = earthlyBranches[Math.floorMod(lunarYear - 4, 12)]
-        val monthString = months[Math.floorMod(lunarMonth - 1, 12)]
-        val leapStr = if (isLeapMonth) " (Leap)" else ""
-
-        return "$monthString $lunarDay$leapStr, $stem the $branch"
+        val monthString = englishMonths[Math.floorMod(lunarMonth - 1, 12)]
+        return context.getString(R.string.standby_lunar_format, lunarDay.toString(), monthString,
+            if (leap.isEmpty()) "" else " $leap", context.getString(R.string.lunar_year_english, stem, branch),)
     }
 
     private fun updateLunarTextColor() {
@@ -495,20 +410,22 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     fun onResume(activity: ComponentActivity) {
+        isResumed = true
         this.activityRef = activity
         if (isOpen) {
+            updateDateAndCalendar()
             registerSensors(activity)
         }
     }
 
     fun onPause() {
+        isResumed = false
         unregisterSensors()
         cancelIndicatorAnimations()
     }
 
     override fun unbind() {
         clearAllPendingCallbacks()
-        stopDateCheck()
         unregisterSensors()
         cancelIndicatorAnimations()
         activityRef?.let {
@@ -533,10 +450,10 @@ internal class StandbyViewController : DrawerScreen(
         microMovementHandler.removeCallbacksAndMessages(null)
         bounceHandler.removeCallbacksAndMessages(null)
         cooldownHandler.removeCallbacksAndMessages(null)
-        dateCheckHandler.removeCallbacksAndMessages(null)
     }
 
     private fun registerSensors(activity: ComponentActivity) {
+        if (activity !== activityRef || !isOpen || !isResumed) return
         if (FoldableAwareness.isMiniSquareMode(activity)) {
             unregisterSensors()
             cancelIndicatorAnimations()
@@ -561,11 +478,11 @@ internal class StandbyViewController : DrawerScreen(
         if (sensorEventListener == null) {
             sensorEventListener = object : SensorEventListener {
                 override fun onSensorChanged(event: SensorEvent?) {
-                    if (event == null) return
+                    if (event == null || !isSensorRegistered || event.values.isEmpty()) return
                     when (event.sensor.type) {
                         Sensor.TYPE_PROXIMITY -> handleProximityEvent(event)
                         Sensor.TYPE_LIGHT -> handleLightEvent(event)
-                        Sensor.TYPE_ACCELEROMETER -> handleAccelerometerEvent(event)
+                        Sensor.TYPE_ACCELEROMETER -> if (event.values.size >= 3) handleAccelerometerEvent(event)
                     }
                 }
 
@@ -618,7 +535,7 @@ internal class StandbyViewController : DrawerScreen(
         }
 
         if (luxHistory.isNotEmpty()) {
-            val avgLux = luxHistory.sumOf { it.second.toDouble() }.toFloat() / luxHistory.size
+            val avgLux = luxHistory.sumOf { (_, lux) -> lux.toDouble() }.toFloat() / luxHistory.size
             val timeSpan = now - luxHistory.first().first
             if (timeSpan >= 200L && avgLux >= 5.0f) {
                 val dropRatio = (avgLux - currentLux) / avgLux
@@ -643,7 +560,7 @@ internal class StandbyViewController : DrawerScreen(
         val y = event.values[1]
         val z = event.values[2]
 
-        val magnitude = kotlin.math.sqrt((x * x + y * y + z * z).toDouble()).toFloat()
+        val magnitude = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
 
         if (lastAccelMagnitude >= 0f) {
             val delta = abs(magnitude - lastAccelMagnitude)
@@ -666,27 +583,15 @@ internal class StandbyViewController : DrawerScreen(
 
     private fun updateCombinedSensorState() {
         val newActive = isSensorTriggerActive()
-        if (isCombinedTriggerActive != newActive) {
-            isCombinedTriggerActive = newActive
+        when {
+            isCombinedTriggerActive != newActive -> isCombinedTriggerActive = newActive
+            !newActive -> return
+        }
 
-            if (newActive) {
-                remainingExtraBounces = -1
-                fadeInIndicator()
-                if (!isBouncing) {
-                    startBounceLoopIfNeeded()
-                }
-            } else {
-                remainingExtraBounces = kotlin.random.Random.nextInt(3, 5)
-                if (!isBouncing) {
-                    startBounceLoopIfNeeded()
-                }
-            }
-        } else if (newActive) {
-            remainingExtraBounces = -1
-            fadeInIndicator()
-            if (!isBouncing) {
-                startBounceLoopIfNeeded()
-            }
+        remainingExtraBounces = if (newActive) -1 else Random.nextInt(3, 5)
+        if (newActive) fadeInIndicator()
+        if (!isBouncing) {
+            startBounceLoopIfNeeded()
         }
     }
 
@@ -698,7 +603,7 @@ internal class StandbyViewController : DrawerScreen(
             return
         }
         if (SystemClock.elapsedRealtime() < fadeOutCooldownUntil) return
-        val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator) ?: return
+        val indicator = homeIndicatorView ?: activityRef?.findViewById(R.id.standby_home_indicator) ?: return
         fadeAnimator?.cancel()
         indicator.animate()?.cancel()
         indicator.visibility = View.VISIBLE
@@ -709,12 +614,12 @@ internal class StandbyViewController : DrawerScreen(
                 override fun onAnimationEnd(animation: Animator) {
                     fadeAnimator = null
                 }
-            })
+            },)
         fadeAnimator?.start()
     }
 
     private fun fadeOutIndicator() {
-        val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator) ?: return
+        val indicator = homeIndicatorView ?: activityRef?.findViewById(R.id.standby_home_indicator) ?: return
         if (indicator.visibility != View.VISIBLE && indicator.alpha == 0f) return
 
         fadeOutCooldownUntil = SystemClock.elapsedRealtime() + 5000L
@@ -735,7 +640,7 @@ internal class StandbyViewController : DrawerScreen(
                     indicator.translationY = 0f
                     fadeAnimator = null
                 }
-            })
+            },)
         fadeAnimator?.start()
     }
 
@@ -752,7 +657,7 @@ internal class StandbyViewController : DrawerScreen(
     }
 
     private fun triggerBounceAnimation() {
-        val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator) ?: return
+        val indicator = homeIndicatorView ?: activityRef?.findViewById(R.id.standby_home_indicator) ?: return
         val act = activityRef ?: return
         if (FoldableAwareness.isMiniSquareMode(act)) {
             homeIndicatorView?.visibility = View.GONE
@@ -806,18 +711,15 @@ internal class StandbyViewController : DrawerScreen(
                 isBouncing = false
 
                 val stillActive = isCombinedTriggerActive
-                if (stillActive) {
-                    remainingExtraBounces = -1
-                    bounceHandler.removeCallbacks(bounceRunnable)
-                    bounceHandler.postDelayed(bounceRunnable, 1500L)
-                } else if (remainingExtraBounces > 0) {
+                if (stillActive) remainingExtraBounces = -1
+                if (stillActive || remainingExtraBounces > 0) {
                     bounceHandler.removeCallbacks(bounceRunnable)
                     bounceHandler.postDelayed(bounceRunnable, 1500L)
                 } else {
                     fadeOutIndicator()
                 }
             }
-        })
+        },)
 
         bounceAnimator = set
         set.start()
@@ -838,7 +740,7 @@ internal class StandbyViewController : DrawerScreen(
         fadeAnimator?.cancel()
         fadeAnimator = null
 
-        val indicator = homeIndicatorView ?: activityRef?.findViewById<View>(R.id.standby_home_indicator)
+        val indicator = homeIndicatorView ?: activityRef?.findViewById(R.id.standby_home_indicator)
         indicator?.animate()?.cancel()
         indicator?.alpha = 0f
         indicator?.visibility = View.INVISIBLE

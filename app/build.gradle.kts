@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 import java.io.IOException
 import java.security.KeyStore
 import java.security.MessageDigest
@@ -6,7 +8,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
 }
 
 fun readProperties(name: String) = Properties().apply {
@@ -42,19 +43,25 @@ val expectedCertificate = getSecret("KEY_CERT_SHA256")
 android {
     namespace = "com.witherboymcw.superbattery"
     compileSdk {
-        version = release(36)
+        version = release(37)
     }
 
     defaultConfig {
         applicationId = "com.witherboymcw.superbattery"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 37
         versionCode = 7
         versionName = "26.11.28"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
+    }
+
+    bundle {
+        language {
+            enableSplit = false
         }
     }
 
@@ -117,9 +124,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
     buildFeatures {
         viewBinding = true
     }
@@ -133,7 +137,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.window)
-    implementation("androidx.asynclayoutinflater:asynclayoutinflater:1.1.0")
+    implementation(libs.androidx.asynclayoutinflater)
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)

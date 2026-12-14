@@ -37,7 +37,8 @@
     <item name="cb_permission_post_notifications" type="id" />
     <item name="cb_root_hotspot_monitor" type="id" />
     <item name="cb_root_override_system_battery" type="id" />
-    <item name="cb_update_dashboard_faster" type="id" />
+    <item name="freq_screen" type="id" />
+    <item name="freq_30" type="id" />
     <item name="cb_use_super_battery" type="id" />
     <item name="discord_ping_info_inputs_container" type="id" />
     <item name="freq_1000" type="id" />

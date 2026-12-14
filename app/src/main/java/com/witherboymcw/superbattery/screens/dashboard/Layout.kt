@@ -5,7 +5,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.widget.LinearLayout
-import com.witherboymcw.superbattery.awareness.CornerAwareness
+import androidx.core.view.WindowInsetsCompat
 import com.witherboymcw.superbattery.awareness.FoldableAwareness
 import com.witherboymcw.superbattery.ui.DrawerGestureHelper
 import com.witherboymcw.superbattery.ui.Motion
@@ -13,7 +13,7 @@ import com.witherboymcw.superbattery.ui.Motion
 class DashboardLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
 ) : LinearLayout(context, attrs, defStyleAttr) {
 
     enum class SwipeDirection {
@@ -29,14 +29,7 @@ class DashboardLayout @JvmOverloads constructor(
         fun onSwipeEnd(direction: SwipeDirection, shouldOpen: Boolean)
     }
 
-    interface SwipeListener {
-        fun onSwipeStart()
-        fun onSwipeProgress(dx: Float, targetX: Float)
-        fun onSwipeEnd(shouldOpen: Boolean)
-    }
-
     var canSwipe: (() -> Boolean)? = null
-    var swipeListener: SwipeListener? = null
     var dualSwipeListener: DualSwipeListener? = null
     var swipeSensitivity: Float = 1f
 
@@ -51,8 +44,8 @@ class DashboardLayout @JvmOverloads constructor(
     private var systemGestureInsetLeft = 0
     private var systemGestureInsetRight = 0
 
-    fun updateSystemGestureInsets(insets: androidx.core.view.WindowInsetsCompat) {
-        val gestureInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemGestures())
+    fun updateSystemGestureInsets(insets: WindowInsetsCompat) {
+        val gestureInsets = insets.getInsets(WindowInsetsCompat.Type.systemGestures())
         systemGestureInsetLeft = gestureInsets.left
         systemGestureInsetRight = gestureInsets.right
     }
@@ -62,7 +55,7 @@ class DashboardLayout @JvmOverloads constructor(
         val leftMargin = if (systemGestureInsetLeft > 0) systemGestureInsetLeft.toFloat() else defaultMargin
         val rightMargin = if (systemGestureInsetRight > 0) systemGestureInsetRight.toFloat() else defaultMargin
         val screenW = width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-        return x < leftMargin || x > (screenW - rightMargin)
+        return (x < leftMargin) || (x > (screenW - rightMargin))
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
@@ -87,27 +80,25 @@ class DashboardLayout @JvmOverloads constructor(
                 val dx = ev.rawX - startX
                 val dy = ev.rawY - startY
                 val effectiveDx = dx * swipeSensitivity
-                val effectiveDy = dy * swipeSensitivity
-
                 if (currentDirection == SwipeDirection.NONE) {
                     if (!gestureHelper.isTouchInInteractiveChild(this, ev.rawX, ev.rawY)) {
-                        if (!isEdgeTouch && gestureHelper.isHorizontalSwipe(dx, dy, swipeSensitivity)) {
-                            if (effectiveDx < 0) {
-                                currentDirection = SwipeDirection.LEFT_TO_SETTINGS
-                            } else {
-                                currentDirection = SwipeDirection.RIGHT_TO_HOTSPOT
+                        when {
+                            !isEdgeTouch && gestureHelper.isHorizontalSwipe(dx, dy, swipeSensitivity) -> {
+                                currentDirection = if (effectiveDx < 0) {
+                                    SwipeDirection.LEFT_TO_SETTINGS
+                                } else {
+                                    SwipeDirection.RIGHT_TO_HOTSPOT
+                                }
+                                dragStartX = ev.rawX
+                                parent?.requestDisallowInterceptTouchEvent(true)
+                                dualSwipeListener?.onSwipeStart(currentDirection)
                             }
-                            dragStartX = ev.rawX
-                            parent?.requestDisallowInterceptTouchEvent(true)
-                            dualSwipeListener?.onSwipeStart(currentDirection)
-                            if (currentDirection == SwipeDirection.LEFT_TO_SETTINGS) {
-                                swipeListener?.onSwipeStart()
+                            (dy > 0 && gestureHelper.isVerticalSwipe(dx, dy, swipeSensitivity)) -> {
+                                currentDirection = SwipeDirection.TOP_TO_STANDBY
+                                dragStartY = ev.rawY
+                                parent?.requestDisallowInterceptTouchEvent(true)
+                                dualSwipeListener?.onSwipeStart(currentDirection)
                             }
-                        } else if (dy > 0 && gestureHelper.isVerticalSwipe(dx, dy, swipeSensitivity)) {
-                            currentDirection = SwipeDirection.TOP_TO_STANDBY
-                            dragStartY = ev.rawY
-                            parent?.requestDisallowInterceptTouchEvent(true)
-                            dualSwipeListener?.onSwipeStart(currentDirection)
                         }
                     }
                 }
@@ -134,9 +125,7 @@ class DashboardLayout @JvmOverloads constructor(
 
         val screenWidth = width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
         val screenHeight = height.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-        var handled = false
-
-        when (ev.action) {
+        val handled = when (ev.action) {
             MotionEvent.ACTION_DOWN -> {
                 startX = ev.rawX
                 startY = ev.rawY
@@ -144,91 +133,103 @@ class DashboardLayout @JvmOverloads constructor(
                 dragStartY = ev.rawY
                 currentDirection = SwipeDirection.NONE
                 isEdgeTouch = isNearEdge(ev.rawX)
-                handled = true
+                true
             }
             MotionEvent.ACTION_MOVE -> {
                 val dx = ev.rawX - startX
                 val dy = ev.rawY - startY
                 val effectiveDx = dx * swipeSensitivity
-                val effectiveDy = dy * swipeSensitivity
-
                 if (currentDirection == SwipeDirection.NONE) {
                     if (!gestureHelper.isTouchInInteractiveChild(this, ev.rawX, ev.rawY)) {
-                        if (!isEdgeTouch && gestureHelper.isHorizontalSwipe(dx, dy, swipeSensitivity)) {
-                            if (effectiveDx < 0) {
-                                currentDirection = SwipeDirection.LEFT_TO_SETTINGS
-                            } else {
-                                currentDirection = SwipeDirection.RIGHT_TO_HOTSPOT
+                        when {
+                            !isEdgeTouch && gestureHelper.isHorizontalSwipe(dx, dy, swipeSensitivity) -> {
+                                currentDirection = if (effectiveDx < 0) {
+                                    SwipeDirection.LEFT_TO_SETTINGS
+                                } else {
+                                    SwipeDirection.RIGHT_TO_HOTSPOT
+                                }
+                                dragStartX = ev.rawX
+                                parent?.requestDisallowInterceptTouchEvent(true)
+                                dualSwipeListener?.onSwipeStart(currentDirection)
                             }
-                            dragStartX = ev.rawX
-                            parent?.requestDisallowInterceptTouchEvent(true)
-                            dualSwipeListener?.onSwipeStart(currentDirection)
-                            if (currentDirection == SwipeDirection.LEFT_TO_SETTINGS) {
-                                swipeListener?.onSwipeStart()
+                            dy > 0 && gestureHelper.isVerticalSwipe(dx, dy, swipeSensitivity) -> {
+                                currentDirection = SwipeDirection.TOP_TO_STANDBY
+                                dragStartY = ev.rawY
+                                parent?.requestDisallowInterceptTouchEvent(true)
+                                dualSwipeListener?.onSwipeStart(currentDirection)
                             }
-                        } else if (dy > 0 && gestureHelper.isVerticalSwipe(dx, dy, swipeSensitivity)) {
-                            currentDirection = SwipeDirection.TOP_TO_STANDBY
-                            dragStartY = ev.rawY
-                            parent?.requestDisallowInterceptTouchEvent(true)
-                            dualSwipeListener?.onSwipeStart(currentDirection)
                         }
                     }
                 }
 
-                if (currentDirection == SwipeDirection.LEFT_TO_SETTINGS) {
-                    val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
-                    val targetX = (screenWidth + dragDx).coerceIn(0f, screenWidth)
-                    dualSwipeListener?.onSwipeProgress(currentDirection, dragDx, targetX)
-                    swipeListener?.onSwipeProgress(dragDx, targetX)
-                    handled = true
-                } else if (currentDirection == SwipeDirection.RIGHT_TO_HOTSPOT) {
-                    val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
-                    val targetX = (-screenWidth + dragDx).coerceIn(-screenWidth, 0f)
-                    dualSwipeListener?.onSwipeProgress(currentDirection, dragDx, targetX)
-                    handled = true
-                } else if (currentDirection == SwipeDirection.TOP_TO_STANDBY) {
-                    val dragDy = (ev.rawY - dragStartY) * swipeSensitivity
-                    val targetY = (-screenHeight + dragDy).coerceIn(-screenHeight, 0f)
-                    dualSwipeListener?.onSwipeProgress(currentDirection, dragDy, targetY)
-                    handled = true
+                when (currentDirection) {
+                    SwipeDirection.LEFT_TO_SETTINGS -> {
+                        val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
+                        val targetX = (screenWidth + dragDx).coerceIn(0f, screenWidth)
+                        dualSwipeListener?.onSwipeProgress(currentDirection, dragDx, targetX)
+                        true
+                    }
+                    SwipeDirection.RIGHT_TO_HOTSPOT -> {
+                        val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
+                        val targetX = (-screenWidth + dragDx).coerceIn(-screenWidth, 0f)
+                        dualSwipeListener?.onSwipeProgress(currentDirection, dragDx, targetX)
+                        true
+                    }
+                    SwipeDirection.TOP_TO_STANDBY -> {
+                        val dragDy = (ev.rawY - dragStartY) * swipeSensitivity
+                        val targetY = (-screenHeight + dragDy).coerceIn(-screenHeight, 0f)
+                        dualSwipeListener?.onSwipeProgress(currentDirection, dragDy, targetY)
+                        true
+                    }
+                    SwipeDirection.NONE -> false
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (currentDirection != SwipeDirection.NONE) {
-                    val activity = context as? Activity
-                    val isMiniSquare = activity != null && FoldableAwareness.isMiniSquareMode(activity)
-                    val threshold = gestureHelper.getSwipeThreshold(context, isMiniSquare)
+                when {
+                    currentDirection != SwipeDirection.NONE -> {
+                        val activity = context as? Activity
+                        val isMiniSquare = activity != null && FoldableAwareness.isMiniSquareMode(activity)
+                        val threshold = gestureHelper.getSwipeThreshold(context, isMiniSquare)
 
-                    if (currentDirection == SwipeDirection.LEFT_TO_SETTINGS) {
-                        val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
-                        val xVelocity = gestureHelper.computeXVelocity(1000)
-                        val currentX = (screenWidth + dragDx).coerceIn(0f, screenWidth)
-                        val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingLeft(xVelocity)
-                        val shouldOpen = isFling || currentX < screenWidth * (1f - threshold)
-                        dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
-                        swipeListener?.onSwipeEnd(shouldOpen)
-                    } else if (currentDirection == SwipeDirection.RIGHT_TO_HOTSPOT) {
-                        val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
-                        val xVelocity = gestureHelper.computeXVelocity(1000)
-                        val currentX = (-screenWidth + dragDx).coerceIn(-screenWidth, 0f)
-                        val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingRight(xVelocity)
-                        val shouldOpen = isFling || currentX > -screenWidth * (1f - threshold)
-                        dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
-                    } else if (currentDirection == SwipeDirection.TOP_TO_STANDBY) {
-                        val dragDy = (ev.rawY - dragStartY) * swipeSensitivity
-                        val yVelocity = gestureHelper.computeYVelocity(1000)
-                        val currentY = (-screenHeight + dragDy).coerceIn(-screenHeight, 0f)
-                        val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingDown(yVelocity)
-                        val shouldOpen = isFling || currentY > -screenHeight * (1f - threshold)
-                        dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
+                        when (currentDirection) {
+                            SwipeDirection.LEFT_TO_SETTINGS -> {
+                                val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
+                                val xVelocity = gestureHelper.computeXVelocity(1000)
+                                val currentX = (screenWidth + dragDx).coerceIn(0f, screenWidth)
+                                val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingLeft(xVelocity)
+                                val shouldOpen = isFling || (currentX < (screenWidth * (1f - threshold)))
+                                dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
+                            }
+                            SwipeDirection.RIGHT_TO_HOTSPOT -> {
+                                val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
+                                val xVelocity = gestureHelper.computeXVelocity(1000)
+                                val currentX = (-screenWidth + dragDx).coerceIn(-screenWidth, 0f)
+                                val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingRight(xVelocity)
+                                val shouldOpen = isFling || (currentX > (-screenWidth * (1f - threshold)))
+                                dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
+                            }
+                            SwipeDirection.TOP_TO_STANDBY -> {
+                                val dragDy = (ev.rawY - dragStartY) * swipeSensitivity
+                                val yVelocity = gestureHelper.computeYVelocity(1000)
+                                val currentY = (-screenHeight + dragDy).coerceIn(-screenHeight, 0f)
+                                val isFling = ev.action == MotionEvent.ACTION_UP && gestureHelper.isFlingDown(yVelocity)
+                                val shouldOpen = isFling || (currentY > (-screenHeight * (1f - threshold)))
+                                dualSwipeListener?.onSwipeEnd(currentDirection, shouldOpen)
+                            }
+                            SwipeDirection.NONE -> Unit
+                        }
+
+                        currentDirection = SwipeDirection.NONE
+                        true
                     }
-
-                    currentDirection = SwipeDirection.NONE
-                    handled = true
-                } else if (ev.action == MotionEvent.ACTION_UP) {
-                    performClick()
+                    ev.action == MotionEvent.ACTION_UP -> {
+                        performClick()
+                        false
+                    }
+                    else -> false
                 }
             }
+            else -> false
         }
 
         if (ev.action == MotionEvent.ACTION_UP || ev.action == MotionEvent.ACTION_CANCEL) {
@@ -243,8 +244,4 @@ class DashboardLayout @JvmOverloads constructor(
         return true
     }
 
-    fun applyAsymmetricCorners(insets: androidx.core.view.WindowInsetsCompat) {
-        CornerAwareness.applyAsymmetricCorners(this, insets)
-        updateSystemGestureInsets(insets)
-    }
 }

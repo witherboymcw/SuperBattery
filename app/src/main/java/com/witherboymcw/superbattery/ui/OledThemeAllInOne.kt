@@ -1,5 +1,6 @@
 package com.witherboymcw.superbattery.ui
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
@@ -31,15 +32,13 @@ internal fun checkGuaranteedOledConditions(
     isWideColorGamut: Boolean,
     desiredMinLuminance: Float?,
     supportedHdrTypesCount: Int,
-    isAodSupported: Boolean
+    isAodSupported: Boolean,
 ): Boolean {
-    if (hasFingerprint && hasUdfps) {
-        return true
-    }
-    return isWideColorGamut &&
-            desiredMinLuminance == 0.0f &&
-            supportedHdrTypesCount >= 2 &&
-            isAodSupported
+    return (hasFingerprint && hasUdfps) ||
+            (isWideColorGamut &&
+                    (desiredMinLuminance == 0.0f) &&
+                    (supportedHdrTypesCount >= 2) &&
+                    isAodSupported)
 }
 
 /**
@@ -47,6 +46,7 @@ internal fun checkGuaranteedOledConditions(
  */
 object OledDetector {
     private const val TAG = "OledTheme"
+    @SuppressLint("DiscouragedApi")
     fun isGuaranteedOled(context: Context): Boolean {
         val hasFingerprint = context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
         val hasUdfps = context.packageManager.hasSystemFeature("android.hardware.fingerprint.under_display")
@@ -59,14 +59,14 @@ object OledDetector {
             (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay
                 ?: (context as? Activity)?.windowManager?.defaultDisplay
         }
-        val wide = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && display?.isWideColorGamut == true
-        val hdr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) display?.hdrCapabilities else null
+        val wide = display?.isWideColorGamut == true
         val doze = try {
             Settings.Secure.getInt(context.contentResolver, "doze_always_on", 0) != 0
         } catch (e: Exception) {
             Log.w(TAG, "Failed to read doze setting", e)
             false
         }
+        // Reading this framework bool is required for legacy Always-On display detection.
         val id = context.resources.getIdentifier("config_dozeAlwaysOn", "bool", "android")
         val configDoze = id != 0 && try {
             context.resources.getBoolean(id)
@@ -74,13 +74,16 @@ object OledDetector {
             Log.w(TAG, "Failed to read always-on display configuration", e)
             false
         }
+        val hdrCapabilities: Display.HdrCapabilities? = display?.hdrCapabilities
+        @Suppress("DEPRECATION")
+        val supportedHdrTypes: IntArray? = hdrCapabilities?.supportedHdrTypes
         return checkGuaranteedOledConditions(
             hasFingerprint,
             hasUdfps,
             wide,
-            hdr?.desiredMinLuminance,
-            hdr?.supportedHdrTypes?.size ?: 0,
-            doze || configDoze
+            hdrCapabilities?.desiredMinLuminance,
+            supportedHdrTypes?.size ?: 0,
+            (doze || configDoze),
         )
     }
 }
@@ -91,8 +94,6 @@ object OledDetector {
  * card view styling, and graph background theme application.
  */
 object OledThemeAllInOne {
-
-    const val KEY_ASSUME_OLED_DROPDOWN_OPEN = "key_assume_oled_dropdown_open"
 
     const val OPTION_NONE = "none"
     const val OPTION_OLED = "oled"
@@ -135,34 +136,40 @@ object OledThemeAllInOne {
         val isEffective = isEffectiveOled(activity)
 
         if (AppPreferences.isFirstLaunch(activity)) {
-            AppPreferences.setFirstLaunch(activity, false)
+            AppPreferences.setFirstLaunch(activity, isFirstLaunch = false)
             if (isEffective) {
                 AppPreferences.setAppTheme(activity, OPTION_OLED)
             }
         }
 
         val savedTheme = AppPreferences.getAppTheme(activity)
-        if (savedTheme == OPTION_OLED) {
-            activity.setTheme(R.style.Theme_SuperBattery_Oled)
-            if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_YES) {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-            }
-        } else if (savedTheme == "system" && isEffective) {
-            val isNight = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            if (isNight) {
+        when (savedTheme) {
+            OPTION_OLED -> {
                 activity.setTheme(R.style.Theme_SuperBattery_Oled)
+                if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_YES) {
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+                }
             }
-            if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+            "system" -> {
+                if (isEffective) {
+                    val isNight = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                    if (isNight) {
+                        activity.setTheme(R.style.Theme_SuperBattery_Oled)
+                    }
+                }
+                if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+                }
             }
-        } else {
-            val targetNightMode = when (savedTheme) {
-                "light" -> AppCompatDelegate.MODE_NIGHT_NO
-                "dark" -> AppCompatDelegate.MODE_NIGHT_YES
-                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            }
-            if (AppCompatDelegate.getDefaultNightMode() != targetNightMode) {
-                AppCompatDelegate.setDefaultNightMode(targetNightMode)
+            else -> {
+                val targetNightMode = when (savedTheme) {
+                    "light" -> AppCompatDelegate.MODE_NIGHT_NO
+                    "dark" -> AppCompatDelegate.MODE_NIGHT_YES
+                    else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                }
+                if (AppCompatDelegate.getDefaultNightMode() != targetNightMode) {
+                    AppCompatDelegate.setDefaultNightMode(targetNightMode)
+                }
             }
         }
     }
@@ -171,23 +178,18 @@ object OledThemeAllInOne {
      * Applies standard card theme styling (transparent background + stroke in OLED mode, solid surface + no stroke in standard mode).
      */
     fun applyCardTheme(card: MaterialCardView?, context: Context, isOled: Boolean = isOledThemeActive(context)) {
-        if (card == null) return
+        card ?: return
         val strokeWidthPx = (context.resources.displayMetrics.density * 1f).toInt()
         val defaultSurface = MaterialColors.getColor(
-            context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT
+            context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT,
         )
         val outlineColor = MaterialColors.getColor(
-            context, com.google.android.material.R.attr.colorOutline, Color.GRAY
+            context, com.google.android.material.R.attr.colorOutline, Color.GRAY,
         )
 
         card.strokeColor = outlineColor
-        if (isOled) {
-            card.setCardBackgroundColor(Color.TRANSPARENT)
-            card.strokeWidth = strokeWidthPx
-        } else {
-            card.setCardBackgroundColor(defaultSurface)
-            card.strokeWidth = 0
-        }
+        card.setCardBackgroundColor(if (isOled) Color.TRANSPARENT else defaultSurface)
+        card.strokeWidth = if (isOled) strokeWidthPx else 0
     }
 
     /**
@@ -201,9 +203,9 @@ object OledThemeAllInOne {
      * Applies solid background styling for back navigation cards.
      */
     fun applySolidCardTheme(card: MaterialCardView?, context: Context) {
-        if (card == null) return
+        card ?: return
         val defaultSurface = MaterialColors.getColor(
-            context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT
+            context, com.google.android.material.R.attr.colorSurface, Color.TRANSPARENT,
         )
         card.setCardBackgroundColor(defaultSurface)
         card.strokeWidth = 0
@@ -213,24 +215,31 @@ object OledThemeAllInOne {
      * Recursively applies card theme to all child MaterialCardView elements in a container.
      */
     fun applyThemeToAllCards(view: View?, context: Context, isOled: Boolean = isOledThemeActive(context)) {
-        if (view == null) return
-        if (view is MaterialCardView && view.id != R.id.card_settings_back && view.id != R.id.card_hotspot_back) {
-            applyCardTheme(view, context, isOled)
-        } else if (view is ViewGroup) {
-            for (i in 0 until view.childCount) {
-                applyThemeToAllCards(view.getChildAt(i), context, isOled)
+        when (view) {
+            null -> return
+            is MaterialCardView -> {
+                if (view.id != R.id.card_settings_back && view.id != R.id.card_hotspot_back) {
+                    applyCardTheme(view, context, isOled)
+                } else {
+                    applyThemeToChildren(view, context, isOled)
+                }
             }
+            is ViewGroup -> applyThemeToChildren(view, context, isOled)
+            else -> Unit
+        }
+    }
+
+    private fun applyThemeToChildren(view: ViewGroup, context: Context, isOled: Boolean) {
+        for (i in 0 until view.childCount) {
+            applyThemeToAllCards(view.getChildAt(i), context, isOled)
         }
     }
 
     /**
-     * Applies OLED background and plot background styling to history graphs.
+     * The view background covers the plot as well as the axes.
      */
-    fun applyGraphTheme(context: Context, vararg graphs: HistoryGraphView?, isOled: Boolean = isOledThemeActive(context)) {
+    fun applyGraphTheme(vararg graphs: HistoryGraphView?, isOled: Boolean) {
         val bg = if (isOled) Color.BLACK else Color.TRANSPARENT
-        graphs.forEach { graph ->
-            graph?.setBackgroundColor(bg)
-            graph?.setPlotBackgroundColor(bg)
-        }
+        graphs.forEach { graph -> graph?.setBackgroundColor(bg) }
     }
 }

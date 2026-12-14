@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.view.Surface
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.witherboymcw.superbattery.MainActivity
@@ -20,14 +21,14 @@ data class ChinPaddingValues(
     val left: Int,
     val top: Int,
     val right: Int,
-    val bottom: Int
+    val bottom: Int,
 )
 
 data class ChinPaddingResult(
     val dashboardPadding: ChinPaddingValues,
     val singleScrollViewPadding: ChinPaddingValues,
     val splitLeftScrollViewPadding: ChinPaddingValues,
-    val splitRightScrollViewPadding: ChinPaddingValues
+    val splitRightScrollViewPadding: ChinPaddingValues,
 )
 
 object ChinAwareness {
@@ -68,7 +69,7 @@ object ChinAwareness {
         isMiniSquare: Boolean = false,
         touchesTop: Boolean = true,
     ): ChinPaddingResult {
-        val isLight = savedTheme == "light" || (savedTheme == "system" && !isNight)
+        val isLight = (savedTheme == "light") || ((savedTheme == "system") && !isNight)
         val rawLevel = level.coerceIn(MIN_CHIN_LEVEL, MAX_CHIN_LEVEL)
         val effectiveLevel = if (isLight || isFoldable) 0 else rawLevel
         val reductionDp = effectiveLevel * (1f / 16f)
@@ -94,35 +95,35 @@ object ChinAwareness {
             left = dashboardLeftPx,
             top = dashboardTopPx,
             right = dashboardRightPx,
-            bottom = dashboardBottomPx
+            bottom = dashboardBottomPx,
         )
 
         val singleScrollViewPadding = ChinPaddingValues(
             left = if (rotation == Surface.ROTATION_270) reduced16Px else default16Px,
             top = if (rotation == Surface.ROTATION_180) reduced16Px else default16Px,
             right = if (rotation == Surface.ROTATION_90) reduced16Px else default16Px,
-            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px
+            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px,
         )
 
         val splitLeftScrollViewPadding = ChinPaddingValues(
             left = if (rotation == Surface.ROTATION_270) reduced16Px else default16Px,
             top = if (rotation == Surface.ROTATION_180) reduced12Px else default12Px,
             right = default8Px,
-            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px
+            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px,
         )
 
         val splitRightScrollViewPadding = ChinPaddingValues(
             left = default8Px,
             top = if (rotation == Surface.ROTATION_180) reduced12Px else default12Px,
             right = if (rotation == Surface.ROTATION_90) reduced16Px else default16Px,
-            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px
+            bottom = if (rotation == Surface.ROTATION_0) reduced24Px else default24Px,
         )
 
         return ChinPaddingResult(
             dashboardPadding = dashboardPadding,
             singleScrollViewPadding = singleScrollViewPadding,
             splitLeftScrollViewPadding = splitLeftScrollViewPadding,
-            splitRightScrollViewPadding = splitRightScrollViewPadding
+            splitRightScrollViewPadding = splitRightScrollViewPadding,
         )
     }
 
@@ -139,21 +140,22 @@ object ChinAwareness {
         val rawLevel = overrideLevel ?: activity.thickChinOverrideLevel ?: getThickChinLevel(activity)
 
         val rotation = activity.getDisplayRotationCompat()
-        val touches = if (isMiniSquare) CornerAwareness.checkWindowScreenTouches(activity) else CornerAwareness.WindowTouches()
+        val (touchesTopEdge, touchesLeftEdge, _, _) =
+            if (isMiniSquare) CornerAwareness.checkWindowScreenTouches(activity) else CornerAwareness.WindowTouches()
 
         val rootInsets = ViewCompat.getRootWindowInsets(activity.window.decorView)
         val isStatusBarVisible = rootInsets?.isVisible(WindowInsetsCompat.Type.statusBars()) ?: true
-        val shouldClockMorph = isMiniSquare && touches.touchesTopEdge && touches.touchesLeftEdge && isStatusBarVisible
+        val shouldClockMorph = isMiniSquare && touchesTopEdge && touchesLeftEdge && isStatusBarVisible
 
-        if (shouldClockMorph) {
-            activity.dashboardViews.tvHeaderClock?.visibility = View.GONE
-            activity.dashboardViews.tvHeaderSeconds?.visibility = View.VISIBLE
-        } else {
-            activity.dashboardViews.tvHeaderClock?.visibility = View.VISIBLE
-            activity.dashboardViews.tvHeaderSeconds?.visibility = View.GONE
-        }
+        activity.dashboardViews.tvHeaderClock?.visibility = if (shouldClockMorph) View.GONE else View.VISIBLE
+        activity.dashboardViews.tvHeaderSeconds?.visibility = if (shouldClockMorph) View.VISIBLE else View.GONE
 
-        val paddingResult = calculateChinPadding(
+        val (
+            dashboardPadding,
+            singleScrollViewPadding,
+            splitLeftScrollViewPadding,
+            splitRightScrollViewPadding,
+        ) = calculateChinPadding(
             density = density,
             rotation = rotation,
             level = rawLevel,
@@ -161,21 +163,27 @@ object ChinAwareness {
             savedTheme = savedTheme,
             isFoldable = isFoldable,
             isMiniSquare = isMiniSquare,
-            touchesTop = touches.touchesTop
+            touchesTop = touchesTopEdge,
         )
 
         // 1. Home Dashboard
-        activity.findViewById<View>(R.id.dashboard)?.let { dashboard ->
-            val p = paddingResult.dashboardPadding
-            dashboard.setPaddingRelative(p.left, p.top, p.right, p.bottom)
+        val dashboard: View? = activity.findViewById(R.id.dashboard)
+        dashboard?.let {
+            it.setPaddingRelative(
+                dashboardPadding.left,
+                dashboardPadding.top,
+                dashboardPadding.right,
+                dashboardPadding.bottom,
+            )
         }
 
         if (isMiniSquare) {
-            val metricCardsRow = activity.findViewById<View>(R.id.container_metric_cards)
-                ?: (activity.findViewById<View>(R.id.card_battery)?.parent as? View)
-            val lp = metricCardsRow?.layoutParams as? android.view.ViewGroup.MarginLayoutParams
+            val batteryCard: View? = activity.findViewById(R.id.card_battery)
+            val metricCardsRow: View? = activity.findViewById(R.id.container_metric_cards)
+                ?: (batteryCard?.parent as? View)
+            val lp = metricCardsRow?.layoutParams as? ViewGroup.MarginLayoutParams
             if (lp != null) {
-                val marginTopDp = if (touches.touchesTopEdge) -4f else 8f
+                val marginTopDp = if (touchesTopEdge) -4f else 8f
                 val targetMarginPx = (marginTopDp * density).roundToInt()
                 if (lp.topMargin != targetMarginPx) {
                     lp.topMargin = targetMarginPx
@@ -185,29 +193,41 @@ object ChinAwareness {
         }
 
         // 2. Settings Screen
-        val singleScrollView = activity.findViewById<View>(R.id.settings_scroll_view)
+        val singleScrollView: View? = activity.findViewById(R.id.settings_scroll_view)
         if (singleScrollView != null) {
-            val p = paddingResult.singleScrollViewPadding
-            singleScrollView.setPaddingRelative(p.left, p.top, p.right, p.bottom)
+            singleScrollView.setPaddingRelative(
+                singleScrollViewPadding.left,
+                singleScrollViewPadding.top,
+                singleScrollViewPadding.right,
+                singleScrollViewPadding.bottom,
+            )
         } else {
-            val scrollLeft = activity.findViewById<View>(R.id.settings_scroll_left)
-            val scrollRight = activity.findViewById<View>(R.id.settings_scroll_right)
-            val pLeft = paddingResult.splitLeftScrollViewPadding
-            val pRight = paddingResult.splitRightScrollViewPadding
-            scrollLeft?.setPaddingRelative(pLeft.left, pLeft.top, pLeft.right, pLeft.bottom)
-            scrollRight?.setPaddingRelative(pRight.left, pRight.top, pRight.right, pRight.bottom)
+            val scrollLeft: View? = activity.findViewById(R.id.settings_scroll_left)
+            val scrollRight: View? = activity.findViewById(R.id.settings_scroll_right)
+            scrollLeft?.setPaddingRelative(
+                splitLeftScrollViewPadding.left,
+                splitLeftScrollViewPadding.top,
+                splitLeftScrollViewPadding.right,
+                splitLeftScrollViewPadding.bottom,
+            )
+            scrollRight?.setPaddingRelative(
+                splitRightScrollViewPadding.left,
+                splitRightScrollViewPadding.top,
+                splitRightScrollViewPadding.right,
+                splitRightScrollViewPadding.bottom,
+            )
         }
 
         // 3. Hotspot Screen
-        val hotspotRecyclerView = activity.findViewById<View>(R.id.hotspot_recycler_view)
-        val scrollRight = activity.findViewById<View>(R.id.hotspot_scroll_right)
+        val hotspotRecyclerView: View? = activity.findViewById(R.id.hotspot_recycler_view)
+        val scrollRight: View? = activity.findViewById(R.id.hotspot_scroll_right)
         if (scrollRight != null) {
-            val pLeft = paddingResult.splitLeftScrollViewPadding
-            val pRight = paddingResult.splitRightScrollViewPadding
+            val pLeft = splitLeftScrollViewPadding
+            val pRight = splitRightScrollViewPadding
             hotspotRecyclerView?.setPaddingRelative(pLeft.left, pLeft.top, pLeft.right, pLeft.bottom)
             scrollRight.setPaddingRelative(pRight.left, pRight.top, pRight.right, pRight.bottom)
         } else {
-            val p = paddingResult.singleScrollViewPadding
+            val p = singleScrollViewPadding
             hotspotRecyclerView?.setPaddingRelative(p.left, p.top, p.right, p.bottom)
         }
     }
@@ -217,7 +237,8 @@ object ChinAwareness {
      */
     fun checkFoldableChinVisibility(activity: MainActivity) {
         if (FoldableAwareness.isFoldableDevice(activity)) {
-            activity.findViewById<View>(R.id.card_thick_chin)?.visibility = View.GONE
+            val card: View? = activity.findViewById(R.id.card_thick_chin)
+            card?.visibility = View.GONE
         }
     }
 }

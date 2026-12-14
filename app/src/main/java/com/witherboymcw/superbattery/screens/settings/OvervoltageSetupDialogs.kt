@@ -14,7 +14,7 @@ import com.witherboymcw.superbattery.settings.batteryTypeOptions
  */
 internal class OvervoltageSetupDialogs(
     private val activity: ComponentActivity,
-    private val onBatteryTypeSelected: (OptionSpec<String>) -> Unit
+    private val onBatteryTypeSelected: (OptionSpec<String>) -> Unit,
 ) {
     private var activeDialog: AlertDialog? = null
 
@@ -26,12 +26,13 @@ internal class OvervoltageSetupDialogs(
                 .setItems(labels) { dialog, index ->
                     dialog.dismiss()
                     val option = batteryTypeOptions[index]
-                    if (AppPreferences.isKnownBatteryType(option.value)) {
+                    val (_, value, _, _) = option
+                    if (AppPreferences.isKnownBatteryType(value)) {
                         onBatteryTypeSelected(option)
                     } else {
                         showModdedBatteryQuestion()
                     }
-                }
+                },
         )
     }
 
@@ -46,7 +47,7 @@ internal class OvervoltageSetupDialogs(
                 .setNegativeButton(R.string.overvoltage_setup_no) { dialog, _ ->
                     dialog.dismiss()
                     showStockBatteryInstructions()
-                }
+                },
         )
     }
 
@@ -59,7 +60,7 @@ internal class OvervoltageSetupDialogs(
                     dialog.dismiss()
                     showBatteryTypePicker()
                 }
-                .setNegativeButton(R.string.overvoltage_setup_ok, null)
+                .setNegativeButton(R.string.overvoltage_setup_ok, null),
         )
     }
 
@@ -72,7 +73,7 @@ internal class OvervoltageSetupDialogs(
                     dialog.dismiss()
                     showBatteryTypePicker()
                 }
-                .setNegativeButton(R.string.overvoltage_setup_ok, null)
+                .setNegativeButton(R.string.overvoltage_setup_ok, null),
         )
     }
 

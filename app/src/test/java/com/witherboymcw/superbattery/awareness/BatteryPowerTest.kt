@@ -1,9 +1,46 @@
 package com.witherboymcw.superbattery.awareness
 
+import kotlin.random.Random
 import org.junit.Test
 import org.junit.Assert.*
 
 class BatteryPowerTest {
+    @Test
+    fun rollingMinimumMatchesFullScanAcrossExpiryDuplicatesAndClockReset() {
+        val random = Random(42)
+        val history = ArrayDeque<Pair<Long, Int>>()
+        BatteryMath.resetForTesting()
+        try {
+            var time = 0L
+            repeat(4_000) { step ->
+                if (step == 2_000) {
+                    history.clear()
+                    time = 0L
+                }
+                time += random.nextLong(0, 500)
+                val reading = random.nextInt(3700, 3750)
+                history.addLast(time to reading)
+                while (history.first().first < time - 60_000L) history.removeFirst()
+                assertEquals(history.minOf { it.second }, BatteryMath.getLowestVoltageIn60sWindow(reading, time))
+            }
+        } finally {
+            BatteryMath.resetForTesting()
+        }
+    }
+
+    @Test
+    fun equalMinimaStayUntilTheLastOccurrenceIsOlderThanSixtySeconds() {
+        BatteryMath.resetForTesting()
+        try {
+            assertEquals(3500, BatteryMath.getLowestVoltageIn60sWindow(3500, 0))
+            assertEquals(3500, BatteryMath.getLowestVoltageIn60sWindow(3500, 50))
+            assertEquals(3500, BatteryMath.getLowestVoltageIn60sWindow(3700, 60_050))
+            assertEquals(3700, BatteryMath.getLowestVoltageIn60sWindow(3900, 60_051))
+        } finally {
+            BatteryMath.resetForTesting()
+        }
+    }
+
     @Test
     fun testBatteryPowerInfoLogic() {
         // 1. AOSP standard sign convention: negative rawCurrent (< 0) means charging into battery

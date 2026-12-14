@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_details_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingStart="10px"
+    android:paddingStart="10dp"
     android:paddingTop="8dp"
     android:paddingEnd="8dp"
     android:paddingBottom="8dp">
@@ -15,7 +16,8 @@
         android:layout_alignParentStart="true"
         android:layout_marginTop="2dp"
         android:gravity="start"
-        android:text="35°C"
+        android:text="@string/placeholder_dash"
+        tools:text="35°C"
         android:textColor="@color/metric_green"
         android:textSize="28sp"
         android:textStyle="bold" />
@@ -27,7 +29,8 @@
         android:layout_below="@id/appwidget_temperature"
         android:layout_alignParentStart="true"
         android:gravity="start"
-        android:text="Clients: 0"
+        android:text="@string/placeholder_dash"
+        tools:text="Clients: 0"
         android:textColor="@color/widget_subtitle"
         android:textSize="14sp" />
 </RelativeLayout>

@@ -1,6 +1,7 @@
 package com.witherboymcw.superbattery.screens.settings
 
 import android.content.Context
+import com.witherboymcw.superbattery.core.LocaleManager
 import com.witherboymcw.superbattery.utils.RamUnit
 import com.witherboymcw.superbattery.utils.TempUnit
 import com.witherboymcw.superbattery.utils.VoltageUnit
@@ -55,14 +56,11 @@ object SettingsHelper {
     fun formatWidgetTemperature(tempCelsius: Float, unit: TempUnit): String =
         unit.formatWidget(tempCelsius)
 
-    fun getSystemPrimaryLanguage(): String =
-        com.witherboymcw.superbattery.core.LocaleManager.getSystemPrimaryLanguage()
-
     fun getAppLocale(context: Context): Locale =
-        com.witherboymcw.superbattery.core.LocaleManager.getAppLocale(context)
+        LocaleManager.getAppLocale(context)
 
     fun getLocalizedContext(context: Context): Context =
-        com.witherboymcw.superbattery.core.LocaleManager.getLocalizedContext(context)
+        LocaleManager.getLocalizedContext(context)
 
     fun isUseSuperBatteryCounter(context: Context): Boolean =
         AppPreferences.isUseSuperBatteryCounter(context)

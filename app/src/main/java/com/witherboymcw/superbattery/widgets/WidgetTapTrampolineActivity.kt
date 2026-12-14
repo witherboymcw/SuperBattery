@@ -1,7 +1,6 @@
 package com.witherboymcw.superbattery.widgets
 
 import android.app.Activity
-import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
@@ -20,8 +19,7 @@ class WidgetTapTrampolineActivity : Activity() {
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)
 
-        val appWidgetManager = AppWidgetManager.getInstance(this)
-        BatteryWidget.updateAllWidgets(this, appWidgetManager)
+        BatteryWidget.updateAllWidgets(applicationContext)
         HotspotNotificationListener.refreshFromWidgetTap()
 
         val nowMs = SystemClock.elapsedRealtime()

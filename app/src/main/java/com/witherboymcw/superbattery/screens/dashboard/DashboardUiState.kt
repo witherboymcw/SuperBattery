@@ -47,5 +47,8 @@ data class DashboardUiState(
     // Metadata
     val sampleTime: Long = 0L,
     val batteryLevel: Int = -1,
-    val batteryScale: Int = -1
-)
+    val batteryScale: Int = -1,
+) {
+    val ramPercent: Int
+        get() = if (totalRamMb > 0) ((usedRamMb * 100) / totalRamMb).toInt().coerceIn(0, 100) else 0
+}
