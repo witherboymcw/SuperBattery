@@ -28,13 +28,15 @@ class HotspotNotificationParserTest {
             notificationTitle = "Tethering or Mobile Hotspot",
             notificationContent = "3 devices connected"
         )
-        assertEquals(HotspotState.OnConnected(3), result1)
+        val expectedState = HotspotState.OnConnected(3)
+        assertEquals(expectedState, result1)
 
         val result2 = HotspotNotificationParser.parseNotification(
             notificationTitle = "Personal Hotspot",
             notificationContent = "1 client connected"
         )
-        assertEquals(HotspotState.OnConnected(1), result2)
+        val expectedState2 = HotspotState.OnConnected(1)
+        assertEquals(expectedState2, result2)
     }
 
     @Test
@@ -72,20 +74,23 @@ class HotspotNotificationParserTest {
             notificationTitle = "Điểm truy cập cá nhân & chia sẻ mạng",
             notificationContent = "2 thiết bị đã kết nối"
         )
-        assertEquals(HotspotState.OnConnected(2), result1)
+        val expectedState = HotspotState.OnConnected(2)
+        assertEquals(expectedState, result1)
 
         val result2 = HotspotNotificationParser.parseNotification(
             notificationTitle = "Chia sẻ kết nối Internet (Hotspot)",
             notificationContent = "5 thiết bị kết nối"
         )
-        assertEquals(HotspotState.OnConnected(5), result2)
+        val expectedState2 = HotspotState.OnConnected(5)
+        assertEquals(expectedState2, result2)
 
         // Screenshot 2: 1 device connected via Wi-Fi sharing
         val resultImage2 = HotspotNotificationParser.parseNotification(
             notificationTitle = "1 thiết bị được kết nối qua Chia sẻ Wi-Fi.",
             notificationContent = "Nhấn để thiết lập."
         )
-        assertEquals(HotspotState.OnConnected(1), resultImage2)
+        val expectedState3 = HotspotState.OnConnected(1)
+        assertEquals(expectedState3, resultImage2)
     }
 
     @Test

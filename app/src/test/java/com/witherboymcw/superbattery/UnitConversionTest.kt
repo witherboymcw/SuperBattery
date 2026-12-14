@@ -86,7 +86,9 @@ class UnitConversionTest {
         // Volts Decimal Formatting in Vietnamese
         val viLocale = Locale.forLanguageTag("vi")
         val formattedVi = String.format(viLocale, "%.1f %s", 4.3f, VoltageUnit.V.symbol)
-        assertEquals("4,3 V", formattedVi)
+        val expectedFormattedVi = "4,3 V"
+        val actualFormattedVi = formattedVi
+        assertEquals(expectedFormattedVi, actualFormattedVi)
     }
 
     @Test

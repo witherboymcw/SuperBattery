@@ -20,7 +20,9 @@ class CornerAwarenessTest {
         val expectedDefaultRadiusPx = 12f * density
 
         val radiusWithNullInsets = CornerAwareness.calculateDynamicCornerRadius(null, density)
-        assertEquals(expectedDefaultRadiusPx, radiusWithNullInsets, 0.001f)
+        val expectedResult = expectedDefaultRadiusPx
+        val actualResult = radiusWithNullInsets
+        assertEquals(expectedResult, actualResult, 0.001f)
     }
 
     @Test
@@ -29,7 +31,9 @@ class CornerAwarenessTest {
         val insets = Mockito.mockConstruction(WindowInsetsCompat.Builder::class.java) { builder, _ ->
             whenever(builder.build()).thenReturn(WindowInsetsCompat(null))
         }.use { mock<WindowInsetsCompat>() }
-        assertEquals(24f, CornerAwareness.calculateDynamicCornerRadius(insets, 2f), 0.001f)
+        val expectedResult = 24f
+        val actualResult = CornerAwareness.calculateDynamicCornerRadius(insets, 2f)
+        assertEquals(expectedResult, actualResult, 0.001f)
         verifyNoInteractions(insets)
     }
 
@@ -124,7 +128,9 @@ class CornerAwarenessTest {
         val expectedDynamicRadiusPx = 100f - (CornerAwareness.CORNER_OFFSET_DP * density) // 100 - 32 = 68px
 
         val dynamicRadius = CornerAwareness.radiusForScreenCorner(100, density)
-        assertEquals(expectedDynamicRadiusPx, dynamicRadius, 0.001f)
+        val expectedResult = expectedDynamicRadiusPx
+        val actualResult = dynamicRadius
+        assertEquals(expectedResult, actualResult, 0.001f)
         assertEquals(defaultRadiusPx, CornerAwareness.radiusForScreenCorner(30, density), 0.001f)
 
         fun createMockCard(): MaterialCardView {

@@ -83,7 +83,9 @@ class DiscordBatteryWarningTest {
         for ((type, threshold) in thresholds) {
             for (charging in listOf(false, true)) {
                 fun reading(voltage: Int) = BatteryInfo(voltageMv = voltage, isCharging = charging)
-                assertEquals(threshold, DiscordBatteryWarning.overvoltageThresholdMv(type))
+                val expectedThreshold = threshold
+                val actualThreshold = DiscordBatteryWarning.overvoltageThresholdMv(type)
+                assertEquals(expectedThreshold, actualThreshold)
                 assertNull(DiscordBatteryWarning.classifyOvervoltaged(reading(threshold - 1), type))
                 assertEquals(DiscordBatteryWarning.OVERVOLTAGED,
                     DiscordBatteryWarning.classifyOvervoltaged(reading(threshold), type))
