@@ -1,36 +1,29 @@
-package com.witherboymcw.superbattery.utils
+package com.witherboymcw.superbattery.discord
 
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
-import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.monitors.BatteryInfo
-import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.settings.AppPreferences
-import com.witherboymcw.superbattery.source.BatteryMonitor
+import com.witherboymcw.superbattery.core.BatteryMonitor
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLConnection
-import kotlin.time.Duration.Companion.milliseconds
 
-object DiscordWebhookHelper {
-    private const val TAG = "DiscordWebhook"
-    private const val COOLDOWN_MS = 300_000L
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+internal class AlertScheduler(
+    private val scope: CoroutineScope,
+    private val readCredentials: (Context) -> DiscordCredentials?,
+) {
+    private companion object {
+        const val TAG = "DiscordWebhook"
+        const val COOLDOWN_MS = 300_000L
+    }
 
-    private data class Credentials(val webhookUrl: String, val userId: String, val deviceName: String)
     private data class Sample(val context: Context, val info: BatteryInfo)
 
     // One worker owns alert state, so concurrent widget and service updates cannot double-send.
@@ -58,7 +51,7 @@ object DiscordWebhookHelper {
 
         fun updateGroup(context: Context, newGroup: DiscordWarningGroup?) {
             if (group != newGroup) {
-                group?.let { DiscordAlertNotification.cancel(context, it) }
+                group?.let { AlertNotification.cancel(context, it) }
                 clearPending()
                 group = newGroup
             }
@@ -75,10 +68,8 @@ object DiscordWebhookHelper {
     private val chargeLane = AlertLane { DiscordBatteryWarning.hasChargeReading(it) }
     private val temperatureLane = AlertLane { DiscordBatteryWarning.hasTemperatureReading(it) }
     private val voltageLane = AlertLane { DiscordBatteryWarning.hasVoltageReading(it) }
-    private var lastCredentials: Credentials? = null
+    private var lastCredentials: DiscordCredentials? = null
     private val lastFailedAttempt = mutableMapOf<DiscordBatteryWarning, Long>()
-    private val testLock = Any()
-    private var testJob: Job? = null
 
     init {
         scope.launch {
@@ -94,19 +85,6 @@ object DiscordWebhookHelper {
         }
     }
 
-    fun isValidUserId(userId: String): Boolean {
-        val trimmed = userId.trim()
-        return trimmed.length in 1..20 && trimmed.all { it in '0'..'9' } && trimmed.any { it != '0' }
-    }
-
-    private fun credentials(context: Context): Credentials? {
-        val webhook = AppPreferences.getDiscordWebhookUrl(context).trim()
-        val userId = AppPreferences.getDiscordUserId(context).trim()
-        if (webhook.isBlank() || !isValidUserId(userId)) return null
-        val deviceName = AppPreferences.getDiscordDeviceName(context).trim()
-        return if (deviceName.isNotEmpty()) Credentials(webhook, userId, deviceName) else null
-    }
-
     fun onBatteryInfo(context: Context, info: BatteryInfo) {
         // Ignore incomplete or invalid observations rather than resetting the alert episode.
         if (!DiscordBatteryWarning.hasVoltageReading(info) && !DiscordBatteryWarning.hasTemperatureReading(info)) return
@@ -118,7 +96,7 @@ object DiscordWebhookHelper {
         val appContext = context.applicationContext
         scope.launch {
             try {
-                if (!DiscordScreenGate.canPost(appContext) || credentials(appContext) == null) return@launch
+                if (!DiscordScreenGate.canPost(appContext) || readCredentials(appContext) == null) return@launch
                 if (!AppPreferences.isDiscordNotifyLowBatteryEnabled(appContext) &&
                     !AppPreferences.isDiscordNotifyFullBatteryEnabled(appContext) &&
                     !AppPreferences.isDiscordNotifyOverheatedBatteryEnabled(appContext) &&
@@ -136,7 +114,7 @@ object DiscordWebhookHelper {
     }
 
     private suspend fun processBatteryInfo(context: Context, info: BatteryInfo) {
-        val credentials = credentials(context)
+        val credentials = readCredentials(context)
         if (credentials != lastCredentials) {
             chargeLane.reset(context)
             temperatureLane.reset(context)
@@ -185,7 +163,7 @@ object DiscordWebhookHelper {
     internal fun handlesLocalAlert(context: Context, info: BatteryInfo, warning: DiscordBatteryWarning): Boolean {
         if (!isAutomaticWarningEnabled(context, warning)) return false
         val current = classifyAutomaticWarning(context, info, warning.group)
-        return current == warning && credentials(context) != null
+        return current == warning && readCredentials(context) != null
     }
 
     private fun remainingCooldown(timestamp: Long, now: Long): Long =
@@ -226,7 +204,7 @@ object DiscordWebhookHelper {
     private suspend fun processWarning(
         context: Context,
         info: BatteryInfo,
-        credentials: Credentials,
+        credentials: DiscordCredentials,
         warning: DiscordBatteryWarning?,
         lane: AlertLane,
     ) {
@@ -249,7 +227,7 @@ object DiscordWebhookHelper {
             return
         }
 
-        val canNotify = DiscordAlertNotification.canPost(context)
+        val canNotify = AlertNotification.canPost(context)
         if (lane.escalation == null && canNotify) {
             // A recovered condition that quickly returns must not restart local
             // notification sequences on every noisy reading.
@@ -270,8 +248,8 @@ object DiscordWebhookHelper {
             }
             DiscordAlertEscalation.Action.LOCAL_NOTIFICATION -> {
                 lane.cancelRecheck()
-                val message = formatWarning(context, credentials, warning, info)
-                if (DiscordAlertNotification.post(context, warning.group, message)) {
+                val message = MessageFormatter.formatWarning(context, credentials.deviceName, warning, info)
+                if (AlertNotification.post(context, warning.group, message)) {
                     if (escalation.postedNotifications == 0) {
                         AppPreferences.setLastDiscordLocalSequenceTimestamp(
                             context, warning.name, System.currentTimeMillis(),
@@ -316,15 +294,16 @@ object DiscordWebhookHelper {
                 return
             }
             // Re-read the credentials after waiting, too.
-            if (this.credentials(context) != credentials) {
+            if (readCredentials(context) != credentials) {
                 onBatteryInfo(context, fresh)
                 return
             }
             fresh
         } else info
 
-        val message = formatWarning(context, credentials, warning, currentInfo)
-        val result = executeWebhook(context, credentials, composeMessage(credentials.userId, listOf(message)))
+        val message = MessageFormatter.formatWarning(context, credentials.deviceName, warning, currentInfo)
+        val content = MessageFormatter.composeMessage(credentials.userId, listOf(message))
+        val result = DiscordWebhookClient.send(context, credentials, content)
         if (result == WebhookResult.BLOCKED) {
             lane.deferredByScreen = true
             scheduleRecheck(context, lane, DiscordAlertEscalation.INTERVAL_MS)
@@ -332,8 +311,8 @@ object DiscordWebhookHelper {
         }
 
         lane.clearPending()
-        if (DiscordAlertNotification.canPost(context)) {
-            DiscordAlertNotification.post(context, warning.group, message)
+        if (AlertNotification.canPost(context)) {
+            AlertNotification.post(context, warning.group, message)
         }
         if (result == WebhookResult.SENT) {
             lane.tracker.markSent(warning)
@@ -343,166 +322,6 @@ object DiscordWebhookHelper {
             // Back off on real network errors, not screen-based deferrals.
             lastFailedAttempt[warning] = System.currentTimeMillis()
             scheduleRecheck(context, lane, COOLDOWN_MS)
-        }
-    }
-
-    enum class TestResult(val messageRes: Int) {
-        SENT(R.string.discord_test_sent),
-        MISSING_WEBHOOK(R.string.discord_webhook_required),
-        INVALID_USER_ID(R.string.discord_user_id_required),
-        MISSING_DEVICE_NAME(R.string.discord_device_name_required),
-        INVALID_BATTERY(R.string.discord_test_battery_unavailable),
-        FAILED(R.string.discord_test_failed)
-    }
-
-    fun configurationError(context: Context): TestResult? = when {
-        AppPreferences.getDiscordWebhookUrl(context).isBlank() -> TestResult.MISSING_WEBHOOK
-        !isValidUserId(AppPreferences.getDiscordUserId(context)) -> TestResult.INVALID_USER_ID
-        AppPreferences.getDiscordDeviceName(context).isBlank() -> TestResult.MISSING_DEVICE_NAME
-        else -> null
-    }
-
-    fun isTestMessagePending(): Boolean = synchronized(testLock) {
-        testJob?.isActive == true
-    }
-
-    /** Send at most one explicitly confirmed manual test at a time across Activity instances. */
-    fun requestTestMessage(context: Context, onResult: (TestResult) -> Unit): Boolean = synchronized(testLock) {
-        if (testJob?.isActive == true) return@synchronized false
-        val appContext = context.applicationContext
-        testJob = scope.launch {
-            val result = try {
-                sendTestMessage(appContext)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Test message failed: ${e.javaClass.simpleName}")
-                TestResult.FAILED
-            }
-            withContext(Dispatchers.Main) { onResult(result) }
-        }
-        true
-    }
-
-    /** A manually confirmed test is exempt from both automatic cooldowns and screen gating. */
-    private suspend fun sendTestMessage(context: Context): TestResult = withContext(Dispatchers.IO) {
-        configurationError(context)?.let { return@withContext it }
-        val credentials = credentials(context) ?: return@withContext TestResult.FAILED
-        val warnings = DiscordBatteryWarning.selected(
-            AppPreferences.isDiscordNotifyLowBatteryEnabled(context),
-            AppPreferences.isDiscordNotifyFullBatteryEnabled(context),
-            AppPreferences.isDiscordNotifyOverheatedBatteryEnabled(context),
-            AppPreferences.isDiscordNotifyOvervoltagedBatteryEnabled(context),
-        )
-        val info = try {
-            if (warnings.isEmpty()) BatteryInfo()
-            else BatteryMonitor().refreshBatteryInfo(context, bypassThrottle = true)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return@withContext TestResult.INVALID_BATTERY
-        }
-        if (warnings.any {
-                when (it.group) {
-                    DiscordWarningGroup.TEMPERATURE -> !DiscordBatteryWarning.hasTemperatureReading(info)
-                    DiscordWarningGroup.VOLTAGE -> !DiscordBatteryWarning.hasVoltageReading(info)
-                    else -> !DiscordBatteryWarning.hasChargeReading(info)
-                }
-            }) {
-            return@withContext TestResult.INVALID_BATTERY
-        }
-
-        val message = formatMessage(context, credentials, warnings, info)
-        val result = executeWebhook(context, credentials, message, manualTest = true)
-        if (result == WebhookResult.SENT) TestResult.SENT else TestResult.FAILED
-    }
-
-    private fun formatMessage(
-        context: Context,
-        credentials: Credentials,
-        warnings: List<DiscordBatteryWarning>,
-        info: BatteryInfo,
-    ): String {
-        return composeMessage(credentials.userId, warnings.map { formatWarning(context, credentials, it, info) })
-    }
-
-    private fun formatWarning(
-        context: Context,
-        credentials: Credentials,
-        warning: DiscordBatteryWarning,
-        info: BatteryInfo,
-    ): String {
-        val localized = SettingsHelper.getLocalizedContext(context)
-        return when (warning.group) {
-            DiscordWarningGroup.TEMPERATURE -> {
-                val temperature = SettingsHelper.formatDashboardTemperature(context, info.temperatureC)
-                localized.getString(warning.messageRes, credentials.deviceName, temperature)
-            }
-            DiscordWarningGroup.VOLTAGE ->
-                localized.getString(warning.messageRes, credentials.deviceName, info.voltageMv)
-            else -> localized.getString(warning.messageRes, credentials.deviceName, info.voltageMv, info.level)
-        }
-    }
-
-    internal fun composeMessage(userId: String, messages: List<String>): String =
-        (listOf("<@${userId.trim()}>") + messages).joinToString("\n")
-
-    private enum class WebhookResult { SENT, FAILED, BLOCKED }
-
-    private fun executeWebhook(
-        context: Context,
-        credentials: Credentials,
-        content: String,
-        manualTest: Boolean = false,
-    ): WebhookResult {
-        fun mayPost() = manualTest || DiscordScreenGate.canPost(context)
-
-        // Automatic requests remain gated at every network boundary.
-        if (!mayPost()) return WebhookResult.BLOCKED
-        var connection: HttpURLConnection? = null
-        var payloadStarted = false
-        return try {
-            val openedConnection: URLConnection = URL(credentials.webhookUrl).openConnection()
-            val httpConnection: HttpURLConnection = openedConnection as? HttpURLConnection
-                ?: return WebhookResult.FAILED
-            connection = httpConnection
-            connection.requestMethod = "POST"
-            connection.setRequestProperty("Content-Type", "application/json")
-            connection.connectTimeout = 10_000
-            connection.readTimeout = 10_000
-            connection.instanceFollowRedirects = false
-            connection.doOutput = true
-
-            val json = JSONObject().apply {
-                put("username", "Super Battery")
-                put("content", content)
-                put("allowed_mentions", JSONObject().apply {
-                    put("parse", JSONArray())
-                    put("users", JSONArray().put(credentials.userId))
-                },)
-            }
-
-            val payload = json.toString().toByteArray(Charsets.UTF_8)
-            connection.setFixedLengthStreamingMode(payload.size)
-            if (!mayPost()) return WebhookResult.BLOCKED
-            val output = connection.outputStream
-            // Network setup may have taken time, during which an interactive screen
-            // could have appeared. Do not transmit the message body in that case.
-            if (!mayPost()) return WebhookResult.BLOCKED
-            payloadStarted = true
-            output.use { it.write(payload) }
-            val responseCode = connection.responseCode
-            Log.d(TAG, "Discord webhook response: $responseCode")
-            if (responseCode in 200..299) WebhookResult.SENT else WebhookResult.FAILED
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Do not log exception messages: they can contain the secret webhook URL.
-            Log.w(TAG, "Discord webhook failed: ${e.javaClass.simpleName}")
-            if (!payloadStarted && !mayPost()) WebhookResult.BLOCKED
-            else WebhookResult.FAILED
-        } finally {
-            connection?.disconnect()
         }
     }
 }

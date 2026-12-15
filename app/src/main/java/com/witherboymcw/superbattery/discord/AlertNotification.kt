@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.utils
+package com.witherboymcw.superbattery.discord
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -20,7 +20,7 @@ import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.settings.Permissions
 
 /** Local alerts used by the Discord escalation workflow, separate from standalone warnings. */
-internal object DiscordAlertNotification {
+internal object AlertNotification {
     private const val CHANNEL_ID = "discord_battery_alerts"
     private const val TAG = "DiscordBatteryAlert"
 

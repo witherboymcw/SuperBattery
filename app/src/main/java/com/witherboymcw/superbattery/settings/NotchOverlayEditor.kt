@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.awareness
+package com.witherboymcw.superbattery.settings
 
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -25,8 +25,8 @@ import android.widget.SeekBar
 import android.widget.TextView
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.settings.AppPreferences
-import com.witherboymcw.superbattery.settings.Permissions
+import com.witherboymcw.superbattery.awareness.NotchAwareness
+import com.witherboymcw.superbattery.awareness.NotchGeometry
 import com.witherboymcw.superbattery.core.dp
 import com.witherboymcw.superbattery.core.getDisplayRotationCompat
 import kotlin.math.abs

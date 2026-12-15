@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.utils
+package com.witherboymcw.superbattery.discord
 
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -15,7 +15,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 
-internal class DiscordScreenTracker(
+internal class ScreenTracker(
     private val activity: Activity,
     private val isStandbyOpen: () -> Boolean,
 ) {
@@ -91,8 +91,8 @@ internal class DiscordScreenTracker(
     }
 
     fun showDiscordTestPrompt() {
-        if (DiscordWebhookHelper.isTestMessagePending()) return
-        val configError = DiscordWebhookHelper.configurationError(activity)
+        if (WebhookHelper.isTestMessagePending()) return
+        val configError = WebhookHelper.configurationError(activity)
         val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.discord_test_title)
 
@@ -106,7 +106,7 @@ internal class DiscordScreenTracker(
                     // Use the application context so a confirmed test can complete after this
                     // Activity is hidden, including when it is closed rather than paused.
                     val appContext = activity.applicationContext
-                    DiscordWebhookHelper.requestTestMessage(appContext) { result ->
+                    WebhookHelper.requestTestMessage(appContext) { result ->
                         Toast.makeText(
                             SettingsHelper.getLocalizedContext(appContext), result.messageRes, Toast.LENGTH_LONG,
                         ).show()
@@ -132,6 +132,6 @@ internal class DiscordScreenTracker(
     }
 
     private companion object {
-        const val TAG = "DiscordScreenTracker"
+        const val TAG = "ScreenTracker"
     }
 }

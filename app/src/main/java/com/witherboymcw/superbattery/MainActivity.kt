@@ -10,7 +10,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.witherboymcw.superbattery.awareness.ChinAwareness
-import com.witherboymcw.superbattery.awareness.NotchOverlayEditor
+import com.witherboymcw.superbattery.settings.NotchOverlayEditor
 import com.witherboymcw.superbattery.battery.BatteryMonitorService
 import com.witherboymcw.superbattery.core.LocaleManager
 import com.witherboymcw.superbattery.monitors.SystemMonitorManager
@@ -19,21 +19,21 @@ import com.witherboymcw.superbattery.screens.dashboard.DashboardSubScreenManager
 import com.witherboymcw.superbattery.screens.dashboard.DashboardTelemetryPoller
 import com.witherboymcw.superbattery.screens.dashboard.DashboardViewModel
 import com.witherboymcw.superbattery.screens.dashboard.DashboardViews
-import com.witherboymcw.superbattery.screens.dashboard.MiniSquareGraphController
+import com.witherboymcw.superbattery.ui.MiniSquareGraphController
 import com.witherboymcw.superbattery.screens.hotspot.HotspotViewController
 import com.witherboymcw.superbattery.screens.settings.SettingsViewController
 import com.witherboymcw.superbattery.screens.standby.StandbyViewController
 import com.witherboymcw.superbattery.settings.AppPreferences
-import com.witherboymcw.superbattery.ui.OledThemeAllInOne
-import com.witherboymcw.superbattery.ui.SettingsHost
+import com.witherboymcw.superbattery.awareness.OledThemeAllInOne
+import com.witherboymcw.superbattery.screens.settings.Host
 import com.witherboymcw.superbattery.ui.SystemBarController
-import com.witherboymcw.superbattery.utils.DiscordScreenTracker
+import com.witherboymcw.superbattery.discord.ScreenTracker
 import com.witherboymcw.superbattery.utils.InputMethodUtils
 import com.witherboymcw.superbattery.widgets.BatteryWidget
 import kotlinx.coroutines.flow.MutableStateFlow
 
-class MainActivity : AppCompatActivity(), SettingsHost {
-    // SettingsHost implementation
+class MainActivity : AppCompatActivity(), Host {
+    // Host implementation
     override fun <T : View> findView(id: Int): T? = findViewById(id)
     override val settingsActionButton: View? get() = dashboardViews.btnSettings
 
@@ -50,8 +50,8 @@ class MainActivity : AppCompatActivity(), SettingsHost {
         )
     }
     internal val systemBarController by lazy { SystemBarController(this) }
-    internal val discordScreenTracker by lazy {
-        DiscordScreenTracker(this) { standbyViewController.isOpen }
+    internal val screenTracker by lazy {
+        ScreenTracker(this) { standbyViewController.isOpen }
     }
 
     private val dashboardViewModel by lazy { ViewModelProvider(this)[DashboardViewModel::class.java] }
@@ -133,18 +133,18 @@ class MainActivity : AppCompatActivity(), SettingsHost {
     }
 
     override fun onStart() {
-        discordScreenTracker.onStart()
+        screenTracker.onStart()
         super.onStart()
     }
 
     override fun onStop() {
         super.onStop()
-        discordScreenTracker.onStop()
+        screenTracker.onStop()
     }
 
     override fun onResume() {
         super.onResume()
-        discordScreenTracker.onResume()
+        screenTracker.onResume()
         systemBarController.onResume()
         dashboardSubScreenManager.onResume()
     }
@@ -171,7 +171,7 @@ class MainActivity : AppCompatActivity(), SettingsHost {
     }
 
     override fun onDestroy() {
-        discordScreenTracker.onDestroy()
+        screenTracker.onDestroy()
         dashboardSubScreenManager.onDestroy()
         systemBarController.onDestroy()
         super.onDestroy()

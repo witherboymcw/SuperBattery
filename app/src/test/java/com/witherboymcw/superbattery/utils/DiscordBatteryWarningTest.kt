@@ -1,5 +1,8 @@
 package com.witherboymcw.superbattery.utils
 
+import com.witherboymcw.superbattery.discord.DiscordBatteryAlertTracker
+import com.witherboymcw.superbattery.discord.DiscordBatteryWarning
+import com.witherboymcw.superbattery.discord.WebhookHelper
 import com.witherboymcw.superbattery.monitors.BatteryInfo
 import com.witherboymcw.superbattery.settings.AppPreferences
 import org.junit.Assert.assertEquals
@@ -96,9 +99,11 @@ class DiscordBatteryWarningTest {
                 fun reading(voltage: Int) = BatteryInfo(voltageMv = voltage, isCharging = charging)
                 assertEquals(expectedThreshold, DiscordBatteryWarning.overvoltageThresholdMv(type))
                 assertNull(DiscordBatteryWarning.classifyOvervoltaged(reading(expectedThreshold - 1), type))
-                assertEquals(DiscordBatteryWarning.OVERVOLTAGED,
+                assertEquals(
+                    DiscordBatteryWarning.OVERVOLTAGED,
                     DiscordBatteryWarning.classifyOvervoltaged(reading(expectedThreshold), type))
-                assertEquals(DiscordBatteryWarning.OVERVOLTAGED,
+                assertEquals(
+                    DiscordBatteryWarning.OVERVOLTAGED,
                     DiscordBatteryWarning.classifyOvervoltaged(reading(expectedThreshold + 1), type))
             }
         }
@@ -115,10 +120,12 @@ class DiscordBatteryWarningTest {
     fun dualCellPackReadingsUseTwiceThePerCellThreshold() {
         val type = AppPreferences.BATTERY_TYPE_385V
         assertNull(DiscordBatteryWarning.classifyOvervoltaged(BatteryInfo(voltageMv = 8839), type, isDualCell = true))
-        assertEquals(DiscordBatteryWarning.OVERVOLTAGED,
+        assertEquals(
+            DiscordBatteryWarning.OVERVOLTAGED,
             DiscordBatteryWarning.classifyOvervoltaged(BatteryInfo(voltageMv = 8840), type, isDualCell = true))
         // Some dual-cell devices report one cell's voltage directly.
-        assertEquals(DiscordBatteryWarning.OVERVOLTAGED,
+        assertEquals(
+            DiscordBatteryWarning.OVERVOLTAGED,
             DiscordBatteryWarning.classifyOvervoltaged(BatteryInfo(voltageMv = 4420), type, isDualCell = true))
     }
 
@@ -143,9 +150,11 @@ class DiscordBatteryWarningTest {
     fun overheatingTriggersAt45DegreesRegardlessOfChargingState() {
         for (charging in listOf(false, true)) {
             assertNull(DiscordBatteryWarning.classifyOverheated(BatteryInfo(temperatureC = 44.9f, isCharging = charging)))
-            assertEquals(DiscordBatteryWarning.OVERHEATED,
+            assertEquals(
+                DiscordBatteryWarning.OVERHEATED,
                 DiscordBatteryWarning.classifyOverheated(BatteryInfo(temperatureC = 45f, isCharging = charging)))
-            assertEquals(DiscordBatteryWarning.OVERHEATED,
+            assertEquals(
+                DiscordBatteryWarning.OVERHEATED,
                 DiscordBatteryWarning.classifyOverheated(BatteryInfo(temperatureC = 50f, isCharging = charging)))
         }
         assertNull(DiscordBatteryWarning.classifyOverheated(BatteryInfo(temperatureC = Float.NaN)))
@@ -177,11 +186,11 @@ class DiscordBatteryWarningTest {
     @Test
     fun discordContentMentionsUserOnSeparateLine() {
         assertEquals("<@123456789>\nLow\nCritical\nNear full\nFilled",
-            DiscordWebhookHelper.composeMessage("123456789", listOf("Low", "Critical", "Near full", "Filled")))
-        assertEquals("<@123456789>", DiscordWebhookHelper.composeMessage("123456789", emptyList()))
-        assertTrue(DiscordWebhookHelper.isValidUserId("123456789"))
-        assertFalse(DiscordWebhookHelper.isValidUserId(""))
-        assertFalse(DiscordWebhookHelper.isValidUserId("username"))
-        assertFalse(DiscordWebhookHelper.isValidUserId("@everyone"))
+            WebhookHelper.composeMessage("123456789", listOf("Low", "Critical", "Near full", "Filled")))
+        assertEquals("<@123456789>", WebhookHelper.composeMessage("123456789", emptyList()))
+        assertTrue(WebhookHelper.isValidUserId("123456789"))
+        assertFalse(WebhookHelper.isValidUserId(""))
+        assertFalse(WebhookHelper.isValidUserId("username"))
+        assertFalse(WebhookHelper.isValidUserId("@everyone"))
     }
 }

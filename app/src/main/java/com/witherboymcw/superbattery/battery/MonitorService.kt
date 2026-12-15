@@ -12,8 +12,8 @@ import com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager
 import com.witherboymcw.superbattery.widgets.BatteryWidget
 import com.witherboymcw.superbattery.widgets.BackgroundWidgetUpdater
 import com.witherboymcw.superbattery.settings.AppPreferences
-import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
-import com.witherboymcw.superbattery.utils.DiscordBatteryWarning
+import com.witherboymcw.superbattery.discord.WebhookHelper
+import com.witherboymcw.superbattery.discord.DiscordBatteryWarning
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,11 +51,11 @@ class BatteryMonitorService : Service() {
     private fun handleReading(info: BatteryInfo) {
         val app = applicationContext
         if (!AppPreferences.isRootOverrideSystemBatteryEnabled(app)) {
-            DiscordWebhookHelper.onBatteryInfo(app, info)
+            WebhookHelper.onBatteryInfo(app, info)
         }
         when {
             info.voltageMv in 1..LOW_VOLTAGE_MV && !info.isCharging -> {
-                if (DiscordWebhookHelper.handlesLocalAlert(app, info, DiscordBatteryWarning.CRITICAL)) {
+                if (WebhookHelper.handlesLocalAlert(app, info, DiscordBatteryWarning.CRITICAL)) {
                     LowVoltageNotification.suppressForDiscord(app)
                 } else {
                     LowVoltageNotification.send(app, info.voltageMv)

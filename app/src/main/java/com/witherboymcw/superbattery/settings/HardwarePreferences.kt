@@ -9,7 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.BatteryMath
-import com.witherboymcw.superbattery.source.BatteryMonitor
+import com.witherboymcw.superbattery.core.BatteryMonitor
 import com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager
 import com.witherboymcw.superbattery.cards.CheckboxItemSpec
 import com.witherboymcw.superbattery.cards.SimpleCheckboxCard

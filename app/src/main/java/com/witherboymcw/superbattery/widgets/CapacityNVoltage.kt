@@ -9,8 +9,8 @@ import android.widget.RemoteViews
 import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.monitors.DeviceConnectionCounter
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
-import com.witherboymcw.superbattery.utils.DiscordBatteryWarning
+import com.witherboymcw.superbattery.discord.WebhookHelper
+import com.witherboymcw.superbattery.discord.DiscordBatteryWarning
 import com.witherboymcw.superbattery.monitors.BatteryInfo
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 
@@ -51,7 +51,7 @@ class BatteryDetailsWidget : AppWidgetProvider() {
                 BatteryWidget.updateCriticalEvent(
                     context,
                     "temperature",
-                    tempCelsius >= 45f && !DiscordWebhookHelper.handlesLocalAlert(
+                    tempCelsius >= 45f && !WebhookHelper.handlesLocalAlert(
                         context, batteryInfo, DiscordBatteryWarning.OVERHEATED,
                     ),
                     localizedContext.getString(R.string.critical_temperature_title),

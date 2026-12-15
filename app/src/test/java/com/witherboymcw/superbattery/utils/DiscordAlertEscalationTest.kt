@@ -1,8 +1,9 @@
 package com.witherboymcw.superbattery.utils
 
+import com.witherboymcw.superbattery.discord.DiscordAlertEscalation
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.witherboymcw.superbattery.utils.DiscordAlertEscalation.Action
+import com.witherboymcw.superbattery.discord.DiscordAlertEscalation.Action
 
 class DiscordAlertEscalationTest {
     @Test

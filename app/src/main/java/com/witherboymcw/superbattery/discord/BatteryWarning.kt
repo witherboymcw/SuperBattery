@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.utils
+package com.witherboymcw.superbattery.discord
 
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.monitors.BatteryInfo

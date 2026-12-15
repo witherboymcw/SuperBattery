@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.BatteryManager
+import com.witherboymcw.superbattery.core.BatteryMonitor
 import com.witherboymcw.superbattery.settings.AppPreferences
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -48,9 +49,10 @@ class BatteryMonitorTest {
         whenever(intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)).thenReturn(4084)
         val readings = ArrayDeque(listOf("4058000", "4082000", "invalid"))
         var probes = 0
-        val monitor = BatteryMonitor(folder.root.resolve("unreadable"), checkRoot = { probes++; true }) {
-            readings.removeFirst()
-        }
+        val monitor =
+            BatteryMonitor(folder.root.resolve("unreadable"), checkRoot = { probes++; true }) {
+                readings.removeFirst()
+            }
         val first = monitor.getDashboardBatteryInfo(context, intent)
         assertEquals(4058, first.voltageMv)
         assertEquals(58, first.level)
@@ -67,9 +69,10 @@ class BatteryMonitorTest {
         whenever(context.getSharedPreferences(any(), any())).thenReturn(prefs)
         val intent = mock<Intent>()
         var probes = 0
-        val monitor = BatteryMonitor(folder.root.resolve("missing"), checkRoot = { probes++; false }) {
-            error("Root voltage read after denial")
-        }
+        val monitor =
+            BatteryMonitor(folder.root.resolve("missing"), checkRoot = { probes++; false }) {
+                error("Root voltage read after denial")
+            }
         for (mv in listOf(4084, 4058, 4082)) {
             whenever(intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)).thenReturn(mv)
             assertEquals(mv, monitor.getDashboardBatteryInfo(context, intent).voltageMv)

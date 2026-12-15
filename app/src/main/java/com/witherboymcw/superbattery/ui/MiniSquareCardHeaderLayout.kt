@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.screens.dashboard
+package com.witherboymcw.superbattery.ui
 
 import android.content.Context
 import android.util.AttributeSet

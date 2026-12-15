@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.utils
+package com.witherboymcw.superbattery.discord
 
 import android.content.Context
 import android.os.PowerManager
@@ -36,7 +36,7 @@ internal object DiscordScreenGate {
 
     private fun signalChange(context: Context) {
         if (canPost(context)) {
-            DiscordWebhookHelper.onScreenAvailable(context)
+            WebhookHelper.onScreenAvailable(context)
         }
     }
 

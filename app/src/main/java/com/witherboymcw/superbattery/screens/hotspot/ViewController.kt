@@ -21,7 +21,7 @@ import com.witherboymcw.superbattery.awareness.NotchAwareFrameLayout
 import com.witherboymcw.superbattery.awareness.NotchAwareness
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
-import com.witherboymcw.superbattery.ui.OledThemeAllInOne
+import com.witherboymcw.superbattery.awareness.OledThemeAllInOne
 import com.witherboymcw.superbattery.utils.Formatters
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers

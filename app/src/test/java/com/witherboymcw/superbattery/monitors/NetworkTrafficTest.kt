@@ -2,7 +2,7 @@ package com.witherboymcw.superbattery.monitors
 
 import android.net.TrafficStats
 import android.os.SystemClock
-import com.witherboymcw.superbattery.source.NetworkTraffic
+import com.witherboymcw.superbattery.core.NetworkTraffic
 import org.junit.Test
 import org.junit.Assert.*
 import org.mockito.kotlin.*

@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.source
+package com.witherboymcw.superbattery.core
 
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager

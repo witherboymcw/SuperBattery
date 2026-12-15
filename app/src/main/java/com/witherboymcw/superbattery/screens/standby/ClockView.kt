@@ -17,7 +17,7 @@ import java.util.Calendar
 import kotlin.math.cos
 import kotlin.math.sin
 
-class StandbyClockView @JvmOverloads constructor(
+class ClockView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,

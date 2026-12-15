@@ -1,5 +1,6 @@
 package com.witherboymcw.superbattery.screens.dashboard
 
+import com.witherboymcw.superbattery.ui.MiniSquareCardHeaderLayout
 import org.junit.Test
 import org.junit.Assert.*
 

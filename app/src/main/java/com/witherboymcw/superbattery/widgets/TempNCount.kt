@@ -12,12 +12,12 @@ import com.witherboymcw.superbattery.core.CriticalEventNotification
 import com.witherboymcw.superbattery.MainActivity
 import com.witherboymcw.superbattery.R
 import com.witherboymcw.superbattery.awareness.BatteryMath
-import com.witherboymcw.superbattery.source.BatteryMonitor
+import com.witherboymcw.superbattery.core.BatteryMonitor
 import com.witherboymcw.superbattery.monitors.RootBatteryOverrideManager
 import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
-import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
-import com.witherboymcw.superbattery.utils.DiscordBatteryWarning
+import com.witherboymcw.superbattery.discord.WebhookHelper
+import com.witherboymcw.superbattery.discord.DiscordBatteryWarning
 import kotlinx.coroutines.Job
 
 class BatteryWidget : AppWidgetProvider() {
@@ -121,7 +121,7 @@ class BatteryWidget : AppWidgetProvider() {
         private suspend fun refreshAllWidgets(context: Context) {
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val batteryInfo = monitor.refreshBatteryInfo(context)
-            DiscordWebhookHelper.onBatteryInfo(context, batteryInfo)
+            WebhookHelper.onBatteryInfo(context, batteryInfo)
             val smoothedVoltageMv = batteryInfo.voltageMv
             val percent = batteryInfo.level
 
@@ -131,7 +131,7 @@ class BatteryWidget : AppWidgetProvider() {
                 updateCriticalEvent(
                     context,
                     "battery_percent",
-                    isCritical && !DiscordWebhookHelper.handlesLocalAlert(
+                    isCritical && !WebhookHelper.handlesLocalAlert(
                         context, batteryInfo, DiscordBatteryWarning.CRITICAL,
                     ),
                     localizedContext.getString(R.string.critical_percent_title),

@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.utils
+package com.witherboymcw.superbattery.discord
 
 /** The local notification stage for one continuous warning episode. */
 internal class DiscordAlertEscalation {

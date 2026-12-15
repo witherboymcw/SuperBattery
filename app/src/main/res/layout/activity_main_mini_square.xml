@@ -49,7 +49,7 @@
                     app:strokeColor="?attr/colorOutline"
                     app:strokeWidth="0dp">
 
-                    <com.witherboymcw.superbattery.screens.dashboard.MiniSquareCardHeaderLayout
+                    <com.witherboymcw.superbattery.ui.MiniSquareCardHeaderLayout
                         android:id="@+id/summary_header_voltage"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -96,7 +96,7 @@
                             android:textColor="?android:attr/textColorPrimary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
-                    </com.witherboymcw.superbattery.screens.dashboard.MiniSquareCardHeaderLayout>
+                    </com.witherboymcw.superbattery.ui.MiniSquareCardHeaderLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Thẻ 2: RAM -->
@@ -114,7 +114,7 @@
                     app:strokeColor="?attr/colorOutline"
                     app:strokeWidth="0dp">
 
-                    <com.witherboymcw.superbattery.screens.dashboard.MiniSquareCardHeaderLayout
+                    <com.witherboymcw.superbattery.ui.MiniSquareCardHeaderLayout
                         android:id="@+id/summary_header_ram"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -160,7 +160,7 @@
                             android:textColor="?android:attr/textColorPrimary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
-                    </com.witherboymcw.superbattery.screens.dashboard.MiniSquareCardHeaderLayout>
+                    </com.witherboymcw.superbattery.ui.MiniSquareCardHeaderLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Thẻ 3: Nhiệt độ (ở đáy cột trái -> nhận touchesBottomLeft) -->
@@ -178,7 +178,7 @@
                     app:strokeColor="?attr/colorOutline"
                     app:strokeWidth="0dp">
 
-                    <com.witherboymcw.superbattery.screens.dashboard.MiniSquareCardHeaderLayout
+                    <com.witherboymcw.superbattery.ui.MiniSquareCardHeaderLayout
                         android:id="@+id/summary_header_temperature"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -224,7 +224,7 @@
                             android:textColor="?android:attr/textColorPrimary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
-                    </com.witherboymcw.superbattery.screens.dashboard.MiniSquareCardHeaderLayout>
+                    </com.witherboymcw.superbattery.ui.MiniSquareCardHeaderLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 

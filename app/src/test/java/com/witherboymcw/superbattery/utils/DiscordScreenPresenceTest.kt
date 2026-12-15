@@ -1,6 +1,7 @@
 package com.witherboymcw.superbattery.utils
 
-import com.witherboymcw.superbattery.utils.DiscordScreenPresence.Screen
+import com.witherboymcw.superbattery.discord.DiscordScreenPresence
+import com.witherboymcw.superbattery.discord.DiscordScreenPresence.Screen
 import org.junit.Assert.*
 import org.junit.Test
 

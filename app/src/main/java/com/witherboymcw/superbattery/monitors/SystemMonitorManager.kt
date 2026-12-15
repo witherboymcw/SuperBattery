@@ -12,11 +12,11 @@ import android.util.Log
 import androidx.annotation.MainThread
 import androidx.core.content.ContextCompat
 import com.witherboymcw.superbattery.settings.AppPreferences
-import com.witherboymcw.superbattery.source.AudioRinger
-import com.witherboymcw.superbattery.source.BatteryMonitor
-import com.witherboymcw.superbattery.source.ConnectivityMonitor
-import com.witherboymcw.superbattery.source.NetworkTraffic
-import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
+import com.witherboymcw.superbattery.core.AudioRinger
+import com.witherboymcw.superbattery.core.BatteryMonitor
+import com.witherboymcw.superbattery.core.ConnectivityMonitor
+import com.witherboymcw.superbattery.core.NetworkTraffic
+import com.witherboymcw.superbattery.discord.WebhookHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +37,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * SystemMonitorManager is an independent coordinator responsible for orchestrating dedicated
- * source modules ([com.witherboymcw.superbattery.source.BatteryMonitor], [com.witherboymcw.superbattery.source.NetworkTraffic], [com.witherboymcw.superbattery.source.ConnectivityMonitor], [com.witherboymcw.superbattery.source.AudioRinger])
+ * source modules ([BatteryMonitor], [NetworkTraffic], [ConnectivityMonitor], [AudioRinger])
  * and exposing reactive Kotlin StateFlows for UI state collection without memory leaks.
  */
 class SystemMonitorManager(context: Context) {
@@ -120,7 +120,7 @@ class SystemMonitorManager(context: Context) {
                         if (useRoot) batterySource.refreshBatteryInfo(appContext, intent)
                         else batterySource.getBatteryInfo(appContext, intent)
                     }
-                    if (useRoot) DiscordWebhookHelper.onBatteryInfo(appContext, info)
+                    if (useRoot) WebhookHelper.onBatteryInfo(appContext, info)
                     _batteryInfoState.value = info
                 } catch (cancelled: CancellationException) {
                     throw cancelled

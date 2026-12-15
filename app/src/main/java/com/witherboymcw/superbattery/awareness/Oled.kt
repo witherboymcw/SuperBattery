@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.ui
+package com.witherboymcw.superbattery.awareness
 
 import android.annotation.SuppressLint
 import android.app.Activity

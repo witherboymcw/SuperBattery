@@ -31,12 +31,11 @@ import com.witherboymcw.superbattery.settings.SettingsCardLayouts
 import com.witherboymcw.superbattery.settings.ThickChin
 import com.witherboymcw.superbattery.ui.DrawerScreen
 import com.witherboymcw.superbattery.ui.Motion
-import com.witherboymcw.superbattery.ui.OledThemeAllInOne
+import com.witherboymcw.superbattery.awareness.OledThemeAllInOne
 import com.witherboymcw.superbattery.cards.OptionItem
 import com.witherboymcw.superbattery.cards.OptionCardHeader
-import com.witherboymcw.superbattery.ui.SettingsHost
 import com.witherboymcw.superbattery.cards.SimpleOptionCard
-import com.witherboymcw.superbattery.utils.DiscordWebhookHelper
+import com.witherboymcw.superbattery.discord.WebhookHelper
 import kotlin.math.abs
 
 internal class SettingsViewController : DrawerScreen(
@@ -110,7 +109,7 @@ internal class SettingsViewController : DrawerScreen(
                 swipeContainer.translationX = translation
                 val widthVal = swipeContainer.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                 val progress = (1f - (translation / widthVal)).coerceIn(0f, 1f)
-                val settingsBtn = (activity as? SettingsHost)?.settingsActionButton ?: mainActivity?.dashboardViews?.btnSettings
+                val settingsBtn = (activity as? Host)?.settingsActionButton ?: mainActivity?.dashboardViews?.btnSettings
                 settingsBtn?.rotation = progress * 90f
             }
 
@@ -130,7 +129,7 @@ internal class SettingsViewController : DrawerScreen(
                         .setInterpolator(Motion.interpolator)
                         .withLayer()
                         .start()
-                    val settingsBtn = (activity as? SettingsHost)?.settingsActionButton ?: mainActivity?.dashboardViews?.btnSettings
+                    val settingsBtn = (activity as? Host)?.settingsActionButton ?: mainActivity?.dashboardViews?.btnSettings
                     settingsBtn?.animate()?.cancel()
                     settingsBtn?.animate()
                         ?.rotation(90f)
@@ -186,7 +185,7 @@ internal class SettingsViewController : DrawerScreen(
                     initialValue = AppPreferences.getDiscordUserId(activity),
                     isSecret = false,
                     validationError = { value ->
-                        if (DiscordWebhookHelper.isValidUserId(value)) null
+                        if (WebhookHelper.isValidUserId(value)) null
                         else activity.getString(R.string.discord_user_id_required)
                     },
                 ),

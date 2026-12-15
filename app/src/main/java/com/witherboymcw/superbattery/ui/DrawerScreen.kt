@@ -5,6 +5,7 @@ import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.IdRes
+import com.witherboymcw.superbattery.screens.settings.Host
 import kotlin.math.abs
 
 /**
@@ -12,7 +13,7 @@ import kotlin.math.abs
  *
  * Uses [ComponentActivity] instead of the concrete MainActivity to remove the
  * upward dependency on the root package. For action-button animation the host
- * Activity must implement [SettingsHost]; if it does not, button animations are
+ * Activity must implement [com.witherboymcw.superbattery.screens.settings.Host]; if it does not, button animations are
  * silently skipped.
  */
 open class DrawerScreen(
@@ -226,7 +227,7 @@ open class DrawerScreen(
     private fun resolveActionButton(activity: ComponentActivity): View? {
         actionButtonId ?: return null
         return activity.findViewById(actionButtonId)
-            ?: (activity as? SettingsHost)?.settingsActionButton
+            ?: (activity as? Host)?.settingsActionButton
     }
 
     private fun animateActionButtonOnOpen(activity: ComponentActivity, duration: Long = 280L) {

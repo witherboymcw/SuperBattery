@@ -7,7 +7,7 @@ import android.os.SystemClock
 import com.witherboymcw.superbattery.core.MetricColors
 import com.witherboymcw.superbattery.monitors.BatteryInfo
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
-import com.witherboymcw.superbattery.source.BatteryMonitor
+import com.witherboymcw.superbattery.core.BatteryMonitor
 import java.util.ArrayDeque
 import kotlin.math.abs
 

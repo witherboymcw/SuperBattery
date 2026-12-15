@@ -1,4 +1,4 @@
-package com.witherboymcw.superbattery.screens.dashboard
+package com.witherboymcw.superbattery.ui
 
 import android.app.Activity
 import android.graphics.Color
@@ -6,8 +6,8 @@ import androidx.core.view.isVisible
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.witherboymcw.superbattery.R
-import com.witherboymcw.superbattery.ui.MetricGraphBinder
-import com.witherboymcw.superbattery.ui.OledThemeAllInOne
+import com.witherboymcw.superbattery.awareness.OledThemeAllInOne
+import com.witherboymcw.superbattery.screens.dashboard.DashboardViews
 
 class MiniSquareGraphController(
     private val activity: Activity,
