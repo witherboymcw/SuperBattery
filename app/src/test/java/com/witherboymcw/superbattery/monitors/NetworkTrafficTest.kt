@@ -56,4 +56,65 @@ class NetworkTrafficTest {
             }
         }
     }
+
+    @Test
+    fun testRxAndTxRatesAreNotAggregatedOrCrossContaminated() {
+        Mockito.mockStatic(SystemClock::class.java).use { systemClockMock ->
+            Mockito.mockStatic(TrafficStats::class.java).use { trafficStatsMock ->
+                systemClockMock.`when`<Long> { SystemClock.elapsedRealtime() }.thenReturn(1000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalRxBytes() }.thenReturn(1000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalTxBytes() }.thenReturn(500L)
+
+                val source = NetworkTraffic()
+                source.updateNetworkSpeed() // Initial sample
+
+                // Sample 2 at 2000L (1 second later): RX increases by 5000 bytes, TX remains unchanged
+                systemClockMock.`when`<Long> { SystemClock.elapsedRealtime() }.thenReturn(2000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalRxBytes() }.thenReturn(6000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalTxBytes() }.thenReturn(500L)
+
+                val speed2 = source.updateNetworkSpeed()
+                assertEquals(5000L, speed2.rxRate)
+                assertEquals(0L, speed2.txRate) // Ensure txRate is 0L, not cross-contaminated with rxRate (5000L)
+
+                // Sample 3 at 3000L: RX remains unchanged, TX increases by 3000 bytes
+                systemClockMock.`when`<Long> { SystemClock.elapsedRealtime() }.thenReturn(3000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalRxBytes() }.thenReturn(6000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalTxBytes() }.thenReturn(3500L)
+
+                val speed3 = source.updateNetworkSpeed()
+                assertEquals(5000L, speed3.rxRate) // Last non-zero Rx rate preserved
+                assertEquals(3000L, speed3.txRate) // Tx rate calculated independently
+            }
+        }
+    }
+
+    @Test
+    fun testResetNetworkStatsClearsCachedRates() {
+        Mockito.mockStatic(SystemClock::class.java).use { systemClockMock ->
+            Mockito.mockStatic(TrafficStats::class.java).use { trafficStatsMock ->
+                systemClockMock.`when`<Long> { SystemClock.elapsedRealtime() }.thenReturn(1000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalRxBytes() }.thenReturn(1000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalTxBytes() }.thenReturn(500L)
+
+                val source = NetworkTraffic()
+                source.updateNetworkSpeed()
+
+                systemClockMock.`when`<Long> { SystemClock.elapsedRealtime() }.thenReturn(2000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalRxBytes() }.thenReturn(6000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalTxBytes() }.thenReturn(500L)
+                source.updateNetworkSpeed()
+
+                source.resetNetworkStats()
+
+                systemClockMock.`when`<Long> { SystemClock.elapsedRealtime() }.thenReturn(3000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalRxBytes() }.thenReturn(6000L)
+                trafficStatsMock.`when`<Long> { TrafficStats.getTotalTxBytes() }.thenReturn(500L)
+
+                val resetSpeed = source.updateNetworkSpeed()
+                assertEquals(0L, resetSpeed.rxRate)
+                assertEquals(0L, resetSpeed.txRate)
+            }
+        }
+    }
 }
