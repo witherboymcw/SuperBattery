@@ -5,9 +5,11 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.BatteryManager
 import com.witherboymcw.superbattery.core.BatteryMonitor
+import com.witherboymcw.superbattery.monitors.SysfsBatteryData
 import com.witherboymcw.superbattery.settings.AppPreferences
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
@@ -17,6 +19,37 @@ import org.junit.rules.TemporaryFolder
 
 class BatteryMonitorTest {
     @get:Rule val folder = TemporaryFolder()
+
+    @Test
+    fun dashboardIgnoresFrozenBroadcastUntilHardwareIsReadyAndAfterSleep() = runBlocking {
+        val context = mock<Context>()
+        val prefs = mock<SharedPreferences>()
+        whenever(context.getSharedPreferences(any(), any())).thenReturn(prefs)
+        whenever(prefs.getBoolean(AppPreferences.KEY_ROOT_OVERRIDE_SYSTEM_BATTERY, false)).thenReturn(true)
+        val intent = mock<Intent>()
+        whenever(intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)).thenReturn(4057)
+        whenever(intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)).thenReturn(331)
+        var reads = 0
+        val monitor = BatteryMonitor(readSysfsBattery = {
+            reads++
+            SysfsBatteryData(3936, 29.6f, "Charging", BatteryManager.BATTERY_STATUS_CHARGING, true, 48)
+        })
+
+        val pending = monitor.getDashboardBatteryInfo(context, intent)
+        assertEquals(0, pending.voltageMv)
+        assertTrue(pending.temperatureC.isNaN())
+        monitor.refreshBatteryInfo(context, intent)
+        repeat(3) {
+            val live = monitor.getDashboardBatteryInfo(context, intent)
+            assertEquals(3936, live.voltageMv)
+            assertEquals(29.6f, live.temperatureC, 0.001f)
+        }
+        // JVM Android stubs timestamp the previous snapshot at elapsed time zero.
+        val resumed = monitor.getDashboardBatteryInfo(context, intent, sessionStartMs = 7_000L)
+        assertEquals(0, resumed.voltageMv)
+        assertTrue(resumed.temperatureC.isNaN())
+        assertEquals(1, reads)
+    }
 
     @Test
     fun tracksChangingVoltageWithOverrideOffAndPreservesSystemLevel() = runBlocking {

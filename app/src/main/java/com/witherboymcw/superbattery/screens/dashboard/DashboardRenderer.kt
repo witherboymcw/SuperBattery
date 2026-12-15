@@ -158,7 +158,9 @@ class DashboardRenderer(private val views: DashboardViews, private val activity:
 
         // 4. Temperature Section
         if (previous?.temperatureC != state.temperatureC || previous.tempUnit != state.tempUnit) {
-            views.tvTemperatureCurrent?.text = SettingsHelper.formatDashboardTemperature(activity, state.temperatureC)
+            views.tvTemperatureCurrent?.text = if (state.temperatureC.isFinite()) {
+                SettingsHelper.formatDashboardTemperature(activity, state.temperatureC)
+            } else dash
         }
 
         if (previous?.temperatureStatusRes != state.temperatureStatusRes) {

@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import com.witherboymcw.superbattery.awareness.BatteryMath
 import com.witherboymcw.superbattery.monitors.BatteryInfo
 import com.witherboymcw.superbattery.monitors.PersistentRootShell
+import com.witherboymcw.superbattery.monitors.SysfsBatteryData
 import com.witherboymcw.superbattery.screens.settings.SettingsHelper
 import com.witherboymcw.superbattery.settings.AppPreferences
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,7 @@ import java.io.IOException
  */
 class BatteryMonitor(
     private val voltageFile: File = File(VOLTAGE_PATH),
+    private val readSysfsBattery: suspend () -> SysfsBatteryData? = { PersistentRootShell.readSysfsBattery() },
     private val checkRoot: suspend () -> Boolean = {
         val result = PersistentRootShell.exec("id -u")
         (result.isSuccess && result.output.trim() == "0")
@@ -59,12 +61,14 @@ class BatteryMonitor(
         }
 
         private const val ROOT_CACHE_TTL_MS = 5_000L
+        private val pendingBattery = BatteryInfo(temperatureC = Float.NaN)
         private val refreshMutex = Mutex()
         private data class RootSnapshot(val info: BatteryInfo, val timestamp: Long)
         @Volatile private var rootSnapshot: RootSnapshot? = null
 
-        private fun cachedReading(maxAgeMs: Long): BatteryInfo? {
+        private fun cachedReading(maxAgeMs: Long, sinceMs: Long = 0L): BatteryInfo? {
             val (info, timestamp) = rootSnapshot ?: return null
+            if (timestamp < sinceMs) return null
             val age = SystemClock.elapsedRealtime() - timestamp
             return info.takeIf { (it.voltageMv > 0) && (it.level >= 0) && (age in 0 until maxAgeMs) }
         }
@@ -85,13 +89,19 @@ class BatteryMonitor(
     }
 
     // Called by the foreground dashboard only. Reading voltage never sets Android’s battery level.
-    suspend fun getDashboardBatteryInfo(context: Context, intent: Intent? = null): BatteryInfo = withContext(Dispatchers.IO) {
+    suspend fun getDashboardBatteryInfo(
+        context: Context,
+        intent: Intent? = null,
+        sessionStartMs: Long = 0L,
+    ): BatteryInfo = withContext(Dispatchers.IO) {
         if (AppPreferences.isRootOverrideSystemBatteryEnabled(context)) {
             // Recheck authorization after leaving override mode.
             rootAvailable = null
             retryRootAfterMs = 0L
-            // The existing override poller already reads the full hardware snapshot.
-            return@withContext getBatteryInfo(context, intent)
+            // Setting Android's level freezes its sticky voltage and temperature. Only show
+            // hardware data fresh enough for the monitor's initial (throttled) resume read.
+            return@withContext cachedReading(ROOT_CACHE_TTL_MS, sessionStartMs - THROTTLE_INTERVAL_MS)
+                ?: pendingBattery
         }
         val directMv = if (canReadVoltage) readVoltageMv(voltageFile, 0) else 0
         val voltage = directMv.takeIf { it > 0 } ?: readDashboardRootVoltage()
@@ -124,7 +134,7 @@ class BatteryMonitor(
             refreshMutex.withLock {
                 if (!AppPreferences.isRootOverrideSystemBatteryEnabled(context)) return@withLock
                 if (!bypassThrottle) cachedReading(THROTTLE_INTERVAL_MS)?.let { return@withContext it }
-                val sysfs = PersistentRootShell.readSysfsBattery() ?: return@withLock
+                val sysfs = readSysfsBattery() ?: return@withLock
                 val batteryIntent = intent ?: getBatteryIntent(context)
                 val rawMv = sysfs.voltageMv
                 val systemLevel = if (sysfs.capacityInt in (0..100)) sysfs.capacityInt else (batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1)

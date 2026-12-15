@@ -10,6 +10,7 @@ import com.witherboymcw.superbattery.awareness.BatteryPowerInfo
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -57,6 +58,40 @@ class DashboardViewModelTest {
         assertEquals(R.string.charging_true, state.voltageTitleRes)
         assertEquals(R.string.temp_status_nominal, state.temperatureStatusRes)
         assertEquals(35.0f, state.temperatureC, 0.001f)
+    }
+
+    @Test
+    fun pendingBatteryKeepsRamUpdatingAndLeavesBothGraphsReadyForFirstReading() {
+        fun sample(info: BatteryInfo, time: Long) = viewModel.buildUiState(
+            batteryInfo = info,
+            powerInfo = null,
+            networkSpeed = NetworkSpeed(isSupported = false),
+            totalMemBytes = 8_000_000_000L,
+            availMemBytes = 4_000_000_000L,
+            voltageUnit = VoltageUnit.MV,
+            ramUnit = RamUnit.GB,
+            tempUnit = TempUnit.CELSIUS,
+            isUseSuperBattery = true,
+            sampleTime = time,
+        )
+
+        val pending = BatteryInfo(temperatureC = Float.NaN)
+        val state = sample(pending, 1000L)
+        assertNull(state.batteryPercent)
+        assertEquals(R.string.placeholder_dash, state.temperatureStatusRes)
+        assertTrue(state.voltageSamples.isEmpty())
+        assertTrue(state.temperatureSamples.isEmpty())
+        assertEquals(1, state.ramSamples.size)
+
+        sample(BatteryInfo(voltageMv = 3936, temperatureC = 29.6f, level = 48), 1347L)
+        assertEquals(3936f, viewModel.voltageHistory.single().value, 0f)
+        assertEquals(29.6f, viewModel.temperatureHistory.single().value, 0f)
+        sample(pending, 9000L)
+        assertEquals(1, viewModel.voltageHistory.size)
+        assertEquals(1, viewModel.temperatureHistory.size)
+        sample(pending, 80_000L)
+        assertTrue(viewModel.voltageHistory.isEmpty())
+        assertTrue(viewModel.temperatureHistory.isEmpty())
     }
 
     @Test

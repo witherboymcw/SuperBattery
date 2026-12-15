@@ -89,7 +89,7 @@ class DashboardViewModel(
         val voltageMv = batteryInfo.voltageMv
         val temperatureC = batteryInfo.temperatureC
 
-        val batteryPercent = if ((voltageMv > 0) || !isUseSuperBattery) {
+        val batteryPercent = if (batteryInfo.level >= 0 && (voltageMv > 0 || !isUseSuperBattery)) {
             batteryInfo.level
         } else null
 
@@ -114,7 +114,11 @@ class DashboardViewModel(
             metricHistoryManager.prune(voltageHistory, sampleTime)
             updateVoltageShiftState(sampleTime)
         }
-        addTemperatureSample(temperatureC, sampleTime)
+        if (temperatureC.isFinite()) {
+            addTemperatureSample(temperatureC, sampleTime)
+        } else {
+            metricHistoryManager.prune(temperatureHistory, sampleTime)
+        }
 
         val totalMb = totalMemBytes / (1024L * 1024L)
         val availableMb = availMemBytes / (1024L * 1024L)
@@ -141,7 +145,9 @@ class DashboardViewModel(
             ramSamples = ramHistory,
             ramUnit = ramUnit,
             temperatureC = temperatureC,
-            temperatureStatusRes = MetricColors.getTemperatureStatusRes(temperatureC),
+            temperatureStatusRes = if (temperatureC.isFinite()) {
+                MetricColors.getTemperatureStatusRes(temperatureC)
+            } else R.string.placeholder_dash,
             temperatureSamples = temperatureHistory,
             tempUnit = tempUnit,
             isNetworkSupported = networkSpeed.isSupported,

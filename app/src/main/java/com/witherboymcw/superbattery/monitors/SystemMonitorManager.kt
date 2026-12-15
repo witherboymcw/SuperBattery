@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.os.Build
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.core.content.ContextCompat
@@ -54,6 +55,7 @@ class SystemMonitorManager(context: Context) {
 
     // Broadcast delivery is on main, dashboard sampling on I/O. Never mutate a published intent.
     @Volatile private var latestBatteryIntent: Intent? = null
+    @Volatile private var sessionStartMs = 0L
 
     private val bluetooth = MonitorReading(initial = false, read = ::isBluetoothEnabled)
     val bluetoothState = bluetooth.state
@@ -72,6 +74,7 @@ class SystemMonitorManager(context: Context) {
     @MainThread
     fun startMonitoring(enableContinuousPolling: Boolean = true) {
         if (session != null) return
+        sessionStartMs = SystemClock.elapsedRealtime()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val batteryRequests = Channel<Intent?>(Channel.CONFLATED)
         val listener = object : BroadcastReceiver() {
@@ -211,7 +214,7 @@ class SystemMonitorManager(context: Context) {
     }
 
     suspend fun getDashboardBatteryInfo(): BatteryInfo =
-        batterySource.getDashboardBatteryInfo(appContext, latestBatteryIntent)
+        batterySource.getDashboardBatteryInfo(appContext, latestBatteryIntent, sessionStartMs)
 
     companion object {
         private const val TAG = "SystemMonitorManager"
