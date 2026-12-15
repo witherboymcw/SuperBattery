@@ -193,7 +193,7 @@ internal class DashboardLayoutCoordinator(
 
         // A fold or rotation can replace the root before either callback runs.
         fun isCurrentRoot() = !activity.isFinishing && !activity.isDestroyed &&
-            activity.findViewById<View>(R.id.main) === root
+            (activity.findViewById<View>(R.id.main) === root)
 
         activity.window.decorView.post {
             if (isCurrentRoot()) {
@@ -206,28 +206,28 @@ internal class DashboardLayoutCoordinator(
 
     fun saveInstanceState(outState: Bundle) {
         if (settingsViewController.isOpen ||
-            activity.findViewById<View>(R.id.settings_container)?.isVisible == true
+            (activity.findViewById<View>(R.id.settings_container)?.isVisible == true)
         ) {
             outState.putBoolean(SettingsViewController.KEY_SETTINGS_OPEN, true)
         }
         if (hotspotViewController.isOpen ||
-            activity.findViewById<View>(R.id.hotspot_container)?.isVisible == true
+            (activity.findViewById<View>(R.id.hotspot_container)?.isVisible == true)
         ) {
             outState.putBoolean(KEY_HOTSPOT_OPEN, true)
         }
         if (standbyViewController.isOpen ||
-            activity.findViewById<View>(R.id.standby_container)?.isVisible == true
+            (activity.findViewById<View>(R.id.standby_container)?.isVisible == true)
         ) {
             outState.putBoolean(KEY_STANDBY_OPEN, true)
         }
 
         SettingsSection.entries.forEach { section ->
-            if (activity.findViewById<View>(section.dropdownId)?.isVisible == true) {
+            if ((activity.findViewById<View>(section.dropdownId)?.isVisible == true)) {
                 outState.putBoolean(section.stateKey, true)
             }
         }
-        val scrollView: ScrollView? = activity.findViewById<ScrollView>(R.id.settings_scroll_view)
-            ?: activity.findViewById<ScrollView>(R.id.settings_scroll_left)
+        val scrollView: ScrollView? = activity.findViewById(R.id.settings_scroll_view)
+            ?: activity.findViewById(R.id.settings_scroll_left)
         scrollView?.let { outState.putInt(SettingsViewController.KEY_SETTINGS_SCROLL_Y, it.scrollY) }
         val rightScrollView = activity.findViewById<ScrollView>(R.id.settings_scroll_right)
         rightScrollView?.let {
@@ -253,11 +253,11 @@ internal class DashboardLayoutCoordinator(
 
     private fun restoreOpenSubScreensAfterConfigurationChange() {
         val hotspotContainer = activity.findViewById<View>(R.id.hotspot_container)
-        if (hotspotViewController.isOpen || hotspotContainer?.isVisible == true) {
+        if (hotspotViewController.isOpen || (hotspotContainer?.isVisible == true)) {
             hotspotViewController.restoreOpenState(activity)
         }
         val standbyContainer = activity.findViewById<View>(R.id.standby_container)
-        if (standbyViewController.isOpen || standbyContainer?.isVisible == true) {
+        if (standbyViewController.isOpen || (standbyContainer?.isVisible == true)) {
             standbyViewController.restoreOpenState(activity)
         }
     }

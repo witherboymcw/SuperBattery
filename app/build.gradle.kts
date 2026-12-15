@@ -46,14 +46,6 @@ android {
         version = release(37)
     }
 
-    testBuildType = "debug"
-
-    sourceSets {
-        named("androidTest") {
-            java.srcDir("src/androidTest/java")
-        }
-    }
-
     defaultConfig {
         applicationId = "com.witherboymcw.superbattery"
         minSdk = 26
@@ -94,7 +86,7 @@ android {
                         "Cannot open the Super Battery keystore '${sharedKeystore.name}'. " +
                             "Check KEYSTORE_FILE and KEYSTORE_PASSWORD in $source and verify " +
                             "that the keystore was copied intact.",
-                        exception
+                        exception,
                     )
                 }
                 val certificate = keystore.getCertificate(sharedKeyAlias)
@@ -124,7 +116,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }

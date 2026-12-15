@@ -39,7 +39,7 @@ class ConnectivityMonitor {
     fun registerWifiCallback(context: Context, onWifiChanged: (Boolean) -> Unit) {
         try {
             if (networkCallback != null) return
-            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+            val cm = context.getSystemService(ConnectivityManager::class.java) ?: return
             val request = NetworkRequest.Builder()
                 .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
                 .build()
@@ -89,7 +89,7 @@ class ConnectivityMonitor {
         return try {
             val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
             val hasPermission = Permissions.isPhoneStateEnabled(context)
-            tm != null && hasPermission && tm.simState == TelephonyManager.SIM_STATE_READY
+            (tm != null) && hasPermission && (tm.simState == TelephonyManager.SIM_STATE_READY)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to query SIM state", e)
             false
@@ -100,10 +100,9 @@ class ConnectivityMonitor {
     fun registerTelephonyCallback(context: Context, onSimStateChanged: () -> Unit) {
         telephonyCallback = try {
             unregisterTelephonyCallback(context)
-            val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager ?: return
+            val tm = context.getSystemService(TelephonyManager::class.java) ?: return
             val callback = object : TelephonyCallback(), TelephonyCallback.ServiceStateListener {
-                @Suppress("UNUSED_PARAMETER")
-                override fun onServiceStateChanged(serviceState: ServiceState) {
+                override fun onServiceStateChanged(ignoredServiceState: ServiceState) {
                     onSimStateChanged()
                 }
             }
@@ -119,8 +118,8 @@ class ConnectivityMonitor {
     @RequiresApi(Build.VERSION_CODES.S)
     fun unregisterTelephonyCallback(context: Context) {
         try {
-            val callback = telephonyCallback as? TelephonyCallback ?: return
-            val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager ?: return
+            val callback = (telephonyCallback as? TelephonyCallback) ?: return
+            val tm = context.getSystemService(TelephonyManager::class.java) ?: return
             tm.unregisterTelephonyCallback(callback)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to unregister telephony callback", e)

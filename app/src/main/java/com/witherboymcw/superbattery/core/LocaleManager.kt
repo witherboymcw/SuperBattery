@@ -100,7 +100,7 @@ object LocaleManager {
     fun getAppLocale(context: Context): Locale {
         val savedLang = AppPreferences.getAppLanguage(context)
         val normalized = normalizeLanguageTag(savedLang)
-        return if ((normalized == SupportedLanguage.SYSTEM.tag || normalized.isEmpty())) {
+        return if (normalized == SupportedLanguage.SYSTEM.tag) {
             when (getSystemPrimaryLanguage()) {
                 "vi" -> Locale.forLanguageTag(SupportedLanguage.VIETNAMESE.tag)
                 "zh" -> Locale.forLanguageTag(SupportedLanguage.CHINESE_SIMPLIFIED.tag)
