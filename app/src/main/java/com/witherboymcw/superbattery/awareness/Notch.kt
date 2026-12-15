@@ -64,8 +64,8 @@ object NotchAwareness {
         if (activity.isFinishing || activity.isDestroyed) return
         val root: View = activity.findViewById(R.id.main) ?: return
         val homeHeader = activity.findViewById<ViewGroup>(R.id.home_header_container) ?: return
-        val leftControls = activity.findViewById<View>(R.id.left_controls_container) ?: return
-        val btnSettings = activity.findViewById<View>(R.id.settings_button) ?: return
+        val leftControls: View = activity.findViewById(R.id.left_controls_container) ?: return
+        val btnSettings: View = activity.findViewById(R.id.settings_button) ?: return
         val dashboardTitle = activity.findViewById<TextView>(R.id.dashboard_title) ?: return
 
         if (!dashboardTitle.isShown) return
@@ -99,8 +99,8 @@ object NotchAwareness {
     fun updateSettingsHeaderLayout(activity: MainActivity) {
         if (activity.isFinishing || activity.isDestroyed) return
         val root: View = activity.findViewById(R.id.main) ?: return
-        val cardBack = activity.findViewById<View>(R.id.card_settings_back)
-            ?: activity.findViewById<View>(R.id.settings_back_button) ?: return
+        val cardBack: View = activity.findViewById(R.id.card_settings_back)
+            ?: activity.findViewById(R.id.settings_back_button) ?: return
         val tvSettingsTitle = activity.findViewById<TextView>(R.id.tv_settings_title) ?: return
 
         if (!tvSettingsTitle.isShown) return
@@ -131,8 +131,8 @@ object NotchAwareness {
     fun updateHotspotHeaderLayout(activity: MainActivity) {
         if (activity.isFinishing || activity.isDestroyed) return
         val root: View = activity.findViewById(R.id.main) ?: return
-        val cardBack = activity.findViewById<View>(R.id.card_hotspot_back)
-            ?: activity.findViewById<View>(R.id.hotspot_back_button) ?: return
+        val cardBack: View = activity.findViewById(R.id.card_hotspot_back)
+            ?: activity.findViewById(R.id.hotspot_back_button) ?: return
         val tvHotspotTitle = activity.findViewById<TextView>(R.id.tv_hotspot_title) ?: return
 
         if (!tvHotspotTitle.isShown) return

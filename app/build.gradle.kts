@@ -46,6 +46,14 @@ android {
         version = release(37)
     }
 
+    testBuildType = "debug"
+
+    sourceSets {
+        named("androidTest") {
+            java.srcDir("src/androidTest/java")
+        }
+    }
+
     defaultConfig {
         applicationId = "com.witherboymcw.superbattery"
         minSdk = 26

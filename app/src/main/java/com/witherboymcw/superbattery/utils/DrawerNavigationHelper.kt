@@ -24,16 +24,16 @@ internal object DrawerNavigationHelper {
         hotspotViewController: HotspotViewController,
         standbyViewController: StandbyViewController,
     ) {
-        val dashboard = dashboardView as? DashboardLayout ?: return
+        if (dashboardView !is DashboardLayout) return
 
-        dashboard.swipeSensitivity = 1f
-        dashboard.canSwipe = {
+        dashboardView.swipeSensitivity = 1f
+        dashboardView.canSwipe = {
             !settingsViewController.isOpen && !hotspotViewController.isOpen && !standbyViewController.isOpen
         }
-        dashboard.dualSwipeListener = object : DashboardLayout.DualSwipeListener {
+        dashboardView.dualSwipeListener = object : DashboardLayout.DualSwipeListener {
             override fun onSwipeStart(direction: SwipeDirection) {
-                val screenWidth = dashboard.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                val screenHeight = dashboard.height.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
+                val screenWidth = dashboardView.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
+                val screenHeight = dashboardView.height.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                 when (direction) {
                     SwipeDirection.LEFT_TO_SETTINGS -> {
                         val containerSettings = activity.findViewById<View>(R.id.settings_container)
@@ -56,8 +56,8 @@ internal object DrawerNavigationHelper {
                 }
             }
 
-            override fun onSwipeProgress(direction: SwipeDirection, delta: Float, targetVal: Float) {
-                val screenWidth = dashboard.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
+            override fun onSwipeProgress(direction: SwipeDirection, targetVal: Float) {
+                val screenWidth = dashboardView.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                 when (direction) {
                     SwipeDirection.LEFT_TO_SETTINGS -> {
                         val containerSettings = activity.findViewById<View>(R.id.settings_container)
@@ -81,8 +81,8 @@ internal object DrawerNavigationHelper {
             }
 
             override fun onSwipeEnd(direction: SwipeDirection, shouldOpen: Boolean) {
-                val screenWidth = dashboard.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
-                val screenHeight = dashboard.height.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
+                val screenWidth = dashboardView.width.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
+                val screenHeight = dashboardView.height.toFloat().takeIf { it > 0 } ?: Motion.FALLBACK_WIDTH
                 when (direction) {
                     SwipeDirection.LEFT_TO_SETTINGS -> {
                         if (shouldOpen) {

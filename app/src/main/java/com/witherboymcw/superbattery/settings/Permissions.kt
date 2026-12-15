@@ -27,12 +27,11 @@ class Permissions(private val activity: MainActivity) {
         const val KEY_SUPER_PERMISSIONS_DROPDOWN_OPEN = "super_permissions_dropdown_open"
 
         fun isPostNotificationsEnabled(context: Context): Boolean {
-            val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val isGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(
                     context,
                     Manifest.permission.POST_NOTIFICATIONS,
                 ) == PackageManager.PERMISSION_GRANTED
-            } else true
             val isUserToggleOn = AppPreferences.isPostNotificationsEnabled(context)
             return isGranted && isUserToggleOn
         }

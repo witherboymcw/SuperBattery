@@ -149,12 +149,12 @@ object CornerAwareness {
      * Applies asymmetric corner radius formatting to dashboard cards inside an Activity.
      */
     fun applyAsymmetricCorners(activity: Activity, insets: WindowInsetsCompat) {
-        val cardBattery = activity.findViewById<MaterialCardView>(R.id.card_battery)
-        val cardNetwork = activity.findViewById<MaterialCardView>(R.id.card_network)
-        val cardVoltage = activity.findViewById<MaterialCardView>(R.id.card_voltage_graph) ?: activity.findViewById<MaterialCardView>(R.id.card_voltage_summary)
-        val cardRam = activity.findViewById<MaterialCardView>(R.id.card_ram_graph) ?: activity.findViewById<MaterialCardView>(R.id.card_ram_summary)
-        val cardTemp = activity.findViewById<MaterialCardView>(R.id.card_temperature_graph) ?: activity.findViewById<MaterialCardView>(R.id.card_temp_summary)
-        val cardMiniSquareGraph = activity.findViewById<MaterialCardView>(R.id.card_mini_square_graph)
+        val cardBattery: MaterialCardView? = activity.findViewById(R.id.card_battery)
+        val cardNetwork: MaterialCardView? = activity.findViewById(R.id.card_network)
+        val cardVoltage: MaterialCardView? = activity.findViewById(R.id.card_voltage_graph) ?: activity.findViewById(R.id.card_voltage_summary)
+        val cardRam: MaterialCardView? = activity.findViewById(R.id.card_ram_graph) ?: activity.findViewById(R.id.card_ram_summary)
+        val cardTemp: MaterialCardView? = activity.findViewById(R.id.card_temperature_graph) ?: activity.findViewById(R.id.card_temp_summary)
+        val cardMiniSquareGraph: MaterialCardView? = activity.findViewById(R.id.card_mini_square_graph)
 
         val density = activity.resources.displayMetrics.density
         val isPortrait = activity.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT

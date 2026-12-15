@@ -2,7 +2,11 @@ package com.witherboymcw.superbattery.utils
 
 import com.witherboymcw.superbattery.monitors.BatteryInfo
 import com.witherboymcw.superbattery.settings.AppPreferences
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DiscordBatteryWarningTest {
@@ -59,7 +63,14 @@ class DiscordBatteryWarningTest {
             DiscordBatteryWarning.selected(low = false, full = false, overheated = false, overvoltaged = true)
         )
         assertEquals(
-            DiscordBatteryWarning.entries.toList(),
+            listOf(
+                DiscordBatteryWarning.LOW,
+                DiscordBatteryWarning.CRITICAL,
+                DiscordBatteryWarning.NEAR_FULL,
+                DiscordBatteryWarning.FILLED,
+                DiscordBatteryWarning.OVERHEATED,
+                DiscordBatteryWarning.OVERVOLTAGED,
+            ),
             DiscordBatteryWarning.selected(low = true, full = true, overheated = true, overvoltaged = true)
         )
     }
@@ -80,15 +91,15 @@ class DiscordBatteryWarningTest {
             AppPreferences.BATTERY_TYPE_37V to 4220,
             AppPreferences.BATTERY_TYPE_385V to 4420
         )
-        for ((type, threshold) in thresholds) {
+        for ((type, expectedThreshold) in thresholds) {
             for (charging in listOf(false, true)) {
                 fun reading(voltage: Int) = BatteryInfo(voltageMv = voltage, isCharging = charging)
-                assertEquals(threshold, DiscordBatteryWarning.overvoltageThresholdMv(type))
-                assertNull(DiscordBatteryWarning.classifyOvervoltaged(reading(threshold - 1), type))
+                assertEquals(expectedThreshold, DiscordBatteryWarning.overvoltageThresholdMv(type))
+                assertNull(DiscordBatteryWarning.classifyOvervoltaged(reading(expectedThreshold - 1), type))
                 assertEquals(DiscordBatteryWarning.OVERVOLTAGED,
-                    DiscordBatteryWarning.classifyOvervoltaged(reading(threshold), type))
+                    DiscordBatteryWarning.classifyOvervoltaged(reading(expectedThreshold), type))
                 assertEquals(DiscordBatteryWarning.OVERVOLTAGED,
-                    DiscordBatteryWarning.classifyOvervoltaged(reading(threshold + 1), type))
+                    DiscordBatteryWarning.classifyOvervoltaged(reading(expectedThreshold + 1), type))
             }
         }
     }

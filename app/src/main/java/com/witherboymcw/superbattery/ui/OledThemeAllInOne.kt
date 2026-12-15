@@ -142,8 +142,7 @@ object OledThemeAllInOne {
             }
         }
 
-        val savedTheme = AppPreferences.getAppTheme(activity)
-        when (savedTheme) {
+        when (val savedTheme = AppPreferences.getAppTheme(activity)) {
             OPTION_OLED -> {
                 activity.setTheme(R.style.Theme_SuperBattery_Oled)
                 if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_YES) {

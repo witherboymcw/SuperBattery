@@ -5,7 +5,7 @@ import com.witherboymcw.superbattery.utils.RamUnit
 import com.witherboymcw.superbattery.utils.TempUnit
 import com.witherboymcw.superbattery.utils.VoltageUnit
 import org.junit.Test
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
 import java.util.Locale
 
 class UnitConversionTest {
@@ -78,15 +78,12 @@ class UnitConversionTest {
         assertEquals(3850.0f, SettingsHelper.convertToVoltageMv(vVal, VoltageUnit.V), 0.001f)
 
         // Volts formatting (Direct enum & SettingsHelper)
-        val defaultFormattedV = VoltageUnit.V.format(voltageMv)
-        assertEquals(String.format(Locale.getDefault(), "%.2f %s", 3.85f, VoltageUnit.V.symbol), defaultFormattedV)
-        val settingsFormattedV = SettingsHelper.formatVoltage(voltageMv, VoltageUnit.V)
-        assertEquals(defaultFormattedV, settingsFormattedV)
+        val expectedVolts = String.format(Locale.getDefault(), "%.2f V", 3.85f)
+        assertEquals(expectedVolts, VoltageUnit.V.format(voltageMv))
+        assertEquals(expectedVolts, SettingsHelper.formatVoltage(voltageMv, VoltageUnit.V))
 
         // Volts Decimal Formatting in Vietnamese
-        val viLocale = Locale.forLanguageTag("vi")
-        val formattedVi = String.format(viLocale, "%.1f %s", 4.3f, VoltageUnit.V.symbol)
-        assertEquals("4,3 V", formattedVi)
+        assertEquals("4,3 V", String.format(Locale.forLanguageTag("vi"), "%.1f %s", 4.3f, VoltageUnit.V.symbol))
     }
 
     @Test

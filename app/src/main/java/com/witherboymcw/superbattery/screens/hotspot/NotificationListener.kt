@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Context.MODE_PRIVATE
 import androidx.core.content.edit
 import android.content.Intent
 import android.content.IntentFilter
@@ -37,7 +36,7 @@ object HotspotRuleLoader {
     fun getRules(context: Context): List<CompiledHotspotRule> {
         cachedRules?.let { return it }
         val loaded = loadFromAssets(context)
-        val finalRules = if (loaded.isNotEmpty()) loaded else HotspotNotificationParser.DEFAULT_RULES
+        val finalRules = loaded.ifEmpty { HotspotNotificationParser.DEFAULT_RULES }
         cachedRules = finalRules
         return finalRules
     }

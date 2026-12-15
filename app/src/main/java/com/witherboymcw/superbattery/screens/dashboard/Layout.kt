@@ -25,7 +25,7 @@ class DashboardLayout @JvmOverloads constructor(
 
     interface DualSwipeListener {
         fun onSwipeStart(direction: SwipeDirection)
-        fun onSwipeProgress(direction: SwipeDirection, delta: Float, targetVal: Float)
+        fun onSwipeProgress(direction: SwipeDirection, targetVal: Float)
         fun onSwipeEnd(direction: SwipeDirection, shouldOpen: Boolean)
     }
 
@@ -166,19 +166,19 @@ class DashboardLayout @JvmOverloads constructor(
                     SwipeDirection.LEFT_TO_SETTINGS -> {
                         val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
                         val targetX = (screenWidth + dragDx).coerceIn(0f, screenWidth)
-                        dualSwipeListener?.onSwipeProgress(currentDirection, dragDx, targetX)
+                        dualSwipeListener?.onSwipeProgress(currentDirection, targetX)
                         true
                     }
                     SwipeDirection.RIGHT_TO_HOTSPOT -> {
                         val dragDx = (ev.rawX - dragStartX) * swipeSensitivity
                         val targetX = (-screenWidth + dragDx).coerceIn(-screenWidth, 0f)
-                        dualSwipeListener?.onSwipeProgress(currentDirection, dragDx, targetX)
+                        dualSwipeListener?.onSwipeProgress(currentDirection, targetX)
                         true
                     }
                     SwipeDirection.TOP_TO_STANDBY -> {
                         val dragDy = (ev.rawY - dragStartY) * swipeSensitivity
                         val targetY = (-screenHeight + dragDy).coerceIn(-screenHeight, 0f)
-                        dualSwipeListener?.onSwipeProgress(currentDirection, dragDy, targetY)
+                        dualSwipeListener?.onSwipeProgress(currentDirection, targetY)
                         true
                     }
                     SwipeDirection.NONE -> false

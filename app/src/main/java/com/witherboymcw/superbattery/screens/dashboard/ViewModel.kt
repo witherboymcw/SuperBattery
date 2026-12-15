@@ -47,9 +47,8 @@ class DashboardViewModel(
         
         val size = voltageHistory.size
         for (i in 0 until size) {
-            val (timestampMs, value) = voltageHistory[i]
+            val (timestampMs, v) = voltageHistory[i]
             if (timestampMs < visibleStart) continue
-            val v = value
             when {
                 v > 4250f -> {
                     hasPointAbove4250 = true
@@ -122,7 +121,6 @@ class DashboardViewModel(
         val usedMb = (totalMb - availableMb).coerceAtLeast(0L)
         addRamSample(usedMb.toFloat(), sampleTime)
 
-        val statusRes = MetricColors.getTemperatureStatusRes(temperatureC)
         val (minVoltageMv, maxVoltageMv) = getVoltageBoundsMv()
 
         return DashboardUiState(
@@ -143,7 +141,7 @@ class DashboardViewModel(
             ramSamples = ramHistory,
             ramUnit = ramUnit,
             temperatureC = temperatureC,
-            temperatureStatusRes = statusRes,
+            temperatureStatusRes = MetricColors.getTemperatureStatusRes(temperatureC),
             temperatureSamples = temperatureHistory,
             tempUnit = tempUnit,
             isNetworkSupported = networkSpeed.isSupported,

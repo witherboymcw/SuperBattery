@@ -345,11 +345,9 @@ internal class SettingsViewController : DrawerScreen(
             }
 
             val restoredSection = sections.firstOrNull { section ->
-                if (section == SettingsSection.BACKGROUND_UPDATE && !AppPreferences.isUseSuperBatteryCounter(activity)) {
-                    false
-                } else {
+                (section != SettingsSection.BACKGROUND_UPDATE ||
+                    AppPreferences.isUseSuperBatteryCounter(activity)) &&
                     savedInstanceState?.getBoolean(section.stateKey) == true
-                }
             } ?: SettingsSection.LANGUAGE
 
             selectSection(restoredSection)

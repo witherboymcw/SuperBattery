@@ -107,8 +107,7 @@ class NotchAwareFrameLayout @JvmOverloads constructor(
             return
         }
 
-        val expandedRight = rect.right + clearanceDp
-        val peakX = expandedRight
+        val peakX = rect.right + clearanceDp
         val peakY = rect.centerY()
         val totalHeight = height.toFloat()
 

@@ -89,12 +89,7 @@ class ConnectivityMonitor {
         return try {
             val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
             val hasPermission = Permissions.isPhoneStateEnabled(context)
-
-            if (tm != null && hasPermission) {
-                tm.simState == TelephonyManager.SIM_STATE_READY
-            } else {
-                false
-            }
+            tm != null && hasPermission && tm.simState == TelephonyManager.SIM_STATE_READY
         } catch (e: Exception) {
             Log.w(TAG, "Failed to query SIM state", e)
             false
@@ -107,6 +102,7 @@ class ConnectivityMonitor {
             unregisterTelephonyCallback(context)
             val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager ?: return
             val callback = object : TelephonyCallback(), TelephonyCallback.ServiceStateListener {
+                @Suppress("UNUSED_PARAMETER")
                 override fun onServiceStateChanged(serviceState: ServiceState) {
                     onSimStateChanged()
                 }

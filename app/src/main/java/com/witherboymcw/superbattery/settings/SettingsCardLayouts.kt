@@ -13,15 +13,17 @@ import com.witherboymcw.superbattery.cards.SimpleCheckboxCard
 internal object SettingsCardLayouts {
     fun prepare(activity: Activity) {
         SettingsSection.entries.forEach { spec ->
-            val header = activity.findViewById<View>(spec.headerId) ?: return@forEach
-            header.findViewById<TextView>(R.id.settings_card_title).setText(spec.titleRes)
-            header.findViewById<TextView>(R.id.settings_card_subtitle).setText(spec.subtitleRes)
+            val header: View = activity.findViewById(spec.headerId) ?: return@forEach
+            val title: TextView = header.findViewById(R.id.settings_card_title)
+            title.setText(spec.titleRes)
+            val subtitle: TextView = header.findViewById(R.id.settings_card_subtitle)
+            subtitle.setText(spec.subtitleRes)
             val arrow: ImageView = header.findViewById(R.id.settings_card_arrow)
                 ?: header.findViewById(spec.arrowId)
             arrow.id = spec.arrowId
             arrow.contentDescription = activity.getString(spec.titleRes)
             val summary = header.findViewById<TextView>(R.id.settings_card_value)
-                ?: spec.summaryId?.let { header.findViewById<TextView>(it) }
+                ?: spec.summaryId?.let { header.findViewById(it) }
             if (spec.summaryId == null) {
                 summary?.visibility = View.GONE
             } else {
@@ -30,15 +32,16 @@ internal object SettingsCardLayouts {
         }
 
         optionCards.forEach { spec ->
-            val dropdown = activity.findViewById<View>(spec.section.dropdownId) ?: return@forEach
+            val dropdown: View = activity.findViewById(spec.section.dropdownId) ?: return@forEach
             val group = dropdown.findViewById<RadioGroup>(R.id.card_simple_option_radio_group)
                 ?: dropdown.findViewById<RadioGroup>(spec.radioGroupId)
             group.id = spec.radioGroupId
         }
 
-        activity.findViewById<View>(R.id.dropdown_discord_ping_info)
-            ?.findViewById<LinearLayout>(R.id.card_simple_string_inputs_container)
-            ?.id = R.id.discord_ping_info_inputs_container
+        val discordPingInfoDropdown: View? = activity.findViewById(R.id.dropdown_discord_ping_info)
+        val discordPingInfoInputs: LinearLayout? =
+            discordPingInfoDropdown?.findViewById(R.id.card_simple_string_inputs_container)
+        discordPingInfoInputs?.id = R.id.discord_ping_info_inputs_container
 
         SimpleCheckboxCard.populateRows(activity.findViewById(R.id.dropdown_super_permissions), listOf(
             R.id.cb_permission_post_notifications to R.string.perm_post_notifications,

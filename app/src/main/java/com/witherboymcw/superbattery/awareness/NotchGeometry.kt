@@ -107,17 +107,15 @@ object NotchGeometry {
                     if (cachedX in 0f..<(hostWidth / 2f)) cachedX else radiusPx
                 }
 
-                val halfW = radiusPx
                 val halfH = radiusPx + pillWidthPx / 2f
-                tempRect.set(cX - halfW, cY - halfH, cX + halfW, cY + halfH)
+                tempRect.set(cX - radiusPx, cY - halfH, cX + radiusPx, cY + halfH)
             } else {
                 val cX = if (isCenter || cachedX < 0f) hostWidth / 2f else cachedX
                 val cY = if (cachedY < 0f) radiusPx else cachedY
 
                 val halfWidth = radiusPx + pillWidthPx / 2f
-                val halfHeight = radiusPx
 
-                tempRect.set(cX - halfWidth, cY - halfHeight, cX + halfWidth, cY + halfHeight)
+                tempRect.set(cX - halfWidth, cY - radiusPx, cX + halfWidth, cY + radiusPx)
             }
             return tempRect
         }
@@ -283,11 +281,10 @@ object NotchGeometry {
                 )
             }
             CutoutPosition.TOP_RIGHT -> {
-                val clampedGroupLeft = m.margin
-                val leftControlsTransX = clampedGroupLeft - m.defaultLeftControlsX
-                val settingsTransX = (clampedGroupLeft + m.leftControlsWidth + m.gap) - m.defaultSettingsX
+                val leftControlsTransX = m.margin - m.defaultLeftControlsX
+                val settingsTransX = (m.margin + m.leftControlsWidth + m.gap) - m.defaultSettingsX
 
-                val controlsRight = clampedGroupLeft + groupWidth
+                val controlsRight = m.margin + groupWidth
                 val leftBoundary = controlsRight + m.clearance
                 val rightBoundary = (cutoutLeft - m.clearance).coerceAtMost(w)
 

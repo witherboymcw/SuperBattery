@@ -39,7 +39,7 @@ enum class TempUnit(val symbol: String) {
     }
 }
 
-enum class VoltageUnit(val code: String, val symbol: String) {
+enum class VoltageUnit(@Suppress("unused") val code: String, val symbol: String) {
     MV("mv", "mV"),
     V("v", "V");
 
@@ -69,7 +69,7 @@ enum class VoltageUnit(val code: String, val symbol: String) {
     }
 }
 
-enum class RamUnit(val code: String) {
+enum class RamUnit(@Suppress("unused") val code: String) {
     MB("mb"),
     GB("gb");
 

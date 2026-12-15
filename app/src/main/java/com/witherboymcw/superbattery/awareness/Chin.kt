@@ -168,14 +168,12 @@ object ChinAwareness {
 
         // 1. Home Dashboard
         val dashboard: View? = activity.findViewById(R.id.dashboard)
-        dashboard?.let {
-            it.setPaddingRelative(
-                dashboardPadding.left,
-                dashboardPadding.top,
-                dashboardPadding.right,
-                dashboardPadding.bottom,
-            )
-        }
+        dashboard?.setPaddingRelative(
+            dashboardPadding.left,
+            dashboardPadding.top,
+            dashboardPadding.right,
+            dashboardPadding.bottom,
+        )
 
         if (isMiniSquare) {
             val batteryCard: View? = activity.findViewById(R.id.card_battery)
@@ -222,13 +220,25 @@ object ChinAwareness {
         val hotspotRecyclerView: View? = activity.findViewById(R.id.hotspot_recycler_view)
         val scrollRight: View? = activity.findViewById(R.id.hotspot_scroll_right)
         if (scrollRight != null) {
-            val pLeft = splitLeftScrollViewPadding
-            val pRight = splitRightScrollViewPadding
-            hotspotRecyclerView?.setPaddingRelative(pLeft.left, pLeft.top, pLeft.right, pLeft.bottom)
-            scrollRight.setPaddingRelative(pRight.left, pRight.top, pRight.right, pRight.bottom)
+            hotspotRecyclerView?.setPaddingRelative(
+                splitLeftScrollViewPadding.left,
+                splitLeftScrollViewPadding.top,
+                splitLeftScrollViewPadding.right,
+                splitLeftScrollViewPadding.bottom,
+            )
+            scrollRight.setPaddingRelative(
+                splitRightScrollViewPadding.left,
+                splitRightScrollViewPadding.top,
+                splitRightScrollViewPadding.right,
+                splitRightScrollViewPadding.bottom,
+            )
         } else {
-            val p = singleScrollViewPadding
-            hotspotRecyclerView?.setPaddingRelative(p.left, p.top, p.right, p.bottom)
+            hotspotRecyclerView?.setPaddingRelative(
+                singleScrollViewPadding.left,
+                singleScrollViewPadding.top,
+                singleScrollViewPadding.right,
+                singleScrollViewPadding.bottom,
+            )
         }
     }
 

@@ -26,8 +26,12 @@ internal object DiscordAlertNotification {
 
     fun canPost(context: Context): Boolean {
         return try {
-            if (!Permissions.isPostNotificationsEnabled(context)) return false
-            if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+            if (
+                !Permissions.isPostNotificationsEnabled(context) ||
+                !NotificationManagerCompat.from(context).areNotificationsEnabled()
+            ) {
+                return false
+            }
 
             val manager = context.getSystemService(NotificationManager::class.java) ?: return false
             if (manager.getNotificationChannel(CHANNEL_ID) == null) {
@@ -56,8 +60,7 @@ internal object DiscordAlertNotification {
 
     /** True means the notification was submitted successfully, not that the user saw it. */
     fun post(context: Context, group: DiscordWarningGroup, message: String): Boolean {
-        if (!canPost(context)) return false
-        return try {
+        return canPost(context) && try {
             val localized = SettingsHelper.getLocalizedContext(context)
             val openApp = PendingIntent.getActivity(
                 context,

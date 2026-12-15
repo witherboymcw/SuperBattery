@@ -1,5 +1,6 @@
 package com.witherboymcw.superbattery.core
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -44,7 +45,7 @@ object LocaleManager {
         }
     }
 
-    @Suppress("AppBundleLocaleChanges")
+    @SuppressLint("AppBundleLocaleChanges")
     fun ensureInitialLanguage(context: Context) {
         val savedLang = AppPreferences.getAppLanguage(context)
         val normalizedLang = normalizeLanguageTag(savedLang)
@@ -66,7 +67,7 @@ object LocaleManager {
         }
     }
 
-    @Suppress("AppBundleLocaleChanges")
+    @SuppressLint("AppBundleLocaleChanges")
     fun setAppLanguage(context: Context, langCode: String, onLanguageChanged: (() -> Unit)? = null) {
         val currentLang = AppPreferences.getAppLanguage(context)
 

@@ -5,30 +5,40 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.shape.ShapeAppearanceModel
 import org.junit.Test
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.mockito.Mockito
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 class CornerAwarenessTest {
+    private fun createMockCard(): MaterialCardView = mock {
+        on { shapeAppearanceModel } doReturn ShapeAppearanceModel.builder().build()
+    }
+
+    private fun capturedShape(card: MaterialCardView): ShapeAppearanceModel {
+        val captor = argumentCaptor<ShapeAppearanceModel>()
+        verify(card).shapeAppearanceModel = captor.capture()
+        return captor.lastValue
+    }
+
     @Test
     fun testCornerAwarenessHelperDynamicRadiusCalculation() {
         val density = 2.0f
-        val expectedDefaultRadiusPx = 12f * density
-
-        val radiusWithNullInsets = CornerAwareness.calculateDynamicCornerRadius(null, density)
-        assertEquals(expectedDefaultRadiusPx, radiusWithNullInsets, 0.001f)
+        assertEquals(24f, CornerAwareness.calculateDynamicCornerRadius(null, density), 0.001f)
     }
 
     @Test
     fun preAndroid12UsesDefaultWithoutReadingPlatformCorners() {
         // AndroidX initializes CONSUMED via a platform builder unavailable in local JVM tests.
-        val insets = Mockito.mockConstruction(WindowInsetsCompat.Builder::class.java) { builder, _ ->
+        val insets: WindowInsetsCompat = Mockito.mockConstruction(WindowInsetsCompat.Builder::class.java) { builder, _ ->
             whenever(builder.build()).thenReturn(WindowInsetsCompat(null))
-        }.use { mock<WindowInsetsCompat>() }
+        }.use { mock() }
         assertEquals(24f, CornerAwareness.calculateDynamicCornerRadius(insets, 2f), 0.001f)
         verifyNoInteractions(insets)
     }
@@ -120,33 +130,22 @@ class CornerAwarenessTest {
     @Test
     fun testMiniSquareAsymmetricCornersApplication() {
         val density = 2.0f
-        val defaultRadiusPx = CornerAwareness.DEFAULT_CORNER_RADIUS_DP * density
-        val expectedDynamicRadiusPx = 100f - (CornerAwareness.CORNER_OFFSET_DP * density) // 100 - 32 = 68px
+        val defaultRadiusPx = 24f // 12 dp at density 2
+        val expectedDynamicRadiusPx = 68f // 100 px minus 16 dp at density 2
 
         val dynamicRadius = CornerAwareness.radiusForScreenCorner(100, density)
         assertEquals(expectedDynamicRadiusPx, dynamicRadius, 0.001f)
         assertEquals(defaultRadiusPx, CornerAwareness.radiusForScreenCorner(30, density), 0.001f)
 
-        fun createMockCard(): MaterialCardView {
-            val card = mock<MaterialCardView>()
-            val emptyShapeModel = ShapeAppearanceModel.builder().build()
-            whenever(card.shapeAppearanceModel).thenReturn(emptyShapeModel)
-            return card
-        }
-
         // Scenario 1: Mini Square Mode - Nửa dưới màn hình dọc (touchesBottomLeft = true, touchesBottomRight = true)
-        val cardBattery1 = createMockCard()
-        val cardNetwork1 = createMockCard()
-        val cardVoltage1 = createMockCard()
-        val cardRam1 = createMockCard()
         val cardTemp1 = createMockCard()
         val cardGraph1 = createMockCard()
 
         CornerAwareness.applyAsymmetricCornersToCards(
-            cardBattery = cardBattery1,
-            cardNetwork = cardNetwork1,
-            cardVoltage = cardVoltage1,
-            cardRam = cardRam1,
+            cardBattery = createMockCard(),
+            cardNetwork = createMockCard(),
+            cardVoltage = createMockCard(),
+            cardRam = createMockCard(),
             cardTemp = cardTemp1,
             dynamicRadiusPx = dynamicRadius,
             density = density,
@@ -157,18 +156,14 @@ class CornerAwarenessTest {
             cardMiniSquareGraph = cardGraph1
         )
 
-        val tempCaptor1 = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardTemp1).shapeAppearanceModel = tempCaptor1.capture()
-        val tempModel1 = tempCaptor1.lastValue
+        val tempModel1 = capturedShape(cardTemp1)
         assertEquals(defaultRadiusPx, tempModel1.topLeftCornerSize.getCornerSize(RectF()), 0.001f)
         assertEquals(defaultRadiusPx, tempModel1.topRightCornerSize.getCornerSize(RectF()), 0.001f)
         assertEquals(defaultRadiusPx, tempModel1.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
         assertEquals(expectedDynamicRadiusPx, tempModel1.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
         assertTrue(tempModel1.bottomLeftCornerSize.getCornerSize(RectF()) > defaultRadiusPx)
 
-        val graphCaptor1 = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardGraph1).shapeAppearanceModel = graphCaptor1.capture()
-        val graphModel1 = graphCaptor1.lastValue
+        val graphModel1 = capturedShape(cardGraph1)
         assertEquals(defaultRadiusPx, graphModel1.topLeftCornerSize.getCornerSize(RectF()), 0.001f)
         assertEquals(defaultRadiusPx, graphModel1.topRightCornerSize.getCornerSize(RectF()), 0.001f)
         assertEquals(defaultRadiusPx, graphModel1.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
@@ -176,18 +171,14 @@ class CornerAwarenessTest {
         assertTrue(graphModel1.bottomRightCornerSize.getCornerSize(RectF()) > defaultRadiusPx)
 
         // Scenario 2: Mini Square Mode - Nửa trên màn hình dọc (touchesBottomLeft = false, touchesBottomRight = false)
-        val cardBattery2 = createMockCard()
-        val cardNetwork2 = createMockCard()
-        val cardVoltage2 = createMockCard()
-        val cardRam2 = createMockCard()
         val cardTemp2 = createMockCard()
         val cardGraph2 = createMockCard()
 
         CornerAwareness.applyAsymmetricCornersToCards(
-            cardBattery = cardBattery2,
-            cardNetwork = cardNetwork2,
-            cardVoltage = cardVoltage2,
-            cardRam = cardRam2,
+            cardBattery = createMockCard(),
+            cardNetwork = createMockCard(),
+            cardVoltage = createMockCard(),
+            cardRam = createMockCard(),
             cardTemp = cardTemp2,
             dynamicRadiusPx = dynamicRadius,
             density = density,
@@ -198,29 +189,19 @@ class CornerAwarenessTest {
             cardMiniSquareGraph = cardGraph2
         )
 
-        val tempCaptor2 = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardTemp2).shapeAppearanceModel = tempCaptor2.capture()
-        val tempModel2 = tempCaptor2.lastValue
-        assertEquals(defaultRadiusPx, tempModel2.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, capturedShape(cardTemp2).bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
 
-        val graphCaptor2 = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardGraph2).shapeAppearanceModel = graphCaptor2.capture()
-        val graphModel2 = graphCaptor2.lastValue
-        assertEquals(defaultRadiusPx, graphModel2.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, capturedShape(cardGraph2).bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
 
         // Scenario 3: Mini Square Mode - Nửa trái màn hình ngang (touchesBottomLeft = true, touchesBottomRight = false)
-        val cardBattery3 = createMockCard()
-        val cardNetwork3 = createMockCard()
-        val cardVoltage3 = createMockCard()
-        val cardRam3 = createMockCard()
         val cardTemp3 = createMockCard()
         val cardGraph3 = createMockCard()
 
         CornerAwareness.applyAsymmetricCornersToCards(
-            cardBattery = cardBattery3,
-            cardNetwork = cardNetwork3,
-            cardVoltage = cardVoltage3,
-            cardRam = cardRam3,
+            cardBattery = createMockCard(),
+            cardNetwork = createMockCard(),
+            cardVoltage = createMockCard(),
+            cardRam = createMockCard(),
             cardTemp = cardTemp3,
             dynamicRadiusPx = dynamicRadius,
             density = density,
@@ -231,29 +212,19 @@ class CornerAwarenessTest {
             cardMiniSquareGraph = cardGraph3
         )
 
-        val tempCaptor3 = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardTemp3).shapeAppearanceModel = tempCaptor3.capture()
-        val tempModel3 = tempCaptor3.lastValue
-        assertEquals(expectedDynamicRadiusPx, tempModel3.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(expectedDynamicRadiusPx, capturedShape(cardTemp3).bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
 
-        val graphCaptor3 = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardGraph3).shapeAppearanceModel = graphCaptor3.capture()
-        val graphModel3 = graphCaptor3.lastValue
-        assertEquals(defaultRadiusPx, graphModel3.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, capturedShape(cardGraph3).bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
 
         // Scenario 4: Mini Square Mode - Nửa phải màn hình ngang (touchesBottomLeft = false, touchesBottomRight = true)
-        val cardBattery4 = createMockCard()
-        val cardNetwork4 = createMockCard()
-        val cardVoltage4 = createMockCard()
-        val cardRam4 = createMockCard()
         val cardTemp4 = createMockCard()
         val cardGraph4 = createMockCard()
 
         CornerAwareness.applyAsymmetricCornersToCards(
-            cardBattery = cardBattery4,
-            cardNetwork = cardNetwork4,
-            cardVoltage = cardVoltage4,
-            cardRam = cardRam4,
+            cardBattery = createMockCard(),
+            cardNetwork = createMockCard(),
+            cardVoltage = createMockCard(),
+            cardRam = createMockCard(),
             cardTemp = cardTemp4,
             dynamicRadiusPx = dynamicRadius,
             density = density,
@@ -264,41 +235,24 @@ class CornerAwarenessTest {
             cardMiniSquareGraph = cardGraph4
         )
 
-        val tempCaptor4 = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardTemp4).shapeAppearanceModel = tempCaptor4.capture()
-        val tempModel4 = tempCaptor4.lastValue
-        assertEquals(defaultRadiusPx, tempModel4.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, capturedShape(cardTemp4).bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
 
-        val graphCaptor4 = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardGraph4).shapeAppearanceModel = graphCaptor4.capture()
-        val graphModel4 = graphCaptor4.lastValue
-        assertEquals(expectedDynamicRadiusPx, graphModel4.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(expectedDynamicRadiusPx, capturedShape(cardGraph4).bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
     }
 
     @Test
     fun testNonMiniSquareAsymmetricCornersCompatibility() {
         val density = 2.0f
-        val defaultRadiusPx = CornerAwareness.DEFAULT_CORNER_RADIUS_DP * density
-
-        fun createMockCard(): MaterialCardView {
-            val card = mock<MaterialCardView>()
-            val emptyShapeModel = ShapeAppearanceModel.builder().build()
-            whenever(card.shapeAppearanceModel).thenReturn(emptyShapeModel)
-            return card
-        }
+        val defaultRadiusPx = 24f // 12 dp at density 2
 
         // Standard Portrait mode
-        val cardBatteryP = createMockCard()
-        val cardNetworkP = createMockCard()
-        val cardVoltageP = createMockCard()
-        val cardRamP = createMockCard()
         val cardTempP = createMockCard()
 
         CornerAwareness.applyAsymmetricCornersToCards(
-            cardBattery = cardBatteryP,
-            cardNetwork = cardNetworkP,
-            cardVoltage = cardVoltageP,
-            cardRam = cardRamP,
+            cardBattery = createMockCard(),
+            cardNetwork = createMockCard(),
+            cardVoltage = createMockCard(),
+            cardRam = createMockCard(),
             cardTemp = cardTempP,
             dynamicRadiusPx = defaultRadiusPx,
             density = density,
@@ -306,39 +260,28 @@ class CornerAwarenessTest {
             isMiniSquare = false
         )
 
-        val tempCaptorP = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardTempP).shapeAppearanceModel = tempCaptorP.capture()
-        val tempModelP = tempCaptorP.lastValue
+        val tempModelP = capturedShape(cardTempP)
         assertEquals(defaultRadiusPx, tempModelP.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
         assertEquals(defaultRadiusPx, tempModelP.bottomRightCornerSize.getCornerSize(RectF()), 0.001f)
 
         // Standard Landscape mode
-        val cardBatteryL = createMockCard()
-        val cardNetworkL = createMockCard()
         val cardVoltageL = createMockCard()
         val cardRamL = createMockCard()
-        val cardTempL = createMockCard()
 
         CornerAwareness.applyAsymmetricCornersToCards(
-            cardBattery = cardBatteryL,
-            cardNetwork = cardNetworkL,
+            cardBattery = createMockCard(),
+            cardNetwork = createMockCard(),
             cardVoltage = cardVoltageL,
             cardRam = cardRamL,
-            cardTemp = cardTempL,
+            cardTemp = createMockCard(),
             dynamicRadiusPx = defaultRadiusPx,
             density = density,
             isPortrait = false,
             isMiniSquare = false
         )
 
-        val voltageCaptorL = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardVoltageL).shapeAppearanceModel = voltageCaptorL.capture()
-        val voltageModelL = voltageCaptorL.lastValue
-        assertEquals(defaultRadiusPx, voltageModelL.bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, capturedShape(cardVoltageL).bottomLeftCornerSize.getCornerSize(RectF()), 0.001f)
 
-        val ramCaptorL = argumentCaptor<ShapeAppearanceModel>()
-        verify(cardRamL).shapeAppearanceModel = ramCaptorL.capture()
-        val ramModelL = ramCaptorL.lastValue
-        assertEquals(defaultRadiusPx, ramModelL.topRightCornerSize.getCornerSize(RectF()), 0.001f)
+        assertEquals(defaultRadiusPx, capturedShape(cardRamL).topRightCornerSize.getCornerSize(RectF()), 0.001f)
     }
 }

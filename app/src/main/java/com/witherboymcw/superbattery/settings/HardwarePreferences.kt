@@ -68,9 +68,12 @@ class HardwarePreferences(private val activity: MainActivity) {
                             scale = scale,
                             voltageMv = voltageMv,
                         )
-                        if ((superPercent in 1..100)) {
-                            RootBatteryOverrideManager.updateSystemBattery(activity, superPercent, forceEnable = true)
-                        } else false
+                        superPercent in 1..100 &&
+                            RootBatteryOverrideManager.updateSystemBattery(
+                                activity,
+                                superPercent,
+                                forceEnable = true,
+                            )
                     } else {
                         RootBatteryOverrideManager.resetSystemBattery(activity)
                     }
