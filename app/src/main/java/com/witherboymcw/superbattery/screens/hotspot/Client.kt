@@ -27,7 +27,6 @@ data class HotspotClient(
             put("isDenied", isDenied)
             put("totalDataBytes", totalDataBytes)
             put("lastConnectedTimeMs", lastConnectedTimeMs)
-            put("isCurrentlyOnline", isCurrentlyOnline)
         }
     }
 
@@ -43,7 +42,6 @@ data class HotspotClient(
                 isDenied = json.optBoolean("isDenied", false),
                 totalDataBytes = json.optLong("totalDataBytes", 0L),
                 lastConnectedTimeMs = json.optLong("lastConnectedTimeMs", 0L),
-                isCurrentlyOnline = json.optBoolean("isCurrentlyOnline", false),
             )
         }
     }

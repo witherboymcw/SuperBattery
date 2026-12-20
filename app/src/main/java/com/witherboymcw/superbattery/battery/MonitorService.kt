@@ -33,7 +33,7 @@ class BatteryMonitorService : Service() {
         RootBatteryOverrideManager.resumeIfEnabled(this)
         systemMonitorManager = SystemMonitorManager(this)
         systemMonitorManager.startMonitoring(enableContinuousPolling = false)
-        HotspotRootMonitor.startMonitoring(this)
+        HotspotRootMonitor.startMonitoring(this, widgetOwner)
         BackgroundWidgetUpdater.start(this, widgetOwner)
         serviceScope.launch {
             systemMonitorManager.batteryInfoState.filterNotNull().collect { info ->
@@ -74,7 +74,7 @@ class BatteryMonitorService : Service() {
     override fun onDestroy() {
         serviceScope.cancel()
         BackgroundWidgetUpdater.stop(widgetOwner)
-        HotspotRootMonitor.stopMonitoring()
+        HotspotRootMonitor.stopMonitoring(widgetOwner)
         systemMonitorManager.stopMonitoring()
         if (!AppPreferences.isRootOverrideSystemBatteryEnabled(this)) PersistentRootShell.closeAsync()
         super.onDestroy()

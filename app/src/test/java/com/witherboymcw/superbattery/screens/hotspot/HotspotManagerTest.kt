@@ -2,7 +2,10 @@ package com.witherboymcw.superbattery.screens.hotspot
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.witherboymcw.superbattery.monitors.HotspotRootMonitor
+import com.witherboymcw.superbattery.screens.hotspot.HotspotNotificationListener.Companion.HotspotState
 import com.witherboymcw.superbattery.settings.AppPreferences
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -42,6 +45,32 @@ class HotspotManagerTest {
         val field = HotspotManager::class.java.getDeclaredField("clientMap")
         field.isAccessible = true
         (field[HotspotManager] as MutableMap<*, *>).clear()
+    }
+
+    @Test
+    fun shutdownClearsClientAndWidgetStateWithoutLosingHistory() {
+        val mac = "aa:bb:cc:11:22:33"
+        val clients = mapOf(mac to ("192.168.43.10" to "Phone"))
+        assertEquals(HotspotState.OnConnected(1), HotspotRootMonitor.syncStatus(context, clients))
+        assertTrue(HotspotManager.clientsState.value.single().isCurrentlyOnline)
+        assertEquals(HotspotState.OFF, HotspotRootMonitor.syncStatus(context, null))
+        assertEquals(0, HotspotManager.getActiveClientCount())
+        val saved = HotspotManager.clientsState.value.single()
+        assertFalse(saved.isCurrentlyOnline)
+        assertEquals("Phone", saved.deviceName)
+        assertEquals(HotspotState.OnEmpty, HotspotRootMonitor.syncStatus(context, emptyMap()))
+    }
+
+    @Test
+    fun previousSessionCannotRestoreOnlineFlag() {
+        val client = HotspotClient("aa:bb:cc:11:22:33", "Phone", "Alias", "192.168.43.10", isCurrentlyOnline = true)
+        val legacy = mock(JSONObject::class.java)
+        `when`(legacy.optString("mac")).thenReturn(client.mac)
+        `when`(legacy.optString("deviceName", "Unknown Device")).thenReturn(client.deviceName)
+        `when`(legacy.optString("customAlias")).thenReturn(client.customAlias)
+        `when`(legacy.optString("ipAddress", "\u2014")).thenReturn(client.ipAddress)
+        `when`(legacy.optBoolean("isCurrentlyOnline", false)).thenReturn(true)
+        assertEquals(client.copy(isCurrentlyOnline = false), HotspotClient.fromJson(legacy))
     }
 
     @Test

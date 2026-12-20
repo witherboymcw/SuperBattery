@@ -19,6 +19,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.witherboymcw.superbattery.monitors.HotspotRootMonitor
 import com.witherboymcw.superbattery.settings.AppPreferences
 import com.witherboymcw.superbattery.widgets.BatteryWidget
 import com.witherboymcw.superbattery.widgets.BackgroundWidgetUpdater
@@ -109,6 +110,7 @@ class HotspotNotificationListener : NotificationListenerService() {
         connectedListenerRef = WeakReference(this)
         registerStateChangeReceiver()
         registerDateFormatObserver()
+        HotspotRootMonitor.startMonitoring(this, widgetOwner)
         BackgroundWidgetUpdater.start(this, widgetOwner)
         checkHotspotNotification()
     }
@@ -128,6 +130,7 @@ class HotspotNotificationListener : NotificationListenerService() {
     private fun cleanup() {
         connected = false
         listenerScope.coroutineContext.cancelChildren()
+        HotspotRootMonitor.stopMonitoring(widgetOwner)
         BackgroundWidgetUpdater.stop(widgetOwner)
         if (stateReceiverRegistered) {
             try {
@@ -351,6 +354,7 @@ class HotspotNotificationListener : NotificationListenerService() {
 
         @Synchronized
         internal fun setCurrentStatus(context: Context, status: HotspotState): Boolean {
+            if (AppPreferences.isRootHotspotMonitorEnabled(context)) return false
             val changed = loadCurrentStatus(context) != status
             if (!changed) return false
             currentStatus = status
@@ -367,6 +371,7 @@ class HotspotNotificationListener : NotificationListenerService() {
 
         @Synchronized
         internal fun loadCurrentStatus(context: Context): HotspotState {
+            if (AppPreferences.isRootHotspotMonitorEnabled(context)) return HotspotRootMonitor.status
             val preferences = context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
             val status = when (preferences.getString(KEY_STATE, "off")) {
                 "on_empty" -> HotspotState.OnEmpty

@@ -117,7 +117,7 @@ internal class HotspotViewController : DrawerScreen(
 
         recyclerView?.layoutManager = LinearLayoutManager(activity)
         recyclerView?.itemAnimator = null
-        recyclerView?.adapter = adapter
+        recyclerView?.adapter = adapter.withHeaderIfNeeded()
         recyclerView?.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {

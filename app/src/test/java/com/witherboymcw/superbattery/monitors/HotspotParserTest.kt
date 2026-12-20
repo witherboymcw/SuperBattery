@@ -6,6 +6,46 @@ import org.junit.Test
 class HotspotParserTest {
 
     @Test
+    fun driverReportingOnlyTheAccessPointIsUnusable() {
+        val own = "aa:bb:cc:11:22:33"
+        assertNull(HotspotParser.driverStations(listOf(own, "Station $own (on wlan1)", "STATIONS_OK")))
+        assertNull(HotspotParser.driverStations(listOf(own)))
+        assertNotNull(HotspotParser.driverStations(listOf(own, "STATIONS_OK")))
+    }
+
+    @Test
+    fun onlyCurrentWifiTetheringIdentifiesHotspot() {
+        val other = listOf("usb0 - TetheredState", "bt-pan - TetheredState", "log: wlan1 - TetheredState")
+        assertNull(HotspotParser.tetheredInterface(other))
+        assertEquals("wlan1", HotspotParser.tetheredInterface(other + "  wlan1 - TetheredState - lastError = 0"))
+    }
+
+    @Test
+    fun stationListOverridesCachedClientsEvenWhenEmpty() {
+        val mac = "aa:bb:cc:11:22:33"
+        val metadata = listOf("192.168.43.1 0x1 0x2 $mac * wlan1", "1699999999 $mac 192.168.43.1 Phone *")
+        val neighbors = listOf("192.168.43.1 lladdr $mac REACHABLE")
+        assertTrue(HotspotParser.connectedClients("wlan1", emptyList(), neighbors, metadata).isEmpty())
+        assertTrue(HotspotParser.connectedClients("wlan1", null, emptyList(), metadata).isEmpty())
+        val stations = listOf("Station ${mac.uppercase()} (on wlan1)", "Station $mac (on wlan1)")
+        assertEquals(
+            mapOf(mac to ("192.168.43.1" to "Phone")),
+            HotspotParser.connectedClients("wlan1", stations, emptyList(), metadata),
+        )
+    }
+
+    @Test
+    fun fallbackRequiresReachableNeighbors() {
+        val mac = "aa:bb:cc:11:22:33"
+        val prefix = "192.168.43.1 lladdr $mac "
+        for (state in listOf("DELAY", "PROBE", "PERMANENT", "STALE", "FAILED")) {
+            assertTrue(HotspotParser.connectedClients("wlan1", null, listOf(prefix + state), emptyList()).isEmpty())
+        }
+        val live = HotspotParser.connectedClients("wlan1", null, listOf(prefix + "REACHABLE"), emptyList())
+        assertEquals(setOf(mac), live.keys)
+    }
+
+    @Test
     fun testParseHostapdLine() {
         val connectedLine = "<3>AP-STA-CONNECTED A4:C3:F0:11:22:33"
         val parsedConnected = HotspotParser.parseHostapdLine(connectedLine)

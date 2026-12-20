@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.TextView
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -42,20 +43,31 @@ class HotspotClientAdapter(
     private val onClientClick: (client: HotspotClient) -> Unit,
     private val onStatusChanged: (client: HotspotClient, isDenied: Boolean) -> Unit,
     private val onAliasChanged: (client: HotspotClient, newAlias: String?) -> Unit,
-) : ListAdapter<HotspotClient, RecyclerView.ViewHolder>(HotspotClientDiffCallback()) {
+) : ListAdapter<HotspotClient, HotspotClientAdapter.ClientViewHolder>(HotspotClientDiffCallback()) {
 
     var selectedMac: String? = null
     private val expandedMacs = mutableSetOf<String>()
 
-    val hasHeader: Boolean
-        get() = !isLandscape
+    // Keep the header outside ListAdapter so DiffUtil positions always refer to clients.
+    fun withHeaderIfNeeded(): RecyclerView.Adapter<*> =
+        if (isLandscape) this else ConcatAdapter(HeaderAdapter(), this)
 
-    companion object {
-        const val VIEW_TYPE_HEADER = 0
-        const val VIEW_TYPE_CLIENT = 1
+    private class HeaderAdapter : RecyclerView.Adapter<HeaderViewHolder>() {
+        override fun getItemCount() = 1
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HeaderViewHolder {
+            val view = LayoutInflater.from(parent.context).inflate(R.layout.header_hotspot_title, parent, false)
+            return HeaderViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: HeaderViewHolder, position: Int) {
+            (holder.itemView.context as? MainActivity)?.let { activity ->
+                holder.itemView.post { NotchAwareness.updateHotspotHeaderLayout(activity) }
+            }
+        }
     }
 
-    class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
+    private class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
 
     class ClientViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val headerView: View = itemView.findViewById(R.id.header_hotspot_device)
@@ -78,46 +90,21 @@ class HotspotClientAdapter(
         var textWatcher: TextWatcher? = null
     }
 
-    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+    override fun onViewRecycled(holder: ClientViewHolder) {
         super.onViewRecycled(holder)
-        if (holder is ClientViewHolder) {
-            holder.textWatcher?.let { holder.etAlias.removeTextChangedListener(it) }
-            holder.textWatcher = null
-            holder.ivArrow.animate().cancel()
-        }
+        holder.textWatcher?.let { holder.etAlias.removeTextChangedListener(it) }
+        holder.textWatcher = null
+        holder.ivArrow.animate().cancel()
     }
 
-    override fun getItemViewType(position: Int): Int {
-        return if ((hasHeader) && (position == 0)) VIEW_TYPE_HEADER else VIEW_TYPE_CLIENT
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClientViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.card_hotspot_device, parent, false)
+        OledThemeAllInOne.applyCardTheme(view, parent.context)
+        return ClientViewHolder(view)
     }
 
-    override fun getItemCount(): Int {
-        val baseCount = super.itemCount
-        return if (hasHeader) baseCount + 1 else baseCount
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return if (viewType == VIEW_TYPE_HEADER) {
-            val view = LayoutInflater.from(parent.context).inflate(R.layout.header_hotspot_title, parent, false)
-            HeaderViewHolder(view)
-        } else {
-            val view = LayoutInflater.from(parent.context).inflate(R.layout.card_hotspot_device, parent, false)
-            OledThemeAllInOne.applyCardTheme(view, parent.context)
-            ClientViewHolder(view)
-        }
-    }
-
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        if (holder is HeaderViewHolder) {
-            (holder.itemView.context as? MainActivity)?.let { activity ->
-                holder.itemView.post { NotchAwareness.updateHotspotHeaderLayout(activity) }
-            }
-            return
-        }
-
-        val clientHolder = holder as? ClientViewHolder ?: return
-        val clientPosition = if (hasHeader) position - 1 else position
-        val client = getItem(clientPosition)
+    override fun onBindViewHolder(clientHolder: ClientViewHolder, position: Int) {
+        val client = getItem(position)
         val context = clientHolder.itemView.context
 
         clientHolder.tvMac.text = client.mac

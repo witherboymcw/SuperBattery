@@ -1,6 +1,49 @@
 package com.witherboymcw.superbattery.monitors
 
 object HotspotParser {
+    private val station = Regex("""^Station ([\da-fA-F]{2}(?::[\da-fA-F]{2}){5})\b.*""")
+    private val tetheredWifi = Regex("""^\s*((?:wlan|swlan|softap|ap|wifi)[\w-]*) - TetheredState\b.*""")
+
+    fun tetheredInterface(lines: List<String>): String? =
+        lines.firstNotNullOfOrNull { tetheredWifi.matchEntire(it)?.groupValues?.get(1) }
+
+    fun driverStations(lines: List<String>): List<String>? {
+        if (lines.lastOrNull() != "STATIONS_OK") return null
+        // Some Qualcomm drivers return the AP itself instead of the associated stations.
+        val own = lines.first()
+        return lines.takeUnless { entries ->
+            entries.any { station.matchEntire(it)?.groupValues?.get(1).equals(own, ignoreCase = true) }
+        }
+    }
+
+    fun connectedClients(
+        iface: String,
+        stations: List<String>?,
+        neighbors: List<String>,
+        metadata: List<String>,
+    ): Map<String, Pair<String, String>> {
+        val addresses = mutableMapOf<String, String>()
+        val names = mutableMapOf<String, String>()
+        for (line in metadata) {
+            parseArpLine(line, iface)?.let { (mac, ip) -> addresses[mac.lowercase()] = ip }
+            parseDnsmasqLeaseLine(line)?.let { (mac, ip, name) ->
+                addresses.putIfAbsent(mac.lowercase(), ip)
+                if (name != "*") names[mac.lowercase()] = name
+            }
+            parseNetworkStackDhcpLine(line)?.let { (mac, _, name) ->
+                if (name != "Unknown Device") names[mac.lowercase()] = name
+            }
+        }
+        val reachable = neighbors.mapNotNull(::parseIpNeighLine).associate { (mac, ip) -> mac.lowercase() to ip }
+        addresses.putAll(reachable)
+        // A successful empty station dump is authoritative. Only fall back when iw failed.
+        val online = stations?.mapNotNull { station.matchEntire(it.trim())?.groupValues?.get(1)?.lowercase() }
+            ?: reachable.keys
+        return online.associateWith { mac ->
+            (addresses[mac] ?: "\u2014") to (names[mac] ?: "Unknown Device")
+        }
+    }
+
     fun parseHostapdLine(line: String): Pair<String, String>? {
         return when {
             line.contains("AP-STA-CONNECTED") -> {
@@ -36,8 +79,7 @@ object HotspotParser {
             if (macIndex < parts.size) {
                 val mac = parts[macIndex]
                 val state = parts.last().uppercase()
-                val validStates = setOf("REACHABLE", "DELAY", "PROBE", "PERMANENT")
-                if ((validStates.contains(state)) && mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) {
+                if ((state == "REACHABLE") && mac.matches(Regex("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"))) {
                     return Pair(mac, ip)
                 }
             }
